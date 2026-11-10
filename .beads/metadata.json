@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "cv_maker",
+  "project_id": "34bbc463-2670-40e5-939f-c45c93916c76"
+}
