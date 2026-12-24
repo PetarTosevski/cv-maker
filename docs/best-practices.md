@@ -41,6 +41,6 @@ Vault, notetaker). "Enforced by" says what catches a violation.
 ## Workflow
 
 21. `pnpm check` passes before a task is done; run `pnpm e2e` too when the web app changes. CI runs both, and nothing deploys unless CI passes.
-22. Exact dependency versions, at least two weeks old. Ask before adding a dependency or service. · pnpm config.
+22. Exact dependency versions, at least two weeks old. Packages a feature needs can be added without asking if they have no known vulnerabilities; ask before adding a paid or external service. · pnpm config.
 23. Commit each finished change without asking. Never add a `Co-Authored-By` trailer. Never push unless asked. · Commit hook for the trailer.
 24. Don't guess unspecified behaviour: ask.

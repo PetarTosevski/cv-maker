@@ -6,9 +6,22 @@ export const ClaimErrors = {
   CLAIM_WITHOUT_SOURCE: "A CV statement has nothing in the profile to support it.",
 } as const satisfies Record<string, string>;
 
-const ALL = { ...ClaimErrors } as const;
+export const AuthErrors = {
+  NOT_SIGNED_IN: "Sign in to continue.",
+  EMAIL_INVALID: "That is not an email address.",
+  CODE_RATE_LIMITED: "Too many codes were sent to this address. Try again in an hour.",
+  CODE_WRONG: "That code did not work.",
+  EMAIL_NOT_CONFIGURED: "Sign-in emails can't be sent right now.",
+  EMAIL_NOT_SENT: "The sign-in email could not be sent.",
+} as const satisfies Record<string, string>;
+
+const ALL = { ...ClaimErrors, ...AuthErrors } as const;
 
 export type CvErrorCode = keyof typeof ALL;
+
+export function isCvErrorCode(code: string): code is CvErrorCode {
+  return Object.hasOwn(ALL, code);
+}
 
 export class CvError extends Error {
   readonly code: CvErrorCode;

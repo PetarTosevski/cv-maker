@@ -94,6 +94,11 @@ export default tseslint.config(
     files: ["packages/backend/convex/**/*.ts"],
   })),
   {
+    // Convex reads this file on its own, before the typed `env` exists.
+    files: ["packages/backend/convex/auth.config.ts"],
+    rules: { "@convex-dev/no-process-env": "off" },
+  },
+  {
     // CVs are private: a public function must go through a signed-in builder.
     files: ["packages/backend/convex/**/*.ts"],
     ignores: ["packages/backend/convex/lib/functions.ts"],

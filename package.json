@@ -8,10 +8,10 @@
   },
   "scripts": {
     "prepare": "node scripts/install-hooks.mjs",
-    "dev": "pnpm --filter @cv/web dev",
+    "dev": "pnpm --parallel --filter @cv/backend --filter @cv/web run dev",
     "build": "pnpm --filter @cv/web build",
     "backend:dev": "pnpm --filter @cv/backend dev",
-    "backend:setup": "pnpm --filter @cv/backend deploy:local",
+    "backend:setup": "node scripts/backend-setup.mjs",
     "typegen": "pnpm --filter @cv/web typegen",
     "lint": "eslint .",
     "typecheck": "pnpm -r --parallel run typecheck",

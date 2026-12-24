@@ -135,16 +135,15 @@ and decisions are in `ARCHITECTURE.md`. The essentials:
 - Every CV claim has a source. Never invent numbers, employers, titles, dates, degrees or skills.
 - CVs are private: every public backend function requires sign-in, and CV text is never logged or committed.
 - All UI text exists in English and Macedonian (`apps/web/messages/`).
-- Ask before adding a dependency or service.
+- Add the packages a feature needs (owner's standing permission, 2026-12-24): exact versions, at least two weeks old, no known vulnerabilities. Ask before adding a paid or external service.
 - **Commits:** commit each finished change without asking, once `pnpm check` passes. No `Co-Authored-By` trailer. Never push unless asked. This overrides the conservative commit default above.
 
 ## Build & Test
 
 ```bash
 pnpm install
-pnpm dev             # web app at http://localhost:3000
-pnpm backend:dev     # local Convex backend (no account or Docker needed)
-pnpm backend:setup   # deploy once and regenerate Convex types
+pnpm backend:setup   # first time only: local Convex backend (no account or Docker needed)
+pnpm dev             # web app at http://localhost:3000 and the backend; prints sign-in codes
 pnpm check           # format, lint, types, tests, unused code (in parallel)
 pnpm e2e             # production build + browser tests
 pnpm test:coverage

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CvError, isCvError } from "./index.ts";
+import { CvError, isCvError, isCvErrorCode } from "./index.ts";
 
 describe("CvError", () => {
   it("carries its code and the original cause", () => {
@@ -11,5 +11,10 @@ describe("CvError", () => {
 
   it("does not mistake a programming error for an expected failure", () => {
     expect(isCvError(new TypeError("bug"))).toBe(false);
+  });
+
+  it("recognises only its own codes", () => {
+    expect(isCvErrorCode("CODE_WRONG")).toBe(true);
+    expect(isCvErrorCode("toString")).toBe(false);
   });
 });

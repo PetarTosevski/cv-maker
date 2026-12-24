@@ -13,9 +13,17 @@ export default defineConfig({
     { name: "desktop", use: { ...devices["Desktop Chrome"] } },
     { name: "phone", use: { ...devices["Pixel 7"] } },
   ],
-  webServer: {
-    command: `pnpm exec next start --port ${PORT}`,
-    url: `http://localhost:${PORT}/en`,
-    reuseExistingServer: false,
-  },
+  webServer: [
+    {
+      // The local backend that `pnpm backend:setup` prepared.
+      command: "pnpm --filter @cv/backend dev",
+      url: "http://127.0.0.1:3230/version",
+      reuseExistingServer: !process.env.CI,
+    },
+    {
+      command: `pnpm exec next start --port ${PORT}`,
+      url: `http://localhost:${PORT}/en`,
+      reuseExistingServer: false,
+    },
+  ],
 });

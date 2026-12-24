@@ -1,10 +1,7 @@
-import { getTranslations, setRequestLocale } from "next-intl/server";
-import { toLocale } from "@/i18n/locale";
+import { getTranslations } from "next-intl/server";
 
-export default async function HomePage({ params }: PageProps<"/[locale]">) {
-  setRequestLocale(toLocale((await params).locale));
+export default async function HomePage() {
   const t = await getTranslations("Home");
-
   return (
     <>
       <h1 className="max-w-2xl text-4xl font-semibold text-balance">{t("title")}</h1>

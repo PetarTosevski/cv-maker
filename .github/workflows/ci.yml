@@ -40,4 +40,5 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @cv/web exec playwright install --with-deps chromium
+      - run: pnpm backend:setup
       - run: pnpm e2e

@@ -6,7 +6,9 @@
   --color-ink: #1d2433;
   --color-muted: #566074;
   --color-line: #d9dbe1;
+  --color-field: #7b8496;
   --color-accent: #1f4f8f;
+  --color-danger: #a3261f;
   --font-sans: system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
 }
 

@@ -2,7 +2,10 @@
   "App": {
     "name": "CV Maker",
     "description": "Build a CV for each job you apply for.",
-    "language": "Language"
+    "language": "Language",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "loading": "Loading…"
   },
   "Home": {
     "title": "A CV for each job you apply for",
@@ -12,5 +15,29 @@
   "Error": {
     "title": "Something went wrong",
     "retry": "Try again"
+  },
+  "SignIn": {
+    "title": "Sign in",
+    "intro": "Enter your email and we'll send you a code. If you're new, this creates your account.",
+    "email": "Email",
+    "send": "Send code",
+    "sending": "Sending…",
+    "codeTitle": "Check your email",
+    "codeIntro": "Enter the 6-digit code sent to {email}. It works for 15 minutes.",
+    "code": "Code",
+    "verify": "Sign in",
+    "verifying": "Signing in…",
+    "changeEmail": "Use another email"
+  },
+  "AuthError": {
+    "EMAIL_INVALID": "Enter a full email address, like name@example.com.",
+    "CODE_RATE_LIMITED": "Too many codes were requested. Try again in an hour.",
+    "CODE_WRONG": "That code didn't work. Check it, or ask for a new one.",
+    "EMAIL_NOT_SENT": "We couldn't send the email. Try again in a few minutes."
+  },
+  "Profile": {
+    "title": "Your profile",
+    "signedInAs": "Signed in as {email}",
+    "empty": "Your profile is empty. Soon you'll be able to upload a CV or describe your experience here."
   }
 }

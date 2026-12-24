@@ -8,7 +8,17 @@
  * @module
  */
 
+import type * as auth from "../auth.js";
 import type * as health from "../health.js";
+import type * as http from "../http.js";
+import type * as lib_codeEmail from "../lib/codeEmail.js";
+import type * as lib_errors from "../lib/errors.js";
+import type * as lib_functions from "../lib/functions.js";
+import type * as lib_resend from "../lib/resend.js";
+import type * as lib_signInCode from "../lib/signInCode.js";
+import type * as lib_testMode from "../lib/testMode.js";
+import type * as testCodes from "../testCodes.js";
+import type * as users from "../users.js";
 
 import type {
   ApiFromModules,
@@ -17,7 +27,17 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  auth: typeof auth;
   health: typeof health;
+  http: typeof http;
+  "lib/codeEmail": typeof lib_codeEmail;
+  "lib/errors": typeof lib_errors;
+  "lib/functions": typeof lib_functions;
+  "lib/resend": typeof lib_resend;
+  "lib/signInCode": typeof lib_signInCode;
+  "lib/testMode": typeof lib_testMode;
+  testCodes: typeof testCodes;
+  users: typeof users;
 }>;
 
 /**
@@ -46,4 +66,6 @@ export declare const internal: FilterApi<
   FunctionReference<any, "internal">
 >;
 
-export declare const components: {};
+export declare const components: {
+  rateLimiter: import("@convex-dev/rate-limiter/_generated/component.js").ComponentApi<"rateLimiter">;
+};

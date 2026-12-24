@@ -2,6 +2,8 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "lib": ["DOM", "DOM.Iterable", "ES2023"],
+    // Convex's generated types do not compile with this one.
+    "exactOptionalPropertyTypes": false,
     "jsx": "react-jsx",
     "allowJs": true,
     "esModuleInterop": true,
