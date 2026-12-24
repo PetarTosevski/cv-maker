@@ -7,7 +7,10 @@ import { errorCode } from "./errors";
 import { makeTest, modules, signedInAs } from "./setup";
 
 /** Valid arguments for each public function. A new one must be added here. */
-function publicArgs(id: Id<"profileEntries">): Record<string, Record<string, unknown>> {
+function publicArgs(
+  id: Id<"profileEntries">,
+  importId: Id<"cvImports">,
+): Record<string, Record<string, unknown>> {
   const draft = { details: { kind: "skill", name: "TypeScript" }, statements: [] };
   return {
     "users:me": {},
@@ -16,6 +19,10 @@ function publicArgs(id: Id<"profileEntries">): Record<string, Record<string, unk
     "profile:addEntry": { requestId: "r1", draft },
     "profile:updateEntry": { id, draft },
     "profile:deleteEntry": { id },
+    "imports:current": {},
+    "imports:upload": { requestId: "r1", file: new ArrayBuffer(8) },
+    "imports:accept": { id: importId, contact: false, entries: [] },
+    "imports:discard": { id: importId },
   };
 }
 
@@ -38,18 +45,26 @@ async function publicFunctions(): Promise<Map<string, Registered>> {
 
 it("lists every public function", async () => {
   expect([...(await publicFunctions()).keys()].sort()).toEqual(
-    Object.keys(publicArgs("" as Id<"profileEntries">)).sort(),
+    Object.keys(publicArgs("" as Id<"profileEntries">, "" as Id<"cvImports">)).sort(),
   );
 });
 
 it("refuses every public function to a signed-out caller", async () => {
   const t = makeTest();
-  const { as } = await signedInAs(t);
+  const { as, userId } = await signedInAs(t);
   const id = await as.mutation(api.profile.addEntry, {
     requestId: "r0",
     draft: { details: { kind: "skill", name: "Sewing" }, statements: [] },
   });
-  const args = publicArgs(id);
+  const importId = await t.run((ctx) =>
+    ctx.db.insert("cvImports", {
+      ownerId: userId,
+      schemaVersion: 1,
+      requestId: "r0",
+      state: { kind: "failed", code: "IMPORT_FAILED" },
+    }),
+  );
+  const args = publicArgs(id, importId);
   for (const [name, fn] of await publicFunctions()) {
     const call = fn.isQuery
       ? t.query(makeFunctionReference<"query">(name), args[name] ?? {})

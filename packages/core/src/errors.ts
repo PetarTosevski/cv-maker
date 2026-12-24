@@ -21,7 +21,20 @@ export const ProfileErrors = {
   PROFILE_FULL: "The profile has reached its limit of entries.",
 } as const satisfies Record<string, string>;
 
-const ALL = { ...ClaimErrors, ...AuthErrors, ...ProfileErrors } as const;
+export const ImportErrors = {
+  FILE_TOO_LARGE: "The file is too large.",
+  FILE_TYPE_UNSUPPORTED: "Only PDF and Word (.docx) files can be read.",
+  FILE_UNREADABLE: "The file is damaged or protected with a password.",
+  FILE_HAS_NO_TEXT: "The file has no text, as in a scan or a photo.",
+  CV_TOO_LONG: "The file has more text than a CV.",
+  CV_NOT_FOUND: "No CV was found in the file.",
+  IMPORT_LIMIT: "Too many CVs were imported today.",
+  IMPORT_FAILED: "Reading the CV failed.",
+  IMPORT_NOT_FOUND: "That import is no longer waiting.",
+  AI_NOT_AVAILABLE: "The AI service can't be used right now.",
+} as const satisfies Record<string, string>;
+
+const ALL = { ...ClaimErrors, ...AuthErrors, ...ProfileErrors, ...ImportErrors } as const;
 
 export type CvErrorCode = keyof typeof ALL;
 

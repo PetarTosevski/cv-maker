@@ -2,7 +2,7 @@ import { authTables } from "@convex-dev/auth/server";
 import { defineSchema, defineTable } from "convex/server";
 import { zodToConvex } from "convex-helpers/server/zod4";
 import { v } from "convex/values";
-import { ContactDraft, Entry, Sources } from "@cv/protocol";
+import { ContactDraft, Entry, ImportProposal, Sources } from "@cv/protocol";
 
 export default defineSchema({
   ...authTables,
@@ -18,11 +18,7 @@ export default defineSchema({
     /** Made by the form that added the entry, so a double click adds it once. */
     requestId: v.string(),
     entry: zodToConvex(Entry),
-  })
-    // Kept beside by_request because it returns entries in the order they were added.
-    // eslint-disable-next-line @convex-dev/no-duplicate-indexes
-    .index("by_owner", ["ownerId"])
-    .index("by_request", ["ownerId", "requestId"]),
+  }).index("by_owner", ["ownerId"]),
 
   /** The top of the CV, at most one row per account. */
   profileContacts: defineTable({
@@ -30,6 +26,23 @@ export default defineSchema({
     schemaVersion: v.literal(1),
     contact: zodToConvex(ContactDraft),
     sources: zodToConvex(Sources),
+  }).index("by_owner", ["ownerId"]),
+
+  /**
+   * An uploaded CV on its way into the profile, at most one per account. The
+   * file is deleted as soon as it is read; the row goes when the user decides,
+   * or after a week.
+   */
+  cvImports: defineTable({
+    ownerId: v.id("users"),
+    schemaVersion: v.literal(1),
+    /** Made by the upload form, so a double click reads (and pays for) a CV once. */
+    requestId: v.string(),
+    state: v.union(
+      v.object({ kind: v.literal("reading"), file: v.id("_storage") }),
+      v.object({ kind: v.literal("failed"), code: v.string() }),
+      v.object({ kind: v.literal("ready"), proposal: zodToConvex(ImportProposal) }),
+    ),
   }).index("by_owner", ["ownerId"]),
 
   /** Local test backend only: sign-in codes stored instead of emailed. */

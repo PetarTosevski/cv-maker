@@ -1,0 +1,98 @@
+import { ImportProposal, type CvReading } from "@cv/protocol";
+import { expect, it } from "vitest";
+import {
+  INVENTED,
+  sampleCvText,
+  sampleReading,
+  ScriptedCvReader,
+  SequentialIds,
+} from "./fakes/index.ts";
+import { checkReading } from "./index.ts";
+import { describeCvReaderContract } from "./testing/index.ts";
+
+describeCvReaderContract("scripted", () => new ScriptedCvReader(sampleReading));
+
+const check = (reading: Partial<CvReading>, text = sampleCvText) =>
+  checkReading(
+    { ...sampleReading, jobs: [], education: [], skills: [], languages: [], ...reading },
+    text,
+    "doc-1",
+    new SequentialIds(),
+  );
+
+const job = {
+  title: "Marketing Specialist",
+  employer: "Vardar Foods",
+  location: "",
+  start: "2021-03",
+  end: "",
+  current: true,
+  statements: [] as string[],
+};
+
+it("turns a reading into entries that each point to the CV", () => {
+  const proposal = checkReading(sampleReading, sampleCvText, "doc-1", new SequentialIds());
+  expect(ImportProposal.safeParse(proposal).success).toBe(true);
+  expect(proposal.entries).toHaveLength(8);
+  expect(proposal.entries[0]).toMatchObject({
+    details: { kind: "job", title: "Marketing Specialist", start: "2021-03", current: true },
+    sources: [{ kind: "cv", documentId: "doc-1", passage: "Marketing Specialist, Vardar Foods" }],
+  });
+  expect(proposal.contact?.details).toMatchObject({ phone: "+389 70 000 001" });
+});
+
+it("leaves out an invented achievement and says so", () => {
+  const proposal = checkReading(sampleReading, sampleCvText, "doc-1", new SequentialIds());
+  expect(proposal.leftOut).toEqual([INVENTED]);
+  expect(JSON.stringify(proposal.entries)).not.toContain(INVENTED);
+});
+
+it("catches a changed number in a real sentence", () => {
+  const statements = ["Ran the company's social media and grew followers from 2,000 to 95,000"];
+  const { entries, leftOut } = check({ jobs: [{ ...job, statements }] });
+  expect(entries[0]?.statements).toEqual([]);
+  expect(leftOut).toEqual(statements);
+});
+
+it("finds a sentence the PDF broke across lines", () => {
+  const statements = ["Ran the company's social media and grew followers from 2,000 to 9,500"];
+  expect(check({ jobs: [{ ...job, statements }] }).entries[0]?.statements).toHaveLength(1);
+});
+
+it("drops a whole job with an invented employer, and an invented year or place", () => {
+  const { entries, leftOut } = check({
+    jobs: [
+      { ...job, employer: "Initech", statements: ["Planned four product launches"] },
+      { ...job, start: "1999-01", location: "Paris" },
+    ],
+  });
+  expect(entries).toHaveLength(1);
+  expect(entries[0]?.details).not.toHaveProperty("start");
+  expect(entries[0]?.details).not.toHaveProperty("location");
+  expect(leftOut).toEqual(
+    expect.arrayContaining([
+      "Initech",
+      "Marketing Specialist, Initech",
+      "Planned four product launches",
+      "1999-01",
+      "Paris",
+    ]),
+  );
+});
+
+it("does not raise a language level the CV never states", () => {
+  const { entries, leftOut } = check(
+    { languages: [{ name: "German", level: "C2" }] },
+    "Languages: German (good)",
+  );
+  expect(entries[0]?.details).toEqual({ kind: "language", name: "German" });
+  expect(leftOut).toContain("C2");
+});
+
+it("matches short names as whole words", () => {
+  const text = "Skills: C++, Google Analytics";
+  const names = check({ skills: ["C++", "C", "C#", "Go"] }, text).entries.map(
+    ({ details }) => details.kind === "skill" && details.name,
+  );
+  expect(names).toEqual(["C++"]);
+});

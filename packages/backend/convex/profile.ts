@@ -1,5 +1,5 @@
 /** The signed-in user's master profile. */
-import { saveTypedEntry, type IdGenerator } from "@cv/core";
+import { saveTypedEntry } from "@cv/core";
 import { ContactDraft, Entry, EntryDraft } from "@cv/protocol";
 import { zodToConvex } from "convex-helpers/server/zod4";
 import { v } from "convex/values";
@@ -8,11 +8,7 @@ import type { MutationCtx } from "./_generated/server";
 import { backendError } from "./lib/errors";
 import { userMutation, userQuery } from "./lib/functions";
 import { parseProfile } from "./lib/parse";
-
-/** Far above any real career; it keeps reading a profile cheap. */
-const MAX_ENTRIES = 300;
-
-const randomIds: IdGenerator = { next: () => crypto.randomUUID() };
+import { insertEntries, MAX_ENTRIES, randomIds, saveContactRow } from "./lib/profileRows";
 
 export const get = userQuery({
   args: {},
@@ -41,18 +37,7 @@ export const saveContact = userMutation({
   returns: v.null(),
   handler: async (ctx, args) => {
     const contact = parseProfile(ContactDraft, args.contact);
-    const existing = await ctx.db
-      .query("profileContacts")
-      .withIndex("by_owner", (q) => q.eq("ownerId", ctx.userId))
-      .unique();
-    const row = {
-      ownerId: ctx.userId,
-      schemaVersion: 1 as const,
-      contact,
-      sources: [{ kind: "typed" as const }],
-    };
-    if (existing) await ctx.db.replace("profileContacts", existing._id, row);
-    else await ctx.db.insert("profileContacts", row);
+    await saveContactRow(ctx, contact, [{ kind: "typed" }]);
     return null;
   },
 });
@@ -61,22 +46,10 @@ export const addEntry = userMutation({
   args: { requestId: v.string(), draft: zodToConvex(EntryDraft) },
   returns: v.id("profileEntries"),
   handler: async (ctx, { requestId, draft }) => {
-    const already = await ctx.db
-      .query("profileEntries")
-      .withIndex("by_request", (q) => q.eq("ownerId", ctx.userId).eq("requestId", requestId))
-      .unique();
-    if (already) return already._id;
-    const rows = await ctx.db
-      .query("profileEntries")
-      .withIndex("by_owner", (q) => q.eq("ownerId", ctx.userId))
-      .take(MAX_ENTRIES);
-    if (rows.length === MAX_ENTRIES) throw backendError("PROFILE_FULL");
-    return await ctx.db.insert("profileEntries", {
-      ownerId: ctx.userId,
-      schemaVersion: 1,
-      requestId,
-      entry: saveTypedEntry(parseProfile(EntryDraft, draft), null, randomIds),
-    });
+    const entry = saveTypedEntry(parseProfile(EntryDraft, draft), null, randomIds);
+    const [id] = await insertEntries(ctx, [{ requestId, entry }]);
+    if (id === undefined) throw new Error("insertEntries returned no id");
+    return id;
   },
 });
 

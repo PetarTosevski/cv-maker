@@ -4,9 +4,14 @@
  * the check. Lint keeps the raw builders out of every other file.
  */
 import { getAuthUserId } from "@convex-dev/auth/server";
-import { customCtx, customMutation, customQuery } from "convex-helpers/server/customFunctions";
+import {
+  customAction,
+  customCtx,
+  customMutation,
+  customQuery,
+} from "convex-helpers/server/customFunctions";
 import type { Id } from "../_generated/dataModel";
-import { mutation, query, type QueryCtx } from "../_generated/server";
+import { action, mutation, query, type QueryCtx } from "../_generated/server";
 import { backendError } from "./errors";
 
 async function signedIn(ctx: Pick<QueryCtx, "auth">): Promise<{ userId: Id<"users"> }> {
@@ -17,3 +22,4 @@ async function signedIn(ctx: Pick<QueryCtx, "auth">): Promise<{ userId: Id<"user
 
 export const userQuery = customQuery(query, customCtx(signedIn));
 export const userMutation = customMutation(mutation, customCtx(signedIn));
+export const userAction = customAction(action, customCtx(signedIn));

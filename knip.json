@@ -1,12 +1,22 @@
 {
   "$schema": "https://unpkg.com/knip@6/schema.json",
   "workspaces": {
-    ".": { "entry": ["scripts/*.mjs"] },
-    "packages/*": { "project": ["src/**/*.ts"] },
+    ".": {
+      "entry": ["scripts/*.mjs"]
+    },
+    "packages/*": {
+      "project": ["src/**/*.ts"]
+    },
+    "packages/cv-import": {
+      "project": ["src/**/*.ts"],
+      "ignoreDependencies": ["docx"]
+    },
     "packages/backend": {
       "entry": ["convex/**/*.ts", "!convex/_generated/**", "tests/**/*.ts"],
       "project": ["convex/**/*.ts", "tests/**/*.ts"]
     },
-    "apps/web": { "project": ["src/**/*.{ts,tsx,css}", "e2e/**/*.ts"] }
+    "apps/web": {
+      "project": ["src/**/*.{ts,tsx,css}", "e2e/**/*.ts"]
+    }
   }
 }

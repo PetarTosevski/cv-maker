@@ -7,12 +7,14 @@ import { v } from "convex/values";
  * They live in the Convex deployment, never in the web app.
  *
  * - `AUTH_RESEND_KEY`, `MAIL_FROM`: send sign-in codes through Resend.
+ * - `ANTHROPIC_API_KEY`: reads CVs with Claude.
  * - `TEST_SIGN_IN_SECRET`: prints and stores codes instead of emailing them,
  *   honoured only on a local backend (`lib/testMode.ts`).
  * - `SITE_URL`, `JWT_PRIVATE_KEY`, `JWKS`: Convex Auth.
  */
 const app = defineApp({
   env: {
+    ANTHROPIC_API_KEY: v.optional(v.string()),
     AUTH_RESEND_KEY: v.optional(v.string()),
     MAIL_FROM: v.optional(v.string()),
     TEST_SIGN_IN_SECRET: v.optional(v.string()),

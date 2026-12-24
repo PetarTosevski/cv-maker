@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { TextButton } from "@/components/TextButton";
 import { ContactForm } from "./ContactForm";
+import { ContactText } from "./ContactText";
 import { Section } from "./Section";
 
 export function ContactSection({
@@ -37,15 +38,7 @@ export function ContactSection({
       ) : contact === null ? (
         <p className="py-2 text-muted">{t("noContact")}</p>
       ) : (
-        <div className="py-2 break-words">
-          <p className="font-medium">{contact.fullName}</p>
-          {contact.headline !== undefined && <p>{contact.headline}</p>}
-          <p className="text-muted">
-            {[contact.email, contact.phone, contact.location, contact.link]
-              .filter(Boolean)
-              .join(" · ")}
-          </p>
-        </div>
+        <ContactText contact={contact} />
       )}
     </Section>
   );

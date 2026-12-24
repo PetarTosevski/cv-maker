@@ -96,5 +96,35 @@
     "PROFILE_FULL": "Your profile is full. Delete something you don't need.",
     "ENTRY_NOT_FOUND": "This was already deleted, perhaps in another tab.",
     "NOT_SAVED": "This wasn't saved. Try again."
+  },
+  "Import": {
+    "title": "Import a CV",
+    "intro": "Upload a CV you already have, and we'll sort it into your profile. You check everything before it's saved.",
+    "privacy": "The text is sent to Claude, an AI service from Anthropic, to be sorted. We delete the file as soon as it's read.",
+    "choose": "Choose a PDF or Word file",
+    "uploading": "Uploading…",
+    "reading": "Reading your CV. This can take a minute or two. You can leave this page and come back.",
+    "another": "Try another file",
+    "dismiss": "Close",
+    "reviewTitle": "Check what we found",
+    "reviewIntro": "Untick anything you don't want, and correct what's wrong. Nothing is in your profile yet.",
+    "keep": "Keep {name}",
+    "already": "Already in your profile",
+    "contactReplaces": "This replaces the contact details you have now.",
+    "leftOutTitle": "Left out",
+    "leftOutIntro": "The AI suggested these, but we couldn't find them in your CV. If something is true, add it yourself.",
+    "accept": "{count, plural, =0 {Add nothing} one {Add # entry to my profile} other {Add # entries to my profile}}",
+    "discard": "Discard all"
+  },
+  "ImportError": {
+    "FILE_TOO_LARGE": "The file is larger than 4 MB. Save a smaller copy and try again.",
+    "FILE_TYPE_UNSUPPORTED": "We can read PDF and Word (.docx) files. Save your CV as one of those and try again.",
+    "FILE_UNREADABLE": "We couldn't open the file. It may be damaged or protected with a password.",
+    "FILE_HAS_NO_TEXT": "The file looks like a scan or a photo, so there's no text to read. Upload the original document, or type your details in below.",
+    "CV_TOO_LONG": "The file is too long for a CV. Upload only the CV itself.",
+    "CV_NOT_FOUND": "We couldn't find a CV in this file. Check that it's the right one.",
+    "IMPORT_LIMIT": "You've imported 10 CVs today. Try again tomorrow, or type your details in below.",
+    "AI_NOT_AVAILABLE": "The AI service isn't available right now. Try again later, or type your details in below.",
+    "IMPORT_FAILED": "Something went wrong while reading your CV. Try again."
   }
 }

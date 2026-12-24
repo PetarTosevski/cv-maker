@@ -8,13 +8,14 @@ explains every choice. Decisions and tasks live in beads (`bd list`).
 ```
 packages/protocol/   zod schemas shared by everything; imports only zod
 packages/core/       CV rules and ports; no framework, database or AI imports
+packages/ai-claude/  reads CVs with the Claude API
+packages/cv-import/  gets the text out of PDF and Word files
 packages/backend/    Convex: data and server functions
 apps/web/            Next.js app in English and Macedonian
 ```
 
-Imports point one way: `protocol` <- `core` <- adapters <- hosts. Planned
-adapters, each added with its feature: `ai-claude` (Claude API), `cv-import`
-(PDF and DOCX reading), `cv-render` (PDF and DOCX output from one layout model).
+Imports point one way: `protocol` <- `core` <- adapters <- hosts. Planned:
+`cv-render` (PDF and DOCX output from one layout model).
 
 ## Decisions
 
@@ -30,3 +31,6 @@ adapters, each added with its feature: `ai-claude` (Claude API), `cv-import`
 | 2026-12-24 | Macedonian CV photo | Optional, off by default |
 | 2026-12-24 | Auth library | `@convex-dev/auth` 0.0.100, not 2.x: version 2 has no emailed codes and its email text can't be changed. Versions before 0.0.100 have critical vulnerabilities. Everything reaches it through `convex/lib/functions.ts`, so it can be replaced |
 | 2026-12-24 | Master profile | One row per job, degree, skill and so on. Each fact stores its sources with it (typed by the user, a CV passage, or an answer); editing imported text makes it "typed". Own schema rather than JSON Resume, which has no place for sources |
+| 2026-12-24 | CV import | Claude copies word for word and never rewrites; code checks every text against the file and lists what it can't find; nothing is saved until the user accepts it. The file is deleted once read. A real name put in the wrong field can pass the check, so the user's review is part of the design |
+| 2026-12-24 | AI cost | 10 imports per user and 200 overall per day. On a local backend, accounts at `example.com` get a scripted answer, so the browser tests never call the API |
+| 2026-12-24 | AI model | `claude-opus-5-6`, which Anthropic requires 30-day data retention for; the privacy notice must say so before launch |

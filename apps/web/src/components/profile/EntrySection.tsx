@@ -6,8 +6,8 @@ import type { Entry, EntryKind } from "@cv/protocol";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { TextButton } from "@/components/TextButton";
-import { EntryForm } from "./EntryForm";
 import { EntryItem } from "./EntryItem";
+import { NewEntryForm } from "./NewEntryForm";
 import { Section } from "./Section";
 
 export interface SavedEntry {
@@ -32,7 +32,7 @@ export function EntrySection({ kind, entries }: { kind: EntryKind; entries: Save
         )
       }
     >
-      {adding && <EntryForm kind={kind} saved={null} onClose={() => setAdding(false)} />}
+      {adding && <NewEntryForm kind={kind} onClose={() => setAdding(false)} />}
       <ul>
         {sorted.map((saved) => (
           <EntryItem key={saved.id} saved={saved} />

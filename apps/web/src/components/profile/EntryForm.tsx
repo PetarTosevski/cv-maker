@@ -1,8 +1,6 @@
 "use client";
 
-import { api } from "@cv/backend/api";
-import type { EntryKind } from "@cv/protocol";
-import { useMutation } from "convex/react";
+import type { EntryDraft, EntryKind } from "@cv/protocol";
 import { useTranslations } from "next-intl";
 import { useState, type SubmitEvent } from "react";
 import { TextArea } from "@/components/TextField";
@@ -10,30 +8,27 @@ import { ENTRY_FORMS } from "@/lib/profile/entry-fields";
 import { readEntryForm, type Problems } from "@/lib/profile/read-form";
 import { useSave } from "@/lib/profile/use-save";
 import { EntryField } from "./EntryField";
-import type { SavedEntry } from "./EntrySection";
 import { FormActions } from "./FormActions";
 
-/** Adds an entry, or changes the one in `saved`. */
+/** The fields of one entry, empty or filled in from `draft`. The caller decides where it goes. */
 export function EntryForm({
   kind,
-  saved,
+  draft,
+  onSave,
   onClose,
 }: {
   kind: EntryKind;
-  saved: SavedEntry | null;
+  draft: EntryDraft | null;
+  onSave: (draft: EntryDraft) => Promise<unknown>;
   onClose: () => void;
 }) {
   const tKind = useTranslations("EntryKind");
   const tField = useTranslations("Field");
   const tProblem = useTranslations("Problem");
-  const addEntry = useMutation(api.profile.addEntry);
-  const updateEntry = useMutation(api.profile.updateEntry);
   const { busy, error, save } = useSave(onClose);
   const [problems, setProblems] = useState<Problems>({});
-  // One id for as long as the form is open, so saving twice adds one entry.
-  const [requestId] = useState(() => crypto.randomUUID());
   const { fields, statements } = ENTRY_FORMS[kind];
-  const values: Record<string, unknown> = saved?.entry.details ?? {};
+  const values: Record<string, unknown> = draft?.details ?? {};
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -48,10 +43,7 @@ export function EntryForm({
       if (field instanceof HTMLElement) field.focus();
       return;
     }
-    const draft = result.value;
-    await save(() =>
-      saved ? updateEntry({ id: saved.id, draft }) : addEntry({ requestId, draft }),
-    );
+    await save(() => onSave(result.value));
   }
 
   return (
@@ -72,7 +64,7 @@ export function EntryForm({
           problem={problems.statements && tProblem(problems.statements)}
           name="statements"
           rows={6}
-          defaultValue={saved?.entry.statements.map(({ text }) => text).join("\n")}
+          defaultValue={draft?.statements.join("\n")}
         />
       )}
       <FormActions busy={busy} error={error} onCancel={onClose} />

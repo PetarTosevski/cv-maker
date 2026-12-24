@@ -1,4 +1,6 @@
 export * from "./contact.ts";
+export * from "./cv-import.ts";
+export * from "./cv-reading.ts";
 export * from "./email.ts";
 export * from "./entry.ts";
 export * from "./fields.ts";
