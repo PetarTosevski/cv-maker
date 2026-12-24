@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+/* The one place for colours and type. System fonts all cover Macedonian Cyrillic. */
+@theme {
+  --color-paper: #fbfaf7;
+  --color-ink: #1d2433;
+  --color-muted: #566074;
+  --color-line: #d9dbe1;
+  --color-accent: #1f4f8f;
+  --font-sans: system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+}
+
+:focus-visible {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 3px;
+}

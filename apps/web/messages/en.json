@@ -1,0 +1,16 @@
+{
+  "App": {
+    "name": "CV Maker",
+    "description": "Build a CV for each job you apply for.",
+    "language": "Language"
+  },
+  "Home": {
+    "title": "A CV for each job you apply for",
+    "intro": "Start from your current CV or describe your experience. Add the jobs you want, and get a CV for each one, with the reason for every choice.",
+    "status": "The app is being built. You can't create a CV yet."
+  },
+  "Error": {
+    "title": "Something went wrong",
+    "retry": "Try again"
+  }
+}

@@ -125,3 +125,27 @@ bd prime                # Refresh Beads context
 
 **Architecture in one line:** issues live in a local Dolt DB; sync uses `refs/dolt/data` on your git remote; `.beads/issues.jsonl` is a passive export. See https://github.com/gastownhall/beads/blob/main/docs/core-concepts/sync-concepts.md for details and anti-patterns.
 <!-- END BEADS CODEX SETUP -->
+
+## Project rules
+
+`docs/best-practices.md` is binding; read it before changing code. The layout
+and decisions are in `ARCHITECTURE.md`. The essentials:
+
+- One responsibility per file. Imports point one way: `protocol` <- `core` <- adapters <- hosts.
+- Every CV claim has a source. Never invent numbers, employers, titles, dates, degrees or skills.
+- CVs are private: every public backend function requires sign-in, and CV text is never logged or committed.
+- All UI text exists in English and Macedonian (`apps/web/messages/`).
+- Ask before adding a dependency or service.
+- **Commits:** commit each finished change without asking, once `pnpm check` passes. No `Co-Authored-By` trailer. Never push unless asked. This overrides the conservative commit default above.
+
+## Build & Test
+
+```bash
+pnpm install
+pnpm dev             # web app at http://localhost:3000
+pnpm backend:dev     # local Convex backend (no account or Docker needed)
+pnpm backend:setup   # deploy once and regenerate Convex types
+pnpm check           # format, lint, types, tests, unused code (in parallel)
+pnpm e2e             # production build + browser tests
+pnpm test:coverage
+```

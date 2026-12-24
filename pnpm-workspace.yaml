@@ -1,0 +1,13 @@
+packages:
+  - packages/*
+  - apps/*
+
+# Only install versions published at least two weeks ago (minutes).
+# Pick an older version rather than adding an exclusion.
+minimumReleaseAge: 20160
+
+# Install scripts stay off: these packages ship their binaries as platform packages.
+allowBuilds:
+  "@parcel/watcher": false
+  "@swc/core": false
+  esbuild: false

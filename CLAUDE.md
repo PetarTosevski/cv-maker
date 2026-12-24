@@ -57,21 +57,26 @@ This protocol applies when ending a Beads implementation workflow. It is subordi
 - If a required sync or push is blocked, stop and report the exact command and error.
 <!-- END BEADS INTEGRATION -->
 
+## Project rules
+
+`docs/best-practices.md` is binding; read it before changing code. The layout
+and decisions are in `ARCHITECTURE.md`. The essentials:
+
+- One responsibility per file. Imports point one way: `protocol` <- `core` <- adapters <- hosts.
+- Every CV claim has a source. Never invent numbers, employers, titles, dates, degrees or skills.
+- CVs are private: every public backend function requires sign-in, and CV text is never logged or committed.
+- All UI text exists in English and Macedonian (`apps/web/messages/`).
+- Ask before adding a dependency or service.
+- **Commits:** commit each finished change without asking, once `pnpm check` passes. No `Co-Authored-By` trailer. Never push unless asked. This overrides the conservative commit default above.
 
 ## Build & Test
 
-_Add your build and test commands here_
-
 ```bash
-# Example:
-# npm install
-# npm test
+pnpm install
+pnpm dev             # web app at http://localhost:3000
+pnpm backend:dev     # local Convex backend (no account or Docker needed)
+pnpm backend:setup   # deploy once and regenerate Convex types
+pnpm check           # format, lint, types, tests, unused code (in parallel)
+pnpm e2e             # production build + browser tests
+pnpm test:coverage
 ```
-
-## Architecture Overview
-
-_Add a brief overview of your project architecture_
-
-## Conventions & Patterns
-
-_Add your project-specific conventions here_

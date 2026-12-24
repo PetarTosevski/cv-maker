@@ -1,0 +1,19 @@
+{
+  "name": "@cv/backend",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "CONVEX_AGENT_MODE=anonymous convex dev",
+    "deploy:local": "CONVEX_AGENT_MODE=anonymous convex dev --once --tail-logs disable",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "convex": "1.51.2"
+  },
+  "devDependencies": {
+    "@edge-runtime/vm": "5.0.0",
+    "convex-test": "0.0.76",
+    "vite": "8.4.2"
+  }
+}

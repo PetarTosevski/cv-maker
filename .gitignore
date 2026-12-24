@@ -5,3 +5,29 @@
 .beads-credential-key
 .beads/proxieddb/
 *.gate.lock*
+
+# Node and Next.js
+node_modules/
+.next/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Local Convex backend state
+.convex/
+
+# Playwright output
+test-results/
+playwright-report/
+
+# Local agent-tool state
+.omc/
+.claude/worktrees/
+
+# Real CVs are personal data and never belong in git
+/private/
