@@ -7,14 +7,12 @@ import { ErrorMessage } from "@/components/ErrorMessage";
 import { SubmitButton } from "@/components/SubmitButton";
 import { TextButton } from "@/components/TextButton";
 import { TextField } from "@/components/TextField";
-import { useRouter } from "@/i18n/navigation";
 import { signInErrorKey, type SignInErrorKey } from "@/lib/sign-in-error";
 
 export function CodeStep({ email, onChangeEmail }: { email: string; onChangeEmail: () => void }) {
   const t = useTranslations("SignIn");
   const tError = useTranslations("AuthError");
   const { signIn } = useAuthActions();
-  const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<SignInErrorKey | null>(null);
 
@@ -27,10 +25,8 @@ export function CodeStep({ email, onChangeEmail }: { email: string; onChangeEmai
     setError(null);
     try {
       const { signingIn } = await signIn("email-code", { email, code });
-      if (signingIn) {
-        router.replace("/profile");
-        return;
-      }
+      // SignInFlow moves on as soon as the page is signed in.
+      if (signingIn) return;
       setError("CODE_WRONG");
     } catch (cause) {
       setError(signInErrorKey(cause, "CODE_WRONG"));

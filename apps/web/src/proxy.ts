@@ -1,15 +1,10 @@
-import {
-  convexAuthNextjsMiddleware,
-  nextjsMiddlewareRedirect,
-} from "@convex-dev/auth/nextjs/server";
-import { hasLocale } from "next-intl";
+import { convexAuthNextjsMiddleware } from "@convex-dev/auth/nextjs/server";
 import createMiddleware from "next-intl/middleware";
 import { routing } from "./i18n/routing";
 import { relayAuthErrorCodes } from "./lib/auth-error-relay";
 import { convexUrl } from "./lib/env";
 
 const THIRTY_DAYS = 60 * 60 * 24 * 30;
-const SIGNED_IN_PAGES = ["profile"];
 
 globalThis.fetch = relayAuthErrorCodes(globalThis.fetch, convexUrl());
 
@@ -17,24 +12,15 @@ globalThis.fetch = relayAuthErrorCodes(globalThis.fetch, convexUrl());
 const withLanguage = createMiddleware(routing);
 
 /**
- * Sends visitors to the right page. This is a convenience, not the protection:
- * every backend function checks the sign-in itself.
+ * Keeps the sign-in in secure cookies and adds the language. Moving people to
+ * and from the sign-in page is left to the pages: when both did it, the two
+ * could collide and leave the wrong address over the right page.
  */
-export default convexAuthNextjsMiddleware(
-  async (request, { convexAuth }) => {
-    const [, locale, page] = request.nextUrl.pathname.split("/");
-    if (hasLocale(routing.locales, locale) && page !== undefined) {
-      if (SIGNED_IN_PAGES.includes(page) && !(await convexAuth.isAuthenticated())) {
-        return nextjsMiddlewareRedirect(request, `/${locale}/sign-in`);
-      }
-      if (page === "sign-in" && (await convexAuth.isAuthenticated())) {
-        return nextjsMiddlewareRedirect(request, `/${locale}/profile`);
-      }
-    }
-    return withLanguage(request);
-  },
+export default convexAuthNextjsMiddleware((request) => withLanguage(request), {
+  convexUrl: convexUrl(),
   // Codes are typed in, never taken from a link, so nobody can be signed in by a URL.
-  { convexUrl: convexUrl(), shouldHandleCode: false, cookieConfig: { maxAge: THIRTY_DAYS } },
-);
+  shouldHandleCode: false,
+  cookieConfig: { maxAge: THIRTY_DAYS },
+});
 
 export const config = { matcher: ["/((?!api|_next|_vercel|.*\\..*).*)", "/api/auth"] };

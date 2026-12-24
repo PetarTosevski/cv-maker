@@ -24,7 +24,11 @@ function Loading() {
 
 function GoToSignIn() {
   const router = useRouter();
-  useEffect(() => router.replace("/sign-in"), [router]);
+  const { isAuthenticated } = useConvexAuth();
+  useEffect(() => {
+    // Until the page knows the session is over, the sign-in page would send it back.
+    if (!isAuthenticated) router.replace("/sign-in");
+  }, [isAuthenticated, router]);
   return <Loading />;
 }
 
