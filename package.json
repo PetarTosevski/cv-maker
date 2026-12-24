@@ -22,6 +22,7 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "check": "pnpm typegen && pnpm run --no-bail \"/^check:.*/\"",
+    "verify": "sh scripts/verify.sh",
     "check:format": "pnpm format:check",
     "check:lint": "pnpm lint",
     "check:types": "pnpm typecheck",

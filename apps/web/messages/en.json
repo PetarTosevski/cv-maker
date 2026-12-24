@@ -10,7 +10,7 @@
   "Home": {
     "title": "A CV for each job you apply for",
     "intro": "Start from your current CV or describe your experience. Add the jobs you want, and get a CV for each one, with the reason for every choice.",
-    "status": "The app is being built. You can't create a CV yet."
+    "status": "The app is being built. You can already fill in your profile, but not create a CV yet."
   },
   "Error": {
     "title": "Something went wrong",
@@ -38,6 +38,63 @@
   "Profile": {
     "title": "Your profile",
     "signedInAs": "Signed in as {email}",
-    "empty": "Your profile is empty. Soon you'll be able to upload a CV or describe your experience here."
+    "intro": "Put in everything you've done, even what seems unimportant. Each CV will use only what suits the job.",
+    "contact": "Contact details",
+    "noContact": "Add your name and how to reach you.",
+    "add": "Add",
+    "edit": "Edit",
+    "editNamed": "Edit {name}",
+    "delete": "Delete",
+    "deleteNamed": "Delete {name}",
+    "confirmDelete": "Delete this?",
+    "save": "Save",
+    "saving": "Saving…",
+    "cancel": "Cancel",
+    "present": "present"
+  },
+  "EntryKind": {
+    "job": "Work experience",
+    "education": "Education",
+    "project": "Projects",
+    "skill": "Skills",
+    "language": "Languages",
+    "certification": "Certificates"
+  },
+  "Field": {
+    "title": "Job title",
+    "employer": "Employer",
+    "qualification": "Degree or qualification",
+    "institution": "School or university",
+    "location": "City and country",
+    "start": "Start",
+    "end": "End",
+    "current": "I still do this",
+    "name": "Name",
+    "link": "Link",
+    "level": "Level",
+    "noLevel": "Not stated",
+    "native": "Native",
+    "issuer": "Issued by",
+    "date": "Date",
+    "statements": "What you did and achieved",
+    "statementsHint": "One per line. Include numbers you're sure of.",
+    "dateHint": "For example 03/2021 or 2021",
+    "fullName": "Full name",
+    "headline": "Professional title",
+    "email": "Email",
+    "phone": "Phone",
+    "optional": "optional"
+  },
+  "Problem": {
+    "REQUIRED": "Fill this in.",
+    "TOO_LONG": "This is too long.",
+    "TOO_MANY": "That's more than 40 lines. Combine some of them.",
+    "DATE_INVALID": "Write the date as 03/2021 or 2021.",
+    "END_BEFORE_START": "The end is before the start.",
+    "EMAIL_INVALID": "Enter a full email address.",
+    "LINK_INVALID": "Enter a full link that starts with https://.",
+    "PROFILE_FULL": "Your profile is full. Delete something you don't need.",
+    "ENTRY_NOT_FOUND": "This was already deleted, perhaps in another tab.",
+    "NOT_SAVED": "This wasn't saved. Try again."
   }
 }

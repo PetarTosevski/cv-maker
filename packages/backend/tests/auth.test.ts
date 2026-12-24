@@ -2,9 +2,9 @@
  * Sign-in by emailed code, through the real Convex Auth `signIn` action. Resend is a stubbed `fetch`. Checks error codes, never
  * message text.
  */
-import { ConvexError } from "convex/values";
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../convex/_generated/api";
+import { errorCode } from "./errors";
 import { makeTest, type TestBackend } from "./setup";
 
 type SignInResult = { started?: boolean; tokens?: { token: string; refreshToken: string } | null };
@@ -57,9 +57,6 @@ afterEach(() => {
   }
   vi.unstubAllGlobals();
 });
-
-const errorCode = (e: unknown) =>
-  e instanceof ConvexError ? (e.data as { code?: string }).code : undefined;
 
 /** Stubs Resend: every "sent" email is recorded with the code it carries. */
 function stubResend(status = 200, answer = "{}") {

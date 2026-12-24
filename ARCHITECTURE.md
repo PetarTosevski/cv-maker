@@ -29,3 +29,4 @@ adapters, each added with its feature: `ai-claude` (Claude API), `cv-import`
 | 2026-12-24 | Sign-in | Emailed code, in the first version: Convex functions are callable by anyone with the URL |
 | 2026-12-24 | Macedonian CV photo | Optional, off by default |
 | 2026-12-24 | Auth library | `@convex-dev/auth` 0.0.100, not 2.x: version 2 has no emailed codes and its email text can't be changed. Versions before 0.0.100 have critical vulnerabilities. Everything reaches it through `convex/lib/functions.ts`, so it can be replaced |
+| 2026-12-24 | Master profile | One row per job, degree, skill and so on. Each fact stores its sources with it (typed by the user, a CV passage, or an answer); editing imported text makes it "typed". Own schema rather than JSON Resume, which has no place for sources |

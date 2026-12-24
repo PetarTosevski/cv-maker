@@ -67,7 +67,8 @@ writeFileSync(
 
 const vars = { SITE_URL: "http://localhost:3000", TEST_SIGN_IN_SECRET: secret };
 const existing = convex("env", "list");
-if (!/^JWT_PRIVATE_KEY=/m.test(existing) || !/^JWKS=/m.test(existing)) {
+// The list shows `NAME=value`, or only the name when an agent runs it.
+if (!/^JWT_PRIVATE_KEY\b/m.test(existing) || !/^JWKS\b/m.test(existing)) {
   const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
   vars.JWT_PRIVATE_KEY = privateKey
     .export({ type: "pkcs8", format: "pem" })

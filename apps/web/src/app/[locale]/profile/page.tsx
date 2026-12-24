@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
-import { ProfileOverview } from "@/components/ProfileOverview";
+import { ProfileEditor } from "@/components/profile/ProfileEditor";
 import { SignedInArea } from "@/components/SignedInArea";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -13,7 +13,7 @@ export default async function ProfilePage() {
     <>
       <h1 className="mb-3 text-3xl font-semibold">{t("title")}</h1>
       <SignedInArea>
-        <ProfileOverview />
+        <ProfileEditor />
       </SignedInArea>
     </>
   );

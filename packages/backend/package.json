@@ -23,6 +23,9 @@
     "convex-test": "0.0.76"
   },
   "exports": {
-    "./api": "./convex/_generated/api.js"
+    "./api": "./convex/_generated/api.js",
+    "./data-model": {
+      "types": "./convex/_generated/dataModel.d.ts"
+    }
   }
 }

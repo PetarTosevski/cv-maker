@@ -14,9 +14,11 @@ import type * as http from "../http.js";
 import type * as lib_codeEmail from "../lib/codeEmail.js";
 import type * as lib_errors from "../lib/errors.js";
 import type * as lib_functions from "../lib/functions.js";
+import type * as lib_parse from "../lib/parse.js";
 import type * as lib_resend from "../lib/resend.js";
 import type * as lib_signInCode from "../lib/signInCode.js";
 import type * as lib_testMode from "../lib/testMode.js";
+import type * as profile from "../profile.js";
 import type * as testCodes from "../testCodes.js";
 import type * as users from "../users.js";
 
@@ -33,9 +35,11 @@ declare const fullApi: ApiFromModules<{
   "lib/codeEmail": typeof lib_codeEmail;
   "lib/errors": typeof lib_errors;
   "lib/functions": typeof lib_functions;
+  "lib/parse": typeof lib_parse;
   "lib/resend": typeof lib_resend;
   "lib/signInCode": typeof lib_signInCode;
   "lib/testMode": typeof lib_testMode;
+  profile: typeof profile;
   testCodes: typeof testCodes;
   users: typeof users;
 }>;

@@ -15,7 +15,13 @@ export const AuthErrors = {
   EMAIL_NOT_SENT: "The sign-in email could not be sent.",
 } as const satisfies Record<string, string>;
 
-const ALL = { ...ClaimErrors, ...AuthErrors } as const;
+export const ProfileErrors = {
+  PROFILE_INVALID: "Some of these details can't be saved.",
+  ENTRY_NOT_FOUND: "That entry is no longer in your profile.",
+  PROFILE_FULL: "The profile has reached its limit of entries.",
+} as const satisfies Record<string, string>;
+
+const ALL = { ...ClaimErrors, ...AuthErrors, ...ProfileErrors } as const;
 
 export type CvErrorCode = keyof typeof ALL;
 

@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { useState, type SubmitEvent } from "react";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { SubmitButton } from "@/components/SubmitButton";
+import { TextButton } from "@/components/TextButton";
 import { TextField } from "@/components/TextField";
 import { useRouter } from "@/i18n/navigation";
 import { signInErrorKey, type SignInErrorKey } from "@/lib/sign-in-error";
@@ -52,13 +53,7 @@ export function CodeStep({ email, onChangeEmail }: { email: string; onChangeEmai
       <ErrorMessage text={error && tError(error)} />
       <div className="flex flex-wrap items-baseline gap-x-6">
         <SubmitButton busy={busy}>{busy ? t("verifying") : t("verify")}</SubmitButton>
-        <button
-          type="button"
-          onClick={onChangeEmail}
-          className="min-h-11 text-accent underline-offset-4 hover:underline"
-        >
-          {t("changeEmail")}
-        </button>
+        <TextButton onClick={onChangeEmail}>{t("changeEmail")}</TextButton>
       </div>
     </form>
   );

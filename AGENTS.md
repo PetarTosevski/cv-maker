@@ -146,5 +146,6 @@ pnpm backend:setup   # first time only: local Convex backend (no account or Dock
 pnpm dev             # web app at http://localhost:3000 and the backend; prints sign-in codes
 pnpm check           # format, lint, types, tests, unused code (in parallel)
 pnpm e2e             # production build + browser tests
+pnpm verify          # check + e2e together, sharing one build
 pnpm test:coverage
 ```

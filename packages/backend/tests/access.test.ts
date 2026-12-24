@@ -1,14 +1,23 @@
 /** Every function the browser can call must refuse a caller who is not signed in. */
-import { ConvexError } from "convex/values";
 import { makeFunctionReference } from "convex/server";
 import { expect, it } from "vitest";
 import { api } from "../convex/_generated/api";
+import type { Id } from "../convex/_generated/dataModel";
+import { errorCode } from "./errors";
 import { makeTest, modules, signedInAs } from "./setup";
 
 /** Valid arguments for each public function. A new one must be added here. */
-const PUBLIC_FUNCTIONS: Record<string, Record<string, unknown>> = {
-  "users:me": {},
-};
+function publicArgs(id: Id<"profileEntries">): Record<string, Record<string, unknown>> {
+  const draft = { details: { kind: "skill", name: "TypeScript" }, statements: [] };
+  return {
+    "users:me": {},
+    "profile:get": {},
+    "profile:saveContact": { contact: { fullName: "Ana" } },
+    "profile:addEntry": { requestId: "r1", draft },
+    "profile:updateEntry": { id, draft },
+    "profile:deleteEntry": { id },
+  };
+}
 
 type Registered = { isPublic?: boolean; isQuery?: boolean; isMutation?: boolean };
 
@@ -29,22 +38,25 @@ async function publicFunctions(): Promise<Map<string, Registered>> {
 
 it("lists every public function", async () => {
   expect([...(await publicFunctions()).keys()].sort()).toEqual(
-    Object.keys(PUBLIC_FUNCTIONS).sort(),
+    Object.keys(publicArgs("" as Id<"profileEntries">)).sort(),
   );
 });
 
 it("refuses every public function to a signed-out caller", async () => {
   const t = makeTest();
+  const { as } = await signedInAs(t);
+  const id = await as.mutation(api.profile.addEntry, {
+    requestId: "r0",
+    draft: { details: { kind: "skill", name: "Sewing" }, statements: [] },
+  });
+  const args = publicArgs(id);
   for (const [name, fn] of await publicFunctions()) {
-    const args = PUBLIC_FUNCTIONS[name] ?? {};
     const call = fn.isQuery
-      ? t.query(makeFunctionReference<"query">(name), args)
+      ? t.query(makeFunctionReference<"query">(name), args[name] ?? {})
       : fn.isMutation
-        ? t.mutation(makeFunctionReference<"mutation">(name), args)
-        : t.action(makeFunctionReference<"action">(name), args);
-    await expect(call, name).rejects.toSatisfy(
-      (e) => e instanceof ConvexError && (e.data as { code?: string }).code === "NOT_SIGNED_IN",
-    );
+        ? t.mutation(makeFunctionReference<"mutation">(name), args[name] ?? {})
+        : t.action(makeFunctionReference<"action">(name), args[name] ?? {});
+    await expect(call, name).rejects.toSatisfy((e) => errorCode(e) === "NOT_SIGNED_IN");
   }
 });
 
