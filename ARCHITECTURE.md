@@ -34,3 +34,5 @@ Imports point one way: `protocol` <- `core` <- adapters <- hosts. Planned:
 | 2026-12-24 | CV import | Claude copies word for word and never rewrites; code checks every text against the file and lists what it can't find; nothing is saved until the user accepts it. The file is deleted once read. A real name put in the wrong field can pass the check, so the user's review is part of the design |
 | 2026-12-24 | AI cost | 10 imports per user and 200 overall per day. On a local backend, accounts at `example.com` get a scripted answer, so the browser tests never call the API |
 | 2026-12-24 | AI model | `claude-opus-5-6`, which Anthropic requires 30-day data retention for; the privacy notice must say so before launch |
+| 2026-12-25 | Jobs to apply for | A pasted posting or a bare title. Each requirement says whether the posting states it, it is assumed as usual for the job, or the user wrote it. 40 readings per user per day |
+| 2026-12-25 | LinkedIn | No searching or copying its job listings: its User Agreement (8.2) forbids it without consent, and its job APIs are for approved partners only |

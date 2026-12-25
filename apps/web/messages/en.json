@@ -5,12 +5,15 @@
     "language": "Language",
     "signIn": "Sign in",
     "signOut": "Sign out",
-    "loading": "Loading…"
+    "loading": "Loading…",
+    "profile": "Profile",
+    "jobs": "Jobs",
+    "menu": "Main menu"
   },
   "Home": {
     "title": "A CV for each job you apply for",
     "intro": "Start from your current CV or describe your experience. Add the jobs you want, and get a CV for each one, with the reason for every choice.",
-    "status": "The app is being built. You can already fill in your profile, but not create a CV yet."
+    "status": "The app is being built. You can already fill in your profile and add the jobs you want, but not create a CV yet."
   },
   "Error": {
     "title": "Something went wrong",
@@ -95,7 +98,12 @@
     "LINK_INVALID": "Enter a full link that starts with https://.",
     "PROFILE_FULL": "Your profile is full. Delete something you don't need.",
     "ENTRY_NOT_FOUND": "This was already deleted, perhaps in another tab.",
-    "NOT_SAVED": "This wasn't saved. Try again."
+    "NOT_SAVED": "This wasn't saved. Try again.",
+    "TOO_MANY_TITLES": "Add 10 job titles at most at a time.",
+    "TARGETS_FULL": "You have 50 jobs in the list. Delete one you no longer need.",
+    "TARGET_LIMIT": "You've added 40 jobs today. Try again tomorrow.",
+    "TARGET_NOT_FOUND": "This was already deleted, perhaps in another tab.",
+    "AI_NOT_AVAILABLE": "The AI service isn't available right now. Try again later."
   },
   "Import": {
     "title": "Import a CV",
@@ -126,5 +134,47 @@
     "IMPORT_LIMIT": "You've imported 10 CVs today. Try again tomorrow, or type your details in below.",
     "AI_NOT_AVAILABLE": "The AI service isn't available right now. Try again later, or type your details in below.",
     "IMPORT_FAILED": "Something went wrong while reading your CV. Try again."
+  },
+  "Jobs": {
+    "title": "Jobs you want",
+    "intro": "Add each job you plan to apply for. We work out what it asks for, and you can correct it. Your CVs will be built around these lists.",
+    "privacy": "What you add is sent to Claude, an AI service from Anthropic, to be read.",
+    "add": "Add jobs",
+    "kind": "What do you have?",
+    "posting": "A job posting",
+    "titles": "Only job titles",
+    "postingLabel": "Job posting",
+    "postingHint": "Copy the whole posting from the website and paste it here.",
+    "titlesLabel": "Job titles",
+    "titlesHint": "One per line, 10 at most. We'll assume what employers usually ask for.",
+    "country": "Country you're applying in",
+    "cvLanguage": "Language of the CV",
+    "submit": "Add",
+    "adding": "Adding…",
+    "empty": "You haven't added any jobs yet.",
+    "reading": "Reading what this job asks for…",
+    "retry": "Try again",
+    "must": "Must have",
+    "nice": "Nice to have",
+    "none": "Nothing listed",
+    "assumed": "usual for this job",
+    "assumedNote": "Items marked “usual for this job” are assumptions. The employer didn't state them.",
+    "jobTitle": "Job title",
+    "employer": "Employer (optional)",
+    "onePerLine": "One per line",
+    "applying": "{country}, CV in {language}"
+  },
+  "Country": {
+    "MK": "Macedonia",
+    "GB": "United Kingdom"
+  },
+  "Language": {
+    "en": "English",
+    "mk": "Macedonian"
+  },
+  "JobError": {
+    "NOT_A_JOB": "We couldn't find a job in this text. Delete it and paste the posting again, or add only the job title.",
+    "AI_NOT_AVAILABLE": "The AI service isn't available right now. Try again later.",
+    "TARGET_FAILED": "Something went wrong while reading this job. Try again."
   }
 }

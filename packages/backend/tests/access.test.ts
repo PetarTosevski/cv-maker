@@ -6,23 +6,32 @@ import type { Id } from "../convex/_generated/dataModel";
 import { errorCode } from "./errors";
 import { makeTest, modules, signedInAs } from "./setup";
 
+interface Ids {
+  entry: Id<"profileEntries">;
+  cvImport: Id<"cvImports">;
+  target: Id<"targets">;
+}
+
 /** Valid arguments for each public function. A new one must be added here. */
-function publicArgs(
-  id: Id<"profileEntries">,
-  importId: Id<"cvImports">,
-): Record<string, Record<string, unknown>> {
+function publicArgs(ids: Ids): Record<string, Record<string, unknown>> {
   const draft = { details: { kind: "skill", name: "TypeScript" }, statements: [] };
+  const settings = { country: "GB", cvLanguage: "en" };
   return {
     "users:me": {},
     "profile:get": {},
     "profile:saveContact": { contact: { fullName: "Ana" } },
     "profile:addEntry": { requestId: "r1", draft },
-    "profile:updateEntry": { id, draft },
-    "profile:deleteEntry": { id },
+    "profile:updateEntry": { id: ids.entry, draft },
+    "profile:deleteEntry": { id: ids.entry },
     "imports:current": {},
     "imports:upload": { requestId: "r1", file: new ArrayBuffer(8) },
-    "imports:accept": { id: importId, contact: false, entries: [] },
-    "imports:discard": { id: importId },
+    "imports:accept": { id: ids.cvImport, contact: false, entries: [] },
+    "imports:discard": { id: ids.cvImport },
+    "targets:list": {},
+    "targets:add": { requestId: "r1", ...settings, inputs: [{ kind: "title", title: "Buyer" }] },
+    "targets:retry": { id: ids.target },
+    "targets:edit": { id: ids.target, ...settings, edit: { title: "Buyer", must: [], nice: [] } },
+    "targets:remove": { id: ids.target },
   };
 }
 
@@ -45,7 +54,7 @@ async function publicFunctions(): Promise<Map<string, Registered>> {
 
 it("lists every public function", async () => {
   expect([...(await publicFunctions()).keys()].sort()).toEqual(
-    Object.keys(publicArgs("" as Id<"profileEntries">, "" as Id<"cvImports">)).sort(),
+    Object.keys(publicArgs({} as Ids)).sort(),
   );
 });
 
@@ -64,7 +73,19 @@ it("refuses every public function to a signed-out caller", async () => {
       state: { kind: "failed", code: "IMPORT_FAILED" },
     }),
   );
-  const args = publicArgs(id, importId);
+  const target = await t.run((ctx) =>
+    ctx.db.insert("targets", {
+      ownerId: userId,
+      schemaVersion: 1,
+      requestId: "r0",
+      country: "GB",
+      cvLanguage: "en",
+      input: { kind: "title", title: "Buyer" },
+      attempt: 1,
+      state: { kind: "failed", code: "TARGET_FAILED" },
+    }),
+  );
+  const args = publicArgs({ entry: id, cvImport: importId, target });
   for (const [name, fn] of await publicFunctions()) {
     const call = fn.isQuery
       ? t.query(makeFunctionReference<"query">(name), args[name] ?? {})

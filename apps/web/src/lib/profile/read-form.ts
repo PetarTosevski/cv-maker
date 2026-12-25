@@ -7,6 +7,7 @@ import {
   type FieldProblem,
 } from "@cv/protocol";
 import type { z } from "zod";
+import { readLines } from "../read-lines";
 import { readDate } from "./date-text";
 import { ENTRY_FORMS } from "./entry-fields";
 
@@ -29,9 +30,7 @@ export function readEntryForm(kind: EntryKind, form: FormData): FormResult<Entry
   }
   // Something still going on has no end, whatever is left in that field.
   if (details.current === true) delete details.end;
-  const lines = (typed(form, "statements") ?? "").split("\n");
-  // People paste lists with their bullets.
-  const statements = lines.map((text) => text.replace(/^\s*[•*–-]\s+/, "").trim()).filter(Boolean);
+  const statements = readLines(form, "statements");
   return check(EntryDraft, { details, statements });
 }
 

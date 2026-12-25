@@ -1,6 +1,6 @@
 import { LanguageLevel, type FieldProblem } from "@cv/protocol";
 import { useTranslations } from "next-intl";
-import { useId } from "react";
+import { SelectField } from "@/components/SelectField";
 import { TextField } from "@/components/TextField";
 import { writeDate } from "@/lib/profile/date-text";
 import type { FieldSpec } from "@/lib/profile/entry-fields";
@@ -19,7 +19,6 @@ export function EntryField({
 }) {
   const t = useTranslations("Field");
   const tProblem = useTranslations("Problem");
-  const id = useId();
   const text = typeof value === "string" ? value : "";
 
   switch (spec.type) {
@@ -50,24 +49,14 @@ export function EntryField({
       );
     case "level":
       return (
-        <div className="mt-5">
-          <label htmlFor={id} className="block font-medium">
-            {t(spec.name)}
-          </label>
-          <select
-            id={id}
-            name={spec.name}
-            defaultValue={text}
-            className="mt-2 min-h-11 rounded border border-field bg-white px-3"
-          >
-            <option value="">{t("noLevel")}</option>
-            {LanguageLevel.options.map((level) => (
-              <option key={level} value={level}>
-                {level === "native" ? t("native") : level}
-              </option>
-            ))}
-          </select>
-        </div>
+        <SelectField label={t(spec.name)} name={spec.name} defaultValue={text}>
+          <option value="">{t("noLevel")}</option>
+          {LanguageLevel.options.map((level) => (
+            <option key={level} value={level}>
+              {level === "native" ? t("native") : level}
+            </option>
+          ))}
+        </SelectField>
       );
   }
 }

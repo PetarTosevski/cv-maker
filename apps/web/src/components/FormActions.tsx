@@ -2,7 +2,7 @@ import { useTranslations } from "next-intl";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { SubmitButton } from "@/components/SubmitButton";
 import { TextButton } from "@/components/TextButton";
-import type { ProblemKey } from "@/lib/profile/save-error";
+import type { ProblemKey } from "@/lib/save-error";
 
 /** Save, cancel, and why the last save failed. */
 export function FormActions({

@@ -1,0 +1,103 @@
+"use client";
+
+import { api } from "@cv/backend/api";
+import type { TargetInput } from "@cv/protocol";
+import { useMutation } from "convex/react";
+import { useLocale, useTranslations } from "next-intl";
+import { useState, type SubmitEvent } from "react";
+import { ErrorMessage } from "@/components/ErrorMessage";
+import { SubmitButton } from "@/components/SubmitButton";
+import { TextArea } from "@/components/TextField";
+import { readNewJobs, readSettings, type JobProblem } from "@/lib/jobs/read-form";
+import { useSave } from "@/lib/use-save";
+import { SettingsFields } from "./SettingsFields";
+
+/** Adds one posting, or several job titles at once. Stays open for the next one. */
+export function AddJobsForm() {
+  const t = useTranslations("Jobs");
+  const tProblem = useTranslations("Problem");
+  const locale = useLocale();
+  const add = useMutation(api.targets.add);
+  const [kind, setKind] = useState<TargetInput["kind"]>("posting");
+  const [problem, setProblem] = useState<JobProblem>();
+  // One id until the jobs are added, so a double click adds them once.
+  const [requestId, setRequestId] = useState(() => crypto.randomUUID());
+  const { busy, error, save } = useSave(() => setRequestId(crypto.randomUUID()), { reuse: true });
+
+  async function submit(event: SubmitEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const data = new FormData(form);
+    const result = readNewJobs(kind, data);
+    setProblem(result.ok ? undefined : (result.problems.titles ?? result.problems.posting));
+    const field = form.elements.namedItem(kind === "title" ? "titles" : "posting");
+    if (!(field instanceof HTMLTextAreaElement)) return;
+    if (!result.ok) {
+      field.focus();
+      return;
+    }
+    await save(async () => {
+      await add({ requestId, ...readSettings(data), inputs: result.value });
+      // Country and language stay: the next job is often for the same place.
+      field.value = "";
+    });
+  }
+
+  return (
+    <form
+      onSubmit={submit}
+      noValidate
+      aria-label={t("add")}
+      className="mt-8 rounded border border-line bg-white p-5"
+    >
+      <h2 className="text-xl font-semibold">{t("add")}</h2>
+      <fieldset className="mt-3">
+        <legend className="font-medium">{t("kind")}</legend>
+        <div className="flex flex-wrap gap-x-6">
+          {(["posting", "title"] as const).map((option) => (
+            <label key={option} className="flex min-h-11 items-center gap-2">
+              <input
+                type="radio"
+                name="kind"
+                value={option}
+                checked={kind === option}
+                onChange={() => {
+                  setKind(option);
+                  setProblem(undefined);
+                }}
+                className="size-5"
+              />
+              {t(option === "posting" ? "posting" : "titles")}
+            </label>
+          ))}
+        </div>
+      </fieldset>
+      {kind === "posting" ? (
+        <TextArea
+          key="posting"
+          label={t("postingLabel")}
+          hint={t("postingHint")}
+          problem={problem && tProblem(problem)}
+          name="posting"
+          rows={8}
+        />
+      ) : (
+        <TextArea
+          key="titles"
+          label={t("titlesLabel")}
+          hint={t("titlesHint")}
+          problem={problem && tProblem(problem)}
+          name="titles"
+          rows={4}
+        />
+      )}
+      <SettingsFields
+        country={locale === "mk" ? "MK" : "GB"}
+        cvLanguage={locale === "mk" ? "mk" : "en"}
+      />
+      <p className="mt-5 text-sm text-muted">{t("privacy")}</p>
+      <ErrorMessage text={error && tProblem(error)} />
+      <SubmitButton busy={busy}>{busy ? t("adding") : t("submit")}</SubmitButton>
+    </form>
+  );
+}

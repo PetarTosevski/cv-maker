@@ -7,7 +7,6 @@ import { v } from "convex/values";
 import { components, internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import {
-  env,
   internalMutation,
   internalQuery,
   type MutationCtx,
@@ -17,7 +16,7 @@ import { backendError } from "./lib/errors";
 import { userAction, userMutation, userQuery } from "./lib/functions";
 import { parseProfile } from "./lib/parse";
 import { insertEntries, randomIds, saveContactRow } from "./lib/profileRows";
-import { testMode } from "./lib/testMode";
+import { getsScriptedAnswers } from "./lib/scripted";
 
 const MAX_BYTES = 4 * 1024 * 1024;
 /** The reader gives up after four minutes, so by then something broke. */
@@ -98,9 +97,7 @@ export const toRead = internalQuery({
     const row = await ctx.db.get("cvImports", id);
     if (row?.state.kind !== "reading") return null;
     const owner = await ctx.db.get("users", row.ownerId);
-    // The browser tests sign in as @example.com, an address nobody can own.
-    // On a local backend they get a scripted answer, so tests never cost money.
-    const scripted = testMode(env) && (owner?.email ?? "").endsWith("@example.com");
+    const scripted = getsScriptedAnswers(owner?.email);
     return { file: row.state.file, scripted };
   },
 });

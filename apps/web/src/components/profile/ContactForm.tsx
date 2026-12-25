@@ -7,8 +7,8 @@ import { useTranslations } from "next-intl";
 import { useState, type SubmitEvent } from "react";
 import { TextField } from "@/components/TextField";
 import { readContactForm, type Problems } from "@/lib/profile/read-form";
-import { useSave } from "@/lib/profile/use-save";
-import { FormActions } from "./FormActions";
+import { useSave } from "@/lib/use-save";
+import { FormActions } from "@/components/FormActions";
 
 const FIELDS = [
   { name: "fullName", autoComplete: "name" },

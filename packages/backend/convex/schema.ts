@@ -2,7 +2,16 @@ import { authTables } from "@convex-dev/auth/server";
 import { defineSchema, defineTable } from "convex/server";
 import { zodToConvex } from "convex-helpers/server/zod4";
 import { v } from "convex/values";
-import { ContactDraft, Entry, ImportProposal, Sources } from "@cv/protocol";
+import {
+  ContactDraft,
+  CvLanguage,
+  Entry,
+  ImportProposal,
+  Sources,
+  TargetBrief,
+  TargetCountry,
+  TargetInput,
+} from "@cv/protocol";
 
 export default defineSchema({
   ...authTables,
@@ -42,6 +51,27 @@ export default defineSchema({
       v.object({ kind: v.literal("reading"), file: v.id("_storage") }),
       v.object({ kind: v.literal("failed"), code: v.string() }),
       v.object({ kind: v.literal("ready"), proposal: zodToConvex(ImportProposal) }),
+    ),
+  }).index("by_owner", ["ownerId"]),
+
+  /**
+   * The positions a user wants to apply for. `input` stays, so a position can be
+   * read again and a tailored CV can go back to the posting's own words.
+   */
+  targets: defineTable({
+    ownerId: v.id("users"),
+    schemaVersion: v.literal(1),
+    /** Made by the form, so a double click adds a position once. */
+    requestId: v.string(),
+    country: zodToConvex(TargetCountry),
+    cvLanguage: zodToConvex(CvLanguage),
+    input: zodToConvex(TargetInput),
+    /** Counts the readings, so a late answer of an earlier one is ignored. */
+    attempt: v.number(),
+    state: v.union(
+      v.object({ kind: v.literal("reading") }),
+      v.object({ kind: v.literal("failed"), code: v.string() }),
+      v.object({ kind: v.literal("ready"), brief: zodToConvex(TargetBrief) }),
     ),
   }).index("by_owner", ["ownerId"]),
 

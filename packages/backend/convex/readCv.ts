@@ -1,14 +1,16 @@
 "use node";
 
 /** Reads one uploaded CV: file to text, text to facts, and a check of those facts. */
-import { createClaudeCvReader } from "@cv/ai-claude";
-import { checkReading, CvError, isCvError, type CvReader } from "@cv/core";
+import { ClaudeCvReader } from "@cv/ai-claude";
+import { checkReading, CvError } from "@cv/core";
 import { sampleReading, ScriptedCvReader } from "@cv/core/fakes";
 import { readCvFile } from "@cv/cv-import";
-import type { ImportProposal } from "@cv/protocol";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
-import { env, internalAction } from "./_generated/server";
+import { internalAction } from "./_generated/server";
+import { claudeFor, reportFailure } from "./lib/ai";
+
+const TASK = "CV import";
 
 export const run = internalAction({
   args: { id: v.id("cvImports") },
@@ -20,37 +22,19 @@ export const run = internalAction({
       const file = await ctx.storage.get(job.file);
       if (file === null) throw new CvError("IMPORT_FAILED");
       const text = await readCvFile(new Uint8Array(await file.arrayBuffer()));
-      const reading = await readerFor(job.scripted).read(text);
+      const reader = job.scripted
+        ? new ScriptedCvReader(sampleReading)
+        : new ClaudeCvReader(claudeFor(TASK));
       const ids = { next: () => crypto.randomUUID() };
-      const proposal = checkReading(reading, text, id, ids);
-      if (isEmpty(proposal)) throw new CvError("CV_NOT_FOUND");
+      const proposal = checkReading(await reader.read(text), text, id, ids);
+      if (proposal.contact === null && proposal.entries.length === 0) {
+        throw new CvError("CV_NOT_FOUND");
+      }
       await ctx.runMutation(internal.imports.finish, { id, result: { kind: "ready", proposal } });
     } catch (error) {
-      const code = isCvError(error) ? error.code : "IMPORT_FAILED";
-      // Only the code and the kind of error: messages can repeat parts of the CV.
-      console.error(`CV import failed: ${code} (${causeName(error)})`);
+      const code = reportFailure(TASK, error, "IMPORT_FAILED");
       await ctx.runMutation(internal.imports.finish, { id, result: { kind: "failed", code } });
     }
     return null;
   },
 });
-
-function readerFor(scripted: boolean): CvReader {
-  if (scripted) return new ScriptedCvReader(sampleReading);
-  const key = env.ANTHROPIC_API_KEY?.trim();
-  if (!key) throw new CvError("AI_NOT_AVAILABLE");
-  return createClaudeCvReader(key, ({ model, input, output }) =>
-    console.log(`CV import used ${input} input and ${output} output tokens (${model})`),
-  );
-}
-
-function isEmpty({ contact, entries }: ImportProposal): boolean {
-  return contact === null && entries.length === 0;
-}
-
-function causeName(error: unknown): string {
-  const cause = isCvError(error) ? error.cause : error;
-  if (!(cause instanceof Error)) return typeof cause === "string" ? cause : "no cause";
-  const status = "status" in cause ? ` ${String(cause.status)}` : "";
-  return `${cause.constructor.name}${status}`;
-}

@@ -6,9 +6,9 @@ import { useState, type SubmitEvent } from "react";
 import { TextArea } from "@/components/TextField";
 import { ENTRY_FORMS } from "@/lib/profile/entry-fields";
 import { readEntryForm, type Problems } from "@/lib/profile/read-form";
-import { useSave } from "@/lib/profile/use-save";
+import { useSave } from "@/lib/use-save";
 import { EntryField } from "./EntryField";
-import { FormActions } from "./FormActions";
+import { FormActions } from "@/components/FormActions";
 
 /** The fields of one entry, empty or filled in from `draft`. The caller decides where it goes. */
 export function EntryForm({

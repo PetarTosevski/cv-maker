@@ -5,6 +5,7 @@ import { getTranslations } from "next-intl/server";
 import { AccountControls } from "@/components/AccountControls";
 import { BackendProvider } from "@/components/BackendProvider";
 import { LanguageSwitcher } from "@/components/LanguageSwitcher";
+import { MainMenu } from "@/components/MainMenu";
 import { toLocale } from "@/i18n/locale";
 import { Link } from "@/i18n/navigation";
 import "../globals.css";
@@ -32,9 +33,12 @@ export default async function LocaleLayout({ children, params }: LayoutProps<"/[
             <BackendProvider>
               <header className="border-b border-line">
                 <div className="mx-auto flex max-w-4xl flex-wrap items-center justify-between gap-x-6 px-5 py-3">
-                  <Link href="/" className="inline-flex min-h-11 items-center font-semibold">
-                    {t("name")}
-                  </Link>
+                  <div className="flex flex-wrap items-center gap-x-6">
+                    <Link href="/" className="inline-flex min-h-11 items-center font-semibold">
+                      {t("name")}
+                    </Link>
+                    <MainMenu />
+                  </div>
                   <div className="flex flex-wrap items-center gap-x-6">
                     <LanguageSwitcher />
                     <AccountControls />

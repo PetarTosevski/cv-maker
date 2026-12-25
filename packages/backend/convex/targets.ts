@@ -1,0 +1,190 @@
+/** The positions the signed-in user wants to apply for. */
+import { editTargetBrief, type CvErrorCode } from "@cv/core";
+import { CvLanguage, TargetBrief, TargetCountry, TargetEdit, TargetInput } from "@cv/protocol";
+import { DAY, MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
+import { zodToConvex } from "convex-helpers/server/zod4";
+import { v } from "convex/values";
+import { components, internal } from "./_generated/api";
+import type { Doc, Id } from "./_generated/dataModel";
+import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
+import { backendError } from "./lib/errors";
+import { userMutation, userQuery } from "./lib/functions";
+import { randomIds } from "./lib/profileRows";
+import { getsScriptedAnswers } from "./lib/scripted";
+
+const MAX_TARGETS = 50;
+const MAX_AT_ONCE = 10;
+/** The reader gives up after four minutes, so by then something broke. */
+const STUCK_AFTER = 10 * MINUTE;
+
+/** Every reading costs money. */
+const limiter = new RateLimiter(components.rateLimiter, {
+  targetPerUser: { kind: "fixed window", rate: 40, period: DAY },
+  targetOverall: { kind: "fixed window", rate: 600, period: DAY },
+});
+
+const settings = { country: zodToConvex(TargetCountry), cvLanguage: zodToConvex(CvLanguage) };
+const result = v.union(
+  v.object({ kind: v.literal("failed"), code: v.string() }),
+  v.object({ kind: v.literal("ready"), brief: zodToConvex(TargetBrief) }),
+);
+
+/** The user's positions, newest first. */
+export const list = userQuery({
+  args: {},
+  returns: v.array(
+    v.object({
+      id: v.id("targets"),
+      ...settings,
+      /** What to call it until it has been read. */
+      label: v.string(),
+      state: v.union(v.object({ kind: v.literal("reading") }), result),
+    }),
+  ),
+  handler: async (ctx) => {
+    const rows = await ctx.db
+      .query("targets")
+      .withIndex("by_owner", (q) => q.eq("ownerId", ctx.userId))
+      .order("desc")
+      .take(MAX_TARGETS);
+    return rows.map(({ _id, country, cvLanguage, input, state }) => ({
+      id: _id,
+      country,
+      cvLanguage,
+      label: input.kind === "title" ? input.title : (input.text.split("\n")[0] ?? "").slice(0, 100),
+      state,
+    }));
+  },
+});
+
+/** Adds one or more positions and starts reading them. */
+export const add = userMutation({
+  args: { requestId: v.string(), ...settings, inputs: v.array(zodToConvex(TargetInput)) },
+  returns: v.null(),
+  handler: async (ctx, { requestId, country, cvLanguage, inputs }) => {
+    const parsed = inputs.map((input) => TargetInput.safeParse(input));
+    if (parsed.length === 0 || parsed.length > MAX_AT_ONCE) throw backendError("TARGET_INVALID");
+    const rows = await ctx.db
+      .query("targets")
+      .withIndex("by_owner", (q) => q.eq("ownerId", ctx.userId))
+      .take(MAX_TARGETS);
+    const isNew = !rows.some((row) => row.requestId.startsWith(`${requestId}:`));
+    if (!isNew) return null;
+    if (rows.length + parsed.length > MAX_TARGETS) throw backendError("TARGETS_FULL");
+    await payFor(ctx, parsed.length);
+    for (const [index, input] of parsed.entries()) {
+      if (!input.success) throw backendError("TARGET_INVALID");
+      const id = await ctx.db.insert("targets", {
+        ownerId: ctx.userId,
+        schemaVersion: 1,
+        requestId: `${requestId}:${index}`,
+        country,
+        cvLanguage,
+        input: input.data,
+        attempt: 1,
+        state: { kind: "reading" },
+      });
+      await startReading(ctx, id, 1);
+    }
+    return null;
+  },
+});
+
+/** Reads a position again after a failure. */
+export const retry = userMutation({
+  args: { id: v.id("targets") },
+  returns: v.null(),
+  handler: async (ctx, { id }) => {
+    const row = await ownTarget(ctx, id);
+    if (row.state.kind !== "failed") return null;
+    await payFor(ctx, 1);
+    const attempt = row.attempt + 1;
+    await ctx.db.patch("targets", id, { attempt, state: { kind: "reading" } });
+    await startReading(ctx, id, attempt);
+    return null;
+  },
+});
+
+/** Saves the user's corrections to what the position asks for. */
+export const edit = userMutation({
+  args: { id: v.id("targets"), ...settings, edit: zodToConvex(TargetEdit) },
+  returns: v.null(),
+  handler: async (ctx, { id, country, cvLanguage, edit: change }) => {
+    const row = await ownTarget(ctx, id);
+    const parsed = TargetEdit.safeParse(change);
+    if (row.state.kind !== "ready" || !parsed.success) throw backendError("TARGET_INVALID");
+    const brief = editTargetBrief(row.state.brief, parsed.data, randomIds);
+    await ctx.db.patch("targets", id, { country, cvLanguage, state: { kind: "ready", brief } });
+    return null;
+  },
+});
+
+export const remove = userMutation({
+  args: { id: v.id("targets") },
+  returns: v.null(),
+  handler: async (ctx, { id }) => {
+    await ownTarget(ctx, id);
+    await ctx.db.delete("targets", id);
+    return null;
+  },
+});
+
+/** What the reader needs to know. Null once this attempt no longer matters. */
+export const toRead = internalQuery({
+  args: { id: v.id("targets"), attempt: v.number() },
+  returns: v.union(
+    v.object({
+      input: zodToConvex(TargetInput),
+      country: zodToConvex(TargetCountry),
+      scripted: v.boolean(),
+    }),
+    v.null(),
+  ),
+  handler: async (ctx, { id, attempt }) => {
+    const row = await ctx.db.get("targets", id);
+    if (row?.state.kind !== "reading" || row.attempt !== attempt) return null;
+    const owner = await ctx.db.get("users", row.ownerId);
+    const scripted = getsScriptedAnswers(owner?.email);
+    return { input: row.input, country: row.country, scripted };
+  },
+});
+
+export const finish = internalMutation({
+  args: { id: v.id("targets"), attempt: v.number(), result },
+  returns: v.null(),
+  handler: async (ctx, { id, attempt, result: state }) => {
+    const row = await ctx.db.get("targets", id);
+    // Deleted, or being read again, in the meantime.
+    if (row?.state.kind !== "reading" || row.attempt !== attempt) return null;
+    await ctx.db.patch("targets", id, { state });
+    return null;
+  },
+});
+
+async function startReading(
+  ctx: Pick<MutationCtx, "scheduler">,
+  id: Id<"targets">,
+  attempt: number,
+): Promise<void> {
+  await ctx.scheduler.runAfter(0, internal.readTarget.run, { id, attempt });
+  const code: CvErrorCode = "TARGET_FAILED";
+  const stuck = { id, attempt, result: { kind: "failed" as const, code } };
+  await ctx.scheduler.runAfter(STUCK_AFTER, internal.targets.finish, stuck);
+}
+
+async function payFor(ctx: MutationCtx & { userId: Id<"users"> }, count: number): Promise<void> {
+  const perUser = await limiter.limit(ctx, "targetPerUser", { key: ctx.userId, count });
+  if (!perUser.ok) throw backendError("TARGET_LIMIT");
+  const overall = await limiter.limit(ctx, "targetOverall", { count });
+  if (!overall.ok) throw backendError("AI_NOT_AVAILABLE");
+}
+
+/** Someone else's position looks exactly like a missing one. */
+async function ownTarget(
+  ctx: Pick<MutationCtx, "db"> & { userId: Id<"users"> },
+  id: Id<"targets">,
+): Promise<Doc<"targets">> {
+  const row = await ctx.db.get("targets", id);
+  if (row?.ownerId !== ctx.userId) throw backendError("TARGET_NOT_FOUND");
+  return row;
+}

@@ -1,4 +1,4 @@
-import type { CvReading } from "@cv/protocol";
+import type { CvReading, TargetCountry, TargetReading } from "@cv/protocol";
 
 /**
  * What the core needs from outside, kept small. Hosts pass real
@@ -22,4 +22,15 @@ export interface IdGenerator {
  */
 export interface CvReader {
   read(text: string): Promise<CvReading>;
+}
+
+/**
+ * Works out what a position asks for. What it returns is not trusted:
+ * `checkTargetReading` compares it with the posting. Implementations pass
+ * `describeTargetReaderContract`.
+ */
+export interface TargetReader {
+  fromPosting(posting: string): Promise<TargetReading>;
+  /** With no posting, what employers in that country usually ask for. */
+  fromTitle(title: string, country: TargetCountry): Promise<TargetReading>;
 }

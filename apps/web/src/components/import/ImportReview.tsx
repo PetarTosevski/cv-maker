@@ -11,7 +11,7 @@ import { TextButton } from "@/components/TextButton";
 import { ContactText } from "@/components/profile/ContactText";
 import { changeItem, keptEntries, startReview } from "@/lib/import/review";
 import { ENTRY_KINDS } from "@/lib/profile/entry-fields";
-import { useSave } from "@/lib/profile/use-save";
+import { useSave } from "@/lib/use-save";
 import type { Profile } from "./ImportPanel";
 import { KeepBox } from "./KeepBox";
 import { ProposedEntry } from "./ProposedEntry";

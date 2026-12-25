@@ -3,11 +3,20 @@ import type { Messages } from "next-intl";
 
 export type ProblemKey = keyof Messages["Problem"];
 
+const KEYS: Partial<Record<string, ProblemKey>> = {
+  PROFILE_FULL: "PROFILE_FULL",
+  ENTRY_NOT_FOUND: "ENTRY_NOT_FOUND",
+  TARGETS_FULL: "TARGETS_FULL",
+  TARGET_LIMIT: "TARGET_LIMIT",
+  TARGET_NOT_FOUND: "TARGET_NOT_FOUND",
+  AI_NOT_AVAILABLE: "AI_NOT_AVAILABLE",
+};
+
 /** The message for a save the backend refused. */
 export function saveErrorKey(error: unknown): ProblemKey {
   if (error instanceof ConvexError) {
     const { code } = error.data as { code?: string };
-    if (code === "PROFILE_FULL" || code === "ENTRY_NOT_FOUND") return code;
+    if (code !== undefined) return KEYS[code] ?? "NOT_SAVED";
   }
   return "NOT_SAVED";
 }

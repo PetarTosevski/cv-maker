@@ -34,7 +34,22 @@ export const ImportErrors = {
   AI_NOT_AVAILABLE: "The AI service can't be used right now.",
 } as const satisfies Record<string, string>;
 
-const ALL = { ...ClaimErrors, ...AuthErrors, ...ProfileErrors, ...ImportErrors } as const;
+export const TargetErrors = {
+  TARGET_INVALID: "This position can't be saved.",
+  TARGET_NOT_FOUND: "That position is no longer in the list.",
+  TARGETS_FULL: "There are too many positions in the list.",
+  TARGET_LIMIT: "Too many positions were read today.",
+  TARGET_FAILED: "Reading the position failed.",
+  NOT_A_JOB: "No job was found in the text.",
+} as const satisfies Record<string, string>;
+
+const ALL = {
+  ...ClaimErrors,
+  ...AuthErrors,
+  ...ProfileErrors,
+  ...ImportErrors,
+  ...TargetErrors,
+} as const;
 
 export type CvErrorCode = keyof typeof ALL;
 
