@@ -39,7 +39,9 @@ function readerFor(scripted: boolean): CvReader {
   if (scripted) return new ScriptedCvReader(sampleReading);
   const key = env.ANTHROPIC_API_KEY?.trim();
   if (!key) throw new CvError("AI_NOT_AVAILABLE");
-  return createClaudeCvReader(key);
+  return createClaudeCvReader(key, ({ model, input, output }) =>
+    console.log(`CV import used ${input} input and ${output} output tokens (${model})`),
+  );
 }
 
 function isEmpty({ contact, entries }: ImportProposal): boolean {

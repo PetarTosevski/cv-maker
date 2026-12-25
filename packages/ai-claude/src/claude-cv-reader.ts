@@ -9,12 +9,21 @@ const MODEL = "claude-opus-5-6";
 const MAX_TOKENS = 64_000;
 const FOUR_MINUTES = 4 * 60_000;
 
+/** What a call cost, in tokens. */
+export interface Usage {
+  model: string;
+  input: number;
+  output: number;
+}
+
 /** Reads a CV with the Claude API. */
 export class ClaudeCvReader implements CvReader {
   private readonly client: Anthropic;
+  private readonly onUsage: (usage: Usage) => void;
 
-  constructor(client: Anthropic) {
+  constructor(client: Anthropic, onUsage: (usage: Usage) => void = () => undefined) {
     this.client = client;
+    this.onUsage = onUsage;
   }
 
   async read(text: string): Promise<CvReading> {
@@ -34,6 +43,8 @@ export class ClaudeCvReader implements CvReader {
       .catch((cause: unknown) => {
         throw expected(cause);
       });
+    const { input_tokens: input, output_tokens: output } = message.usage;
+    this.onUsage({ model: message.model, input, output });
     // Cut off, declined or not in the agreed form: there is nothing to use.
     if (message.stop_reason !== "end_turn" || !message.parsed_output) {
       throw new CvError("IMPORT_FAILED", { cause: `stopped: ${message.stop_reason}` });
@@ -55,6 +66,7 @@ function expected(cause: unknown): unknown {
   return new CvError("IMPORT_FAILED", { cause });
 }
 
-export function createClaudeCvReader(apiKey: string): CvReader {
-  return new ClaudeCvReader(new Anthropic({ apiKey, timeout: FOUR_MINUTES, maxRetries: 1 }));
+export function createClaudeCvReader(apiKey: string, onUsage: (usage: Usage) => void): CvReader {
+  const client = new Anthropic({ apiKey, timeout: FOUR_MINUTES, maxRetries: 1 });
+  return new ClaudeCvReader(client, onUsage);
 }
