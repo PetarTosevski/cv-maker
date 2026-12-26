@@ -8,6 +8,7 @@ import { DeleteButton } from "@/components/DeleteButton";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { TextButton } from "@/components/TextButton";
 import { useSave } from "@/lib/use-save";
+import { JobCv, type CvState } from "./JobCv";
 import { JobEditForm } from "./JobEditForm";
 import type { Job } from "./JobsPage";
 import { RequirementList } from "./RequirementList";
@@ -15,7 +16,7 @@ import { RequirementList } from "./RequirementList";
 const ERRORS = ["NOT_A_JOB", "AI_NOT_AVAILABLE", "TARGET_FAILED"] as const;
 
 /** One job: being read, failed, or with what it asks for. */
-export function JobItem({ job }: { job: Job }) {
+export function JobItem({ job, cv }: { job: Job; cv: CvState | undefined }) {
   const t = useTranslations("Jobs");
   const tError = useTranslations("JobError");
   const tProblem = useTranslations("Problem");
@@ -79,6 +80,7 @@ export function JobItem({ job }: { job: Job }) {
         </>
       )}
       {brief && <RequirementList requirements={brief.requirements} />}
+      {brief && <JobCv targetId={job.id} name={name} state={cv} />}
     </li>
   );
 }

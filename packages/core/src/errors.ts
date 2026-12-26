@@ -43,12 +43,21 @@ export const TargetErrors = {
   NOT_A_JOB: "No job was found in the text.",
 } as const satisfies Record<string, string>;
 
+export const TailorErrors = {
+  TAILOR_FAILED: "Making the CV failed.",
+  TAILOR_LIMIT: "Too many CVs were made today.",
+  TAILORED_NOT_FOUND: "That CV no longer exists.",
+  PROFILE_EMPTY: "There is nothing in the profile to make a CV from.",
+  TARGET_NOT_READY: "It is not known yet what this job asks for.",
+} as const satisfies Record<string, string>;
+
 const ALL = {
   ...ClaimErrors,
   ...AuthErrors,
   ...ProfileErrors,
   ...ImportErrors,
   ...TargetErrors,
+  ...TailorErrors,
 } as const;
 
 export type CvErrorCode = keyof typeof ALL;

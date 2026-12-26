@@ -61,6 +61,14 @@ export const EntryDetails = z.discriminatedUnion("kind", [
   }),
 ]);
 export type EntryDetails = z.infer<typeof EntryDetails>;
+export const EntryKind = z.enum([
+  "job",
+  "education",
+  "project",
+  "skill",
+  "language",
+  "certification",
+] satisfies EntryDetails["kind"][]);
 export type EntryKind = EntryDetails["kind"];
 
 const StatementText = line(1_000);

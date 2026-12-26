@@ -1,0 +1,112 @@
+/**
+ * Makes sure the CV says nothing the profile doesn't. A number that isn't in
+ * the source is refused outright and the user's own words are used instead.
+ * Anything else that may add something is marked for the user to decide.
+ */
+import type { CvLanguage, WordedHeading, WordedText, Wording } from "@cv/protocol";
+import { newNumbers } from "./numbers.ts";
+import { heading, headingOf, type Heading } from "./heading.ts";
+import { plain } from "./plain-text.ts";
+import type { Claim, WritingDraft, WritingTask } from "./wording-ports.ts";
+
+const SUMMARY = "summary";
+export const CONTACT = "contact";
+
+/** The claims a reviewer has to look at: everything that isn't the profile's own words. */
+export function claimsOf(draft: WritingDraft, task: WritingTask): Claim[] {
+  const claims: Claim[] = [];
+  const add = (id: string, source: string, text: string) => {
+    const isNew = plain(text) !== "" && plain(text) !== plain(source);
+    if (isNew && newNumbers(text, [source]).length === 0) claims.push({ id, source, text });
+  };
+  if (task.summary) add(SUMMARY, factsOf(task), draft.summary);
+  for (const { id, heading } of headingsIn(task)) {
+    const { title, place, location } = heading;
+    const worded = draft.headings.find((item) => item.id === id);
+    if (worded && needsTranslation(heading, task.language)) {
+      const source = [title, place, location].filter(Boolean).join(" | ");
+      add(id, source, [worded.title, worded.place, worded.location].filter(Boolean).join(" | "));
+    }
+  }
+  for (const { entry } of task.entries) {
+    for (const statement of entry.statements) {
+      const text = draft.statements.find((item) => item.id === statement.id)?.text ?? "";
+      add(statement.id, statement.text, text);
+    }
+  }
+  return claims;
+}
+
+export function checkWording(
+  draft: WritingDraft,
+  task: WritingTask,
+  findings: { id: string; added: string }[],
+): Wording {
+  const added = new Map(findings.map((finding) => [finding.id, finding.added]));
+  const worded = (id: string, source: string, text: string): WordedText => {
+    const written = text.trim();
+    const refused = written === "" || newNumbers(written, [source]).length > 0;
+    if (refused || plain(written) === plain(source)) return { text: source, status: "original" };
+    const extra = added.get(id);
+    return extra === undefined
+      ? { text: written, status: "reworded" }
+      : { text: written, status: "check", added: extra };
+  };
+
+  const headings = headingsIn(task).map(({ id, heading }): WordedHeading => {
+    const { title, place, location } = heading;
+    const translated = needsTranslation(heading, task.language)
+      ? draft.headings.find((item) => item.id === id)
+      : undefined;
+    return {
+      id,
+      title: worded(id, title, translated?.title ?? ""),
+      ...(place === undefined ? {} : { place: worded(id, place, translated?.place ?? "") }),
+      ...(location === undefined
+        ? {}
+        : { location: worded(id, location, translated?.location ?? "") }),
+    };
+  });
+  const statements = task.entries.flatMap(({ entry }) =>
+    entry.statements.map(({ id, text }) => ({
+      id,
+      worded: worded(id, text, draft.statements.find((item) => item.id === id)?.text ?? ""),
+    })),
+  );
+  // The summary has no words of the user's to fall back on, so a bad one is left out.
+  const summary = worded(SUMMARY, factsOf(task), draft.summary);
+  return {
+    summary: task.summary && summary.status !== "original" ? summary : null,
+    headings,
+    statements,
+  };
+}
+
+function headingsIn(task: WritingTask): { id: string; heading: Heading }[] {
+  const entries = task.entries.map(({ id, entry }) => ({ id, heading: headingOf(entry) }));
+  if (task.contact === null) return entries;
+  const { fullName, headline, location } = task.contact;
+  return [{ id: CONTACT, heading: heading(fullName, headline, location) }, ...entries];
+}
+
+/** Names already in the CV's alphabet stay exactly as the user has them. */
+function needsTranslation(
+  { title, place = "", location = "" }: Heading,
+  language: CvLanguage,
+): boolean {
+  const cyrillic = /\p{Script=Cyrillic}/u.test(title + place + location);
+  return language === "mk" ? !cyrillic : cyrillic;
+}
+
+/** Everything the summary may draw on. */
+function factsOf(task: WritingTask): string {
+  return task.entries
+    .map(({ entry }) => {
+      const { details, statements } = entry;
+      const dates = "start" in details ? [details.start, details.end] : [];
+      const { title, place, location } = headingOf(entry);
+      const facts = [title, place, location, ...dates].filter(Boolean).join(", ");
+      return [facts, ...statements.map(({ text }) => `- ${text}`)].join("\n");
+    })
+    .join("\n");
+}

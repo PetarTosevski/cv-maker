@@ -10,6 +10,7 @@
 
 import type * as auth from "../auth.js";
 import type * as crons from "../crons.js";
+import type * as cvs from "../cvs.js";
 import type * as health from "../health.js";
 import type * as http from "../http.js";
 import type * as imports from "../imports.js";
@@ -23,6 +24,8 @@ import type * as lib_resend from "../lib/resend.js";
 import type * as lib_scripted from "../lib/scripted.js";
 import type * as lib_signInCode from "../lib/signInCode.js";
 import type * as lib_testMode from "../lib/testMode.js";
+import type * as lib_wordingParts from "../lib/wordingParts.js";
+import type * as makeCv from "../makeCv.js";
 import type * as profile from "../profile.js";
 import type * as readCv from "../readCv.js";
 import type * as readTarget from "../readTarget.js";
@@ -39,6 +42,7 @@ import type {
 declare const fullApi: ApiFromModules<{
   auth: typeof auth;
   crons: typeof crons;
+  cvs: typeof cvs;
   health: typeof health;
   http: typeof http;
   imports: typeof imports;
@@ -52,6 +56,8 @@ declare const fullApi: ApiFromModules<{
   "lib/scripted": typeof lib_scripted;
   "lib/signInCode": typeof lib_signInCode;
   "lib/testMode": typeof lib_testMode;
+  "lib/wordingParts": typeof lib_wordingParts;
+  makeCv: typeof makeCv;
   profile: typeof profile;
   readCv: typeof readCv;
   readTarget: typeof readTarget;

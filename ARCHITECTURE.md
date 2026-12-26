@@ -36,3 +36,6 @@ Imports point one way: `protocol` <- `core` <- adapters <- hosts. Planned:
 | 2026-12-24 | AI model | `claude-opus-5-6`, which Anthropic requires 30-day data retention for; the privacy notice must say so before launch |
 | 2026-12-25 | Jobs to apply for | A pasted posting or a bare title. Each requirement says whether the posting states it, it is assumed as usual for the job, or the user wrote it. 40 readings per user per day |
 | 2026-12-25 | LinkedIn | No searching or copying its job listings: its User Agreement (8.2) forbids it without consent, and its job APIs are for approved partners only |
+| 2026-12-25 | Tailoring | Claude says which experience supports which requirement; rules in `core/plan-cv.ts` decide what to keep, shorten or drop and give the reason; Claude words it; code refuses new numbers and a separate Claude call looks for claims that go too far, which the user settles |
+| 2026-12-25 | One CV per job | It works on a copy of the profile and job, says when they have changed, and never changes the profile. Decisions are worked out each time, so overruling one is usually instant and free |
+| 2026-12-25 | Country rules | UK: 2 pages, no photo, birth date, marital status or nationality. Macedonia: 1 page, 2 after 10 years of work; photo and birth date optional. Sources and dates are in `core/country-rules.ts` |

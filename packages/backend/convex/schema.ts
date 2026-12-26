@@ -7,10 +7,14 @@ import {
   CvLanguage,
   Entry,
   ImportProposal,
+  Match,
+  Overrides,
+  ProfileSnapshot,
   Sources,
   TargetBrief,
   TargetCountry,
   TargetInput,
+  Wording,
 } from "@cv/protocol";
 
 export default defineSchema({
@@ -74,6 +78,35 @@ export default defineSchema({
       v.object({ kind: v.literal("ready"), brief: zodToConvex(TargetBrief) }),
     ),
   }).index("by_owner", ["ownerId"]),
+
+  /**
+   * One CV per job. It works on a copy of the profile and the job as they were,
+   * so later edits don't change a CV behind the user's back. What to keep and
+   * why is worked out from `matches` and `overrides` each time, never stored.
+   */
+  tailoredCvs: defineTable({
+    ownerId: v.id("users"),
+    targetId: v.id("targets"),
+    schemaVersion: v.literal(1),
+    snapshot: zodToConvex(ProfileSnapshot),
+    country: zodToConvex(TargetCountry),
+    cvLanguage: zodToConvex(CvLanguage),
+    brief: zodToConvex(TargetBrief),
+    /** The day it was made, for "still going on" and "long ago". */
+    madeOn: v.string(),
+    matches: v.union(v.array(zodToConvex(Match)), v.null()),
+    overrides: zodToConvex(Overrides),
+    wording: v.union(zodToConvex(Wording), v.null()),
+    /** Counts the runs, so a late answer of an earlier one is ignored. */
+    attempt: v.number(),
+    state: v.union(
+      v.object({ kind: v.literal("working") }),
+      v.object({ kind: v.literal("failed"), code: v.string() }),
+      v.object({ kind: v.literal("ready") }),
+    ),
+  })
+    .index("by_owner", ["ownerId"])
+    .index("by_target", ["targetId"]),
 
   /** Local test backend only: sign-in codes stored instead of emailed. */
   testCodes: defineTable({ email: v.string(), code: v.string() }).index("by_email", ["email"]),

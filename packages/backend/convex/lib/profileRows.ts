@@ -2,11 +2,11 @@
 import type { IdGenerator } from "@cv/core";
 import type { ContactDraft, Entry, Source } from "@cv/protocol";
 import type { Id } from "../_generated/dataModel";
-import type { MutationCtx } from "../_generated/server";
+import type { MutationCtx, QueryCtx } from "../_generated/server";
 import { backendError } from "./errors";
 
 /** Far above any real career; it keeps reading a profile cheap. */
-export const MAX_ENTRIES = 300;
+const MAX_ENTRIES = 300;
 
 export const randomIds: IdGenerator = { next: () => crypto.randomUUID() };
 
@@ -43,4 +43,19 @@ export async function saveContactRow(
   const row = { ownerId: ctx.userId, schemaVersion: 1 as const, contact, sources };
   if (existing) await ctx.db.replace("profileContacts", existing._id, row);
   else await ctx.db.insert("profileContacts", row);
+}
+
+export async function readProfile(ctx: Pick<QueryCtx, "db"> & { userId: Id<"users"> }) {
+  const contact = await ctx.db
+    .query("profileContacts")
+    .withIndex("by_owner", (q) => q.eq("ownerId", ctx.userId))
+    .unique();
+  const rows = await ctx.db
+    .query("profileEntries")
+    .withIndex("by_owner", (q) => q.eq("ownerId", ctx.userId))
+    .take(MAX_ENTRIES);
+  return {
+    contact: contact?.contact ?? null,
+    entries: rows.map((row) => ({ id: row._id, entry: row.entry })),
+  };
 }

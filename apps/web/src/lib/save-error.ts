@@ -10,6 +10,9 @@ const KEYS: Partial<Record<string, ProblemKey>> = {
   TARGET_LIMIT: "TARGET_LIMIT",
   TARGET_NOT_FOUND: "TARGET_NOT_FOUND",
   AI_NOT_AVAILABLE: "AI_NOT_AVAILABLE",
+  TAILOR_LIMIT: "TAILOR_LIMIT",
+  PROFILE_EMPTY: "PROFILE_EMPTY",
+  TAILORED_NOT_FOUND: "TAILORED_NOT_FOUND",
 };
 
 /** The message for a save the backend refused. */

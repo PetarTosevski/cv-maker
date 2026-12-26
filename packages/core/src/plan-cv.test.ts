@@ -1,0 +1,195 @@
+import { CvPlan, type Entry, type Match, type Requirement } from "@cv/protocol";
+import { describe, expect, it } from "vitest";
+import { planCv, type PlanInput } from "./index.ts";
+
+const sources = [{ kind: "typed" as const }];
+
+function job(id: string, start: string, end: string | null, lines: string[] = []) {
+  const entry: Entry = {
+    details: {
+      kind: "job",
+      title: id,
+      employer: "Acme",
+      start,
+      ...(end === null ? { current: true } : { end }),
+    },
+    sources,
+    statements: lines.map((text, n) => ({ id: `${id}.${n}`, text, sources })),
+  };
+  return { id, entry };
+}
+const other = (id: string, details: Entry["details"]) => ({
+  id,
+  entry: { details, sources, statements: [] },
+});
+const requirement = (id: string, importance: "must" | "nice" = "must"): Requirement => ({
+  id,
+  text: id,
+  importance,
+  basis: "posting",
+});
+/** "sales<shop.0" reads: requirement `sales` is shown by statement `shop.0`; "~" means partly. */
+function match(code: string): Match {
+  const [, requirementId = "", sign, target = ""] = /^(\w+)([<~])(.+)$/.exec(code) ?? [];
+  const [entryId = "", line] = target.split(".");
+  return {
+    requirementId,
+    entryId,
+    ...(line === undefined ? {} : { statementId: target }),
+    strength: sign === "<" ? "strong" : "partial",
+  };
+}
+
+function plan(entries: PlanInput["entries"], matches: string[], more: Partial<PlanInput> = {}) {
+  const result = planCv({
+    entries,
+    requirements: [requirement("sales"), requirement("stock"), requirement("english", "nice")],
+    matches: matches.map(match),
+    overrides: [],
+    country: "GB",
+    now: "2026-12-25",
+    ...more,
+  });
+  expect(CvPlan.safeParse(result).success).toBe(true);
+  const item = (id: string) => result.items.find(({ entryId }) => entryId === id)!;
+  return { ...result, item };
+}
+
+describe("jobs", () => {
+  it("keeps the best proof in full, with the most relevant statement first", () => {
+    const shop = job("shop", "2022-01", null, ["Cleaned", "Sold a lot", "Counted stock"]);
+    const { item, unmetIds } = plan([shop], ["sales<shop.1", "stock~shop.2"]);
+    expect(item("shop")).toMatchObject({
+      decision: "keep",
+      reason: { kind: "PROVES", requirementIds: ["sales"] },
+      statementIds: ["shop.1", "shop.2", "shop.0"],
+    });
+    expect(unmetIds).toEqual(["english"]);
+  });
+
+  it("shortens an older job that only repeats, and names the better one", () => {
+    const now = job("now", "2022-01", null, ["Sold"]);
+    const old = job("old", "2018-01", "2021-12", ["Sold too", "Swept"]);
+    const { item } = plan([old, now], ["sales<now.0", "sales<old.0"]);
+    expect(item("old")).toEqual({
+      entryId: "old",
+      decision: "shorten",
+      reason: { kind: "REPEATED", requirementIds: ["sales"], byEntryId: "now" },
+      statementIds: ["old.0"],
+      leftOut: [{ statementId: "old.1", reason: "NO_MATCH" }],
+    });
+  });
+
+  it("keeps an old job that is the only proof", () => {
+    const { item } = plan(
+      [job("now", "2015", null), job("ancient", "2008", "2012", ["Sold"])],
+      ["sales<ancient.0"],
+    );
+    expect(item("ancient").reason).toEqual({ kind: "PROVES_OLD", requirementIds: ["sales"] });
+  });
+
+  it("drops what supports nothing when another job covers the time", () => {
+    const main = job("main", "2018-01", null, ["Sold"]);
+    const side = job("side", "2019-01", "2020-12", ["Walked dogs"]);
+    expect(plan([main, side], ["sales<main.0"]).item("side")).toMatchObject({
+      decision: "drop",
+      reason: { kind: "NO_MATCH" },
+      statementIds: [],
+    });
+  });
+
+  it("keeps one line of an unrelated job that would leave a gap", () => {
+    const entries = [
+      job("now", "2021-01", null, ["Sold"]),
+      job("between", "2019-01", "2020-12", ["Walked dogs"]),
+      job("first", "2015-01", "2018-12", ["Counted stock"]),
+    ];
+    const { item } = plan(entries, ["sales<now.0", "stock<first.0"]);
+    expect(item("between")).toMatchObject({
+      decision: "shorten",
+      reason: { kind: "GAP", months: 24 },
+      statementIds: [],
+    });
+  });
+
+  it("sees no gap when the user was studying, or before the first job shown", () => {
+    const entries = [
+      job("now", "2021-01", null, ["Sold"]),
+      job("summer", "2018-01", "2020-12"),
+      other("degree", {
+        kind: "education",
+        qualification: "BSc",
+        institution: "UKIM",
+        start: "2017",
+        end: "2020",
+      }),
+    ];
+    expect(plan(entries, ["sales<now.0"]).item("summer").decision).toBe("drop");
+    const early = [job("now", "2021-01", null, ["Sold"]), job("early", "2010", "2014")];
+    expect(plan(early, ["sales<now.0"]).item("early").decision).toBe("drop");
+  });
+
+  it("always shows the latest job", () => {
+    const entries = [
+      job("now", "2024-01", null, ["Baked"]),
+      job("before", "2019", "2023", ["Sold"]),
+    ];
+    expect(plan(entries, ["sales<before.0"]).item("now")).toMatchObject({
+      decision: "shorten",
+      reason: { kind: "RECENT" },
+    });
+  });
+});
+
+it("the user's choice beats the rules, and what is then missing shows", () => {
+  const entries = [job("a", "2022-01", null, ["Sold"]), job("b", "2018-01", "2023-12", ["Baked"])];
+  const { item, unmetIds } = plan(entries, ["sales<a.0"], {
+    overrides: [
+      { entryId: "a", decision: "drop" },
+      { entryId: "b", decision: "keep" },
+    ],
+  });
+  expect(item("a")).toMatchObject({ decision: "drop", reason: { kind: "USER" } });
+  expect(item("b")).toMatchObject({ decision: "keep", statementIds: ["b.0"] });
+  expect(unmetIds).toContain("sales");
+});
+
+it("ignores a match to something that isn't in the profile", () => {
+  const { unmetIds } = plan([job("a", "2022", null, ["Sold"])], ["sales<ghost", "stock<a.9"]);
+  expect(unmetIds).toEqual(["sales", "stock", "english"]);
+});
+
+it("lists relevant skills, a few others, and every language", () => {
+  const skill = (name: string) => other(name, { kind: "skill", name });
+  const names = ["a", "b", "c", "d", "e", "f", "g", "h"];
+  const entries = [...names.map(skill), other("mk", { kind: "language", name: "Macedonian" })];
+  const { items, item } = plan(entries, ["sales<h"]);
+  expect(items.filter(({ decision }) => decision === "keep")).toHaveLength(7);
+  expect(item("h").reason.kind).toBe("PROVES");
+  expect(item("g")).toMatchObject({ decision: "drop", reason: { kind: "NO_MATCH" } });
+  expect(item("mk").reason.kind).toBe("ALWAYS");
+});
+
+describe("length", () => {
+  const long = "Did something quite unrelated and took many words to say it, ".repeat(5);
+  const entries = Array.from({ length: 9 }, (_, n) =>
+    job(`j${n}`, `${2025 - n}-01`, `${2025 - n}-12`, ["Sold", long, long, long]),
+  );
+  const matches = entries.flatMap(({ id }) => [`sales<${id}.0`, `english~${id}.1`]);
+
+  it("cuts weaker statements before any proof of a must-have", () => {
+    const requirements = entries.map(({ id }) => requirement(id));
+    const proofs = entries.map(({ id }) => `${id}<${id}.0`);
+    const { items } = plan(entries, proofs, { requirements, country: "MK" });
+    expect(items.every(({ entryId, statementIds }) => statementIds.includes(`${entryId}.0`))).toBe(
+      true,
+    );
+    expect(items.flatMap(({ leftOut }) => leftOut).some((l) => l.reason === "NO_ROOM")).toBe(true);
+  });
+
+  it("allows one page in Macedonia for a short career and two for a long one", () => {
+    expect(plan(entries, matches, { country: "MK" }).maxPages).toBe(1);
+    const older = [...entries, job("old", "2010", "2014")];
+    expect(plan(older, matches, { country: "MK" }).maxPages).toBe(2);
+  });
+});

@@ -6,4 +6,5 @@ export * from "./entry.ts";
 export * from "./fields.ts";
 export * from "./problems.ts";
 export * from "./source.ts";
+export * from "./tailoring.ts";
 export * from "./target.ts";

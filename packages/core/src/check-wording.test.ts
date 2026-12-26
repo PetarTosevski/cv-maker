@@ -1,0 +1,72 @@
+import type { Entry } from "@cv/protocol";
+import { expect, it } from "vitest";
+import { checkWording, claimsOf, type WritingDraft, type WritingTask } from "./index.ts";
+
+const sources = [{ kind: "typed" as const }];
+const entry: Entry = {
+  details: { kind: "job", title: "Продавач", employer: "Буква", start: "2017", end: "2019" },
+  sources,
+  statements: [
+    { id: "s1", text: "Обучив двајца колеги", sources },
+    { id: "s2", text: "Ја зголемив продажбата за 12%", sources },
+  ],
+};
+const task: WritingTask = {
+  language: "en",
+  brief: { title: "Shop manager", requirements: [] },
+  entries: [{ id: "e1", entry }],
+  contact: null,
+  summary: true,
+};
+const draft: WritingDraft = {
+  summary: "Shop assistant who trained colleagues.",
+  headings: [{ id: "e1", title: "Shop Assistant", place: "Bukva", location: "" }],
+  statements: [
+    { id: "s1", text: "Trained two colleagues" },
+    { id: "s2", text: "Increased sales by 12%" },
+  ],
+};
+const worded = (d: WritingDraft, findings: { id: string; added: string }[] = []) =>
+  checkWording(d, task, findings);
+const withStatement = (text: string) => ({ ...draft, statements: [{ id: "s2", text }] });
+
+it("accepts a faithful translation", () => {
+  const { summary, headings, statements } = worded(draft);
+  expect(summary?.status).toBe("reworded");
+  expect(headings[0]?.title).toEqual({ text: "Shop Assistant", status: "reworded" });
+  expect(statements.map((s) => s.worded.status)).toEqual(["reworded", "reworded"]);
+});
+
+it("replaces a sentence with an invented number by the user's own words", () => {
+  const { statements } = worded(withStatement("Increased sales by 40%"));
+  expect(statements[1]?.worded).toEqual({
+    text: "Ја зголемив продажбата за 12%",
+    status: "original",
+  });
+});
+
+it("uses the user's own words for anything the writer skipped", () => {
+  expect(worded(withStatement("")).statements.map((s) => s.worded.status)).toEqual([
+    "original",
+    "original",
+  ]);
+});
+
+it("marks what the reviewer found, with the words in question", () => {
+  const { statements } = worded(draft, [{ id: "s1", added: "Led" }]);
+  expect(statements[0]?.worded).toMatchObject({ status: "check", added: "Led" });
+});
+
+it("leaves out a summary with an invented number", () => {
+  expect(worded({ ...draft, summary: "10 years in retail" }).summary).toBeNull();
+});
+
+it("never changes names that are already in the right alphabet", () => {
+  const { headings } = checkWording(draft, { ...task, language: "mk" }, []);
+  expect(headings[0]?.title).toEqual({ text: "Продавач", status: "original" });
+});
+
+it("sends every changed text to the reviewer, and nothing that is already refused", () => {
+  expect(claimsOf(draft, task).map(({ id }) => id)).toEqual(["summary", "e1", "s1", "s2"]);
+  expect(claimsOf(withStatement("Up 40%"), task).map(({ id }) => id)).toEqual(["summary", "e1"]);
+});

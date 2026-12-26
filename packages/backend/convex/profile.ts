@@ -8,7 +8,7 @@ import type { MutationCtx } from "./_generated/server";
 import { backendError } from "./lib/errors";
 import { userMutation, userQuery } from "./lib/functions";
 import { parseProfile } from "./lib/parse";
-import { insertEntries, MAX_ENTRIES, randomIds, saveContactRow } from "./lib/profileRows";
+import { insertEntries, randomIds, readProfile, saveContactRow } from "./lib/profileRows";
 
 export const get = userQuery({
   args: {},
@@ -17,18 +17,8 @@ export const get = userQuery({
     entries: v.array(v.object({ id: v.id("profileEntries"), entry: zodToConvex(Entry) })),
   }),
   handler: async (ctx) => {
-    const contact = await ctx.db
-      .query("profileContacts")
-      .withIndex("by_owner", (q) => q.eq("ownerId", ctx.userId))
-      .unique();
-    const rows = await ctx.db
-      .query("profileEntries")
-      .withIndex("by_owner", (q) => q.eq("ownerId", ctx.userId))
-      .take(MAX_ENTRIES);
-    return {
-      contact: contact?.contact ?? null,
-      entries: rows.map((row) => ({ id: row._id, entry: row.entry })),
-    };
+    const { contact, entries } = await readProfile(ctx);
+    return { contact, entries };
   },
 });
 

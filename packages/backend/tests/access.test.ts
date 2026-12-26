@@ -1,15 +1,19 @@
 /** Every function the browser can call must refuse a caller who is not signed in. */
 import { makeFunctionReference } from "convex/server";
-import { expect, it } from "vitest";
+import { expect, it, vi } from "vitest";
 import { api } from "../convex/_generated/api";
 import type { Id } from "../convex/_generated/dataModel";
 import { errorCode } from "./errors";
 import { makeTest, modules, signedInAs } from "./setup";
 
+// Loads every backend module, the PDF, Word and AI libraries included.
+vi.setConfig({ testTimeout: 30_000 });
+
 interface Ids {
   entry: Id<"profileEntries">;
   cvImport: Id<"cvImports">;
   target: Id<"targets">;
+  cv: Id<"tailoredCvs">;
 }
 
 /** Valid arguments for each public function. A new one must be added here. */
@@ -32,6 +36,11 @@ function publicArgs(ids: Ids): Record<string, Record<string, unknown>> {
     "targets:retry": { id: ids.target },
     "targets:edit": { id: ids.target, ...settings, edit: { title: "Buyer", must: [], nice: [] } },
     "targets:remove": { id: ids.target },
+    "cvs:states": {},
+    "cvs:get": { targetId: "x" },
+    "cvs:make": { targetId: ids.target },
+    "cvs:decide": { id: ids.cv, entryId: "x", decision: null },
+    "cvs:reword": { id: ids.cv, part: { kind: "summary" }, change: { kind: "original" } },
   };
 }
 
@@ -85,7 +94,24 @@ it("refuses every public function to a signed-out caller", async () => {
       state: { kind: "failed", code: "TARGET_FAILED" },
     }),
   );
-  const args = publicArgs({ entry: id, cvImport: importId, target });
+  const cv = await t.run((ctx) =>
+    ctx.db.insert("tailoredCvs", {
+      ownerId: userId,
+      targetId: target,
+      schemaVersion: 1,
+      snapshot: { contact: null, entries: [] },
+      country: "GB",
+      cvLanguage: "en",
+      brief: { title: "Buyer", requirements: [] },
+      madeOn: "2026-12-25",
+      matches: null,
+      overrides: [],
+      wording: null,
+      attempt: 1,
+      state: { kind: "failed", code: "TAILOR_FAILED" },
+    }),
+  );
+  const args = publicArgs({ entry: id, cvImport: importId, target, cv });
   for (const [name, fn] of await publicFunctions()) {
     const call = fn.isQuery
       ? t.query(makeFunctionReference<"query">(name), args[name] ?? {})

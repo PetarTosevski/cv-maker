@@ -24,6 +24,8 @@ export interface Question<T extends z.ZodType> {
   answer: T;
   /** The error when there is no usable answer. */
   failure: CvErrorCode;
+  /** How much thought it needs. Reading and sorting need little. */
+  effort?: "low" | "medium";
 }
 
 export class Claude {
@@ -47,8 +49,10 @@ export class Claude {
         // A request the model wrongly declines is answered by another model.
         betas: ["server-side-fallback-2026-07-01"],
         fallbacks: "default",
-        // Reading and sorting need little thought.
-        output_config: { effort: "low", format: betaZodOutputFormat(question.answer) },
+        output_config: {
+          effort: question.effort ?? "low",
+          format: betaZodOutputFormat(question.answer),
+        },
         system: question.system,
         messages: [{ role: "user", content: question.data }],
       })

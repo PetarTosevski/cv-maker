@@ -20,6 +20,7 @@
     "e2e": "pnpm --filter @cv/web e2e",
     "test:live:cvs": "node scripts/live/cvs.mjs",
     "test:live:jobs": "node scripts/live/jobs.mjs",
+    "test:live:tailored": "node scripts/live/tailored.mjs",
     "knip": "knip",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

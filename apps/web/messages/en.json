@@ -13,7 +13,7 @@
   "Home": {
     "title": "A CV for each job you apply for",
     "intro": "Start from your current CV or describe your experience. Add the jobs you want, and get a CV for each one, with the reason for every choice.",
-    "status": "The app is being built. You can already fill in your profile and add the jobs you want, but not create a CV yet."
+    "status": "The app is being built. You can already make a CV for each job and read why it looks the way it does. Downloading it comes next."
   },
   "Error": {
     "title": "Something went wrong",
@@ -103,7 +103,10 @@
     "TARGETS_FULL": "You have 50 jobs in the list. Delete one you no longer need.",
     "TARGET_LIMIT": "You've added 40 jobs today. Try again tomorrow.",
     "TARGET_NOT_FOUND": "This was already deleted, perhaps in another tab.",
-    "AI_NOT_AVAILABLE": "The AI service isn't available right now. Try again later."
+    "AI_NOT_AVAILABLE": "The AI service isn't available right now. Try again later.",
+    "TAILOR_LIMIT": "You've made 30 CVs today. Try again tomorrow.",
+    "PROFILE_EMPTY": "Your profile is empty. Import a CV or add your experience first.",
+    "TAILORED_NOT_FOUND": "This CV was changed in another tab. Reload the page."
   },
   "Import": {
     "title": "Import a CV",
@@ -176,5 +179,70 @@
     "NOT_A_JOB": "We couldn't find a job in this text. Delete it and paste the posting again, or add only the job title.",
     "AI_NOT_AVAILABLE": "The AI service isn't available right now. Try again later.",
     "TARGET_FAILED": "Something went wrong while reading this job. Try again."
+  },
+  "Cv": {
+    "back": "All jobs",
+    "title": "CV for {job}",
+    "make": "Make CV",
+    "makeNamed": "Make CV for {name}",
+    "open": "Open CV",
+    "openNamed": "Open CV for {name}",
+    "makeAll": "{count, plural, one {Make # CV} other {Make # CVs}}",
+    "working": "Making your CV. This can take a minute or two.",
+    "workingShort": "Making the CV…",
+    "none": "There is no CV for this job yet.",
+    "missing": "This job is no longer in your list.",
+    "privacy": "Your profile and this job are sent to Claude, an AI service from Anthropic, to make the CV.",
+    "outdated": "Your profile or this job has changed since this CV was made.",
+    "again": "Make it again",
+    "retry": "Try again",
+    "preview": "Your CV",
+    "unmetTitle": "What the job asks for that your CV doesn't show",
+    "unmetIntro": "We haven't added any of this. If you do have it, add it to your profile and make the CV again.",
+    "allMet": "Your CV shows something for everything this job asks for.",
+    "whyTitle": "What's in it and why",
+    "whyIntro": "Your profile keeps everything. These choices are only for this CV.",
+    "shown": "{shown} of {total, plural, one {# line} other {# lines}} shown",
+    "choice": "What to do with {name}",
+    "auto": "Let the app decide",
+    "keep": "Keep",
+    "shorten": "Shorten",
+    "drop": "Leave out",
+    "isKeep": "Kept",
+    "isShorten": "Shortened",
+    "isDrop": "Left out",
+    "checkTitle": "Please check these",
+    "checkIntro": "These lines may say more than your profile does. Keep them only if you could explain them in an interview.",
+    "mayAdd": "May be more than you said: “{added}”",
+    "yourWords": "Your words: {text}",
+    "confirm": "It's true",
+    "confirmNamed": "It's true: {text}",
+    "original": "Use my words",
+    "originalNamed": "Use my words instead of: {text}",
+    "removeSummary": "Remove",
+    "wordingTitle": "The wording",
+    "wordingIntro": "Change any line. Your profile stays as it is.",
+    "editNamed": "Edit: {text}",
+    "line": "Line",
+    "empty": "(empty)",
+    "summary": "Introduction",
+    "removeNamed": "Remove: {text}"
+  },
+  "Reason": {
+    "PROVES": "It is your best proof of: {requirements}.",
+    "PROVES_OLD": "It is older, but still your best proof of: {requirements}.",
+    "PARTLY": "It is a different kind of work, but it carries over to: {requirements}.",
+    "REPEATED": "It also shows {requirements}, but {other} shows that better or more recently.",
+    "GAP": "It has little to do with this job, but without it your CV would have an unexplained gap of {months, plural, one {# month} other {# months}}.",
+    "RECENT": "It has little to do with this job, but employers expect to see what you do now or did last.",
+    "ALWAYS": "Employers expect this on every CV.",
+    "ROOM": "This job doesn't ask for it, but there is room for it.",
+    "NO_MATCH": "It doesn't support anything this job asks for, so the space goes to what does.",
+    "NO_ROOM": "Something else shows the same, and the CV should stay within {pages, plural, one {# page} other {# pages}}.",
+    "USER": "You chose this."
+  },
+  "CvError": {
+    "TAILOR_FAILED": "Something went wrong while making this CV. Try again.",
+    "AI_NOT_AVAILABLE": "The AI service isn't available right now. Try again later."
   }
 }

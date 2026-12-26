@@ -1,0 +1,283 @@
+/**
+ * Decides what goes into a CV for one job and why. The AI only says which
+ * experience supports which requirement; everything after that is these rules,
+ * so the same facts always give the same CV and every reason is true.
+ */
+import type {
+  CvPlan,
+  Decision,
+  Entry,
+  Match,
+  Overrides,
+  PlanItem,
+  Reason,
+  Requirement,
+  TargetCountry,
+} from "@cv/protocol";
+import { COUNTRY_RULES } from "./country-rules.ts";
+import { fitPages } from "./fit-pages.ts";
+import { compareEntries } from "./entry-order.ts";
+import { longestUncovered, month, periodOf, type Period } from "./timeline.ts";
+
+export interface PlanInput {
+  entries: { id: string; entry: Entry }[];
+  requirements: Requirement[];
+  matches: Match[];
+  overrides: Overrides;
+  country: TargetCountry;
+  /** Today, as an ISO date. */
+  now: string;
+}
+
+type Item = PlanInput["entries"][number];
+
+const OLD_AFTER = 10 * 12;
+const WORRYING_GAP = 6;
+/** The most statements, by what was decided. */
+const LIMIT = { proves: 5, partly: 3, repeated: 1, recent: 2 };
+/** An entry worth keeping shows at least this many, even if some support nothing. */
+const ENOUGH = 3;
+const FEW_SKILLS = 6;
+
+export function planCv(input: PlanInput): CvPlan {
+  const { entries, requirements, now } = input;
+  const evidence = new Evidence(entries, requirements, input.matches);
+  const sorted = [...entries].sort((a, b) => compareEntries(a.entry.details, b.entry.details));
+  const chosen = new Map(input.overrides.map(({ entryId, decision }) => [entryId, decision]));
+
+  const items = new Map<string, PlanItem>();
+  for (const item of sorted) {
+    const decision = chosen.get(item.id);
+    items.set(
+      item.id,
+      decision === undefined ? decide(item, evidence, now) : byUser(item, decision, evidence),
+    );
+  }
+  keepLatestJob(sorted, items);
+  closeGaps(sorted, items, now);
+  addSkills(sorted, items);
+
+  const years = yearsOfWork(entries, now);
+  const maxPages = COUNTRY_RULES[input.country].maxPages(years);
+  const plan = fitPages(
+    sorted.flatMap(({ id }) => items.get(id) ?? []),
+    entries,
+    (statementId) => evidence.provesMust(statementId),
+    maxPages,
+  );
+  return { items: plan, unmetIds: evidence.unmet(plan), maxPages };
+}
+
+function decide(item: Item, evidence: Evidence, now: string): PlanItem {
+  const { id, entry } = item;
+  const { kind } = entry.details;
+  const best = evidence.bestFor(id);
+  const strong = best.filter((requirementId) => evidence.isStrong(id, requirementId));
+  if (strong.length > 0) {
+    const old = endedLongAgo(entry, now);
+    const reason: Reason = { kind: old ? "PROVES_OLD" : "PROVES", requirementIds: strong };
+    return show(item, "keep", reason, evidence, LIMIT.proves, ENOUGH);
+  }
+  if (best.length > 0) {
+    const reason: Reason = { kind: "PARTLY", requirementIds: best };
+    return show(item, "keep", reason, evidence, LIMIT.partly);
+  }
+  if (kind === "education" || kind === "language") {
+    return show(item, "keep", { kind: "ALWAYS" }, evidence, 0);
+  }
+  const supported = evidence.supportedBy(id);
+  const [first] = supported;
+  if (first === undefined) return show(item, "drop", { kind: "NO_MATCH" }, evidence, 0);
+  if (kind === "skill" || kind === "certification") {
+    // One line at most, so there is nothing to shorten.
+    return show(item, "keep", { kind: "PROVES", requirementIds: supported }, evidence, 0);
+  }
+  const byEntryId = evidence.bestEntry(first) ?? id;
+  const reason: Reason = { kind: "REPEATED", requirementIds: supported, byEntryId };
+  return show(item, "shorten", reason, evidence, LIMIT.repeated);
+}
+
+function byUser(item: Item, decision: Decision, evidence: Evidence): PlanItem {
+  const limit = { keep: LIMIT.proves, shorten: LIMIT.repeated, drop: 0 }[decision];
+  return show(item, decision, { kind: "USER" }, evidence, limit, limit);
+}
+
+/** Picks the statements: those that support something first, then others up to `atLeast`. */
+function show(
+  { id: entryId, entry }: Item,
+  decision: Decision,
+  reason: Reason,
+  evidence: Evidence,
+  limit: number,
+  atLeast = 0,
+): PlanItem {
+  const weighed = entry.statements
+    .map(({ id }, index) => ({ id, index, weight: evidence.weight(id) }))
+    .sort((a, b) => b.weight - a.weight || a.index - b.index);
+  const useful = weighed.filter(({ weight }) => weight > 0).length;
+  const count = Math.min(limit, Math.max(useful, atLeast));
+  const other = reason.kind === "REPEATED" ? ("REPEATED" as const) : ("NO_ROOM" as const);
+  return {
+    entryId,
+    decision,
+    reason,
+    statementIds: weighed.slice(0, count).map(({ id }) => id),
+    leftOut: weighed.slice(count).map(({ id, weight }) => ({
+      statementId: id,
+      reason: weight > 0 ? other : ("NO_MATCH" as const),
+    })),
+  };
+}
+
+const isDroppedByRules = (item: PlanItem | undefined): item is PlanItem =>
+  item?.decision === "drop" && item.reason.kind === "NO_MATCH";
+
+/** Brings an entry back as a short one. */
+function bringBack(item: PlanItem, entry: Entry, reason: Reason, statements: number): PlanItem {
+  const ids = entry.statements.map(({ id }) => id);
+  return {
+    ...item,
+    decision: "shorten",
+    reason,
+    statementIds: ids.slice(0, statements),
+    leftOut: ids.slice(statements).map((id) => ({ statementId: id, reason: "NO_MATCH" as const })),
+  };
+}
+
+function keepLatestJob(sorted: Item[], items: Map<string, PlanItem>): void {
+  const latest = sorted.find(({ entry }) => entry.details.kind === "job");
+  const item = latest && items.get(latest.id);
+  if (latest && isDroppedByRules(item)) {
+    items.set(latest.id, bringBack(item, latest.entry, { kind: "RECENT" }, LIMIT.recent));
+  }
+}
+
+/** Dropping a job must not make it look as if the user did nothing at the time. */
+function closeGaps(sorted: Item[], items: Map<string, PlanItem>, now: string): void {
+  const isShown = ({ id }: Item) => items.get(id)?.decision !== "drop";
+  const periods = (kinds: string[]): Period[] =>
+    sorted
+      .filter((item) => isShown(item) && kinds.includes(item.entry.details.kind))
+      .flatMap(({ entry }) => periodOf(entry.details, now) ?? []);
+
+  for (const { id, entry } of sorted) {
+    const item = items.get(id);
+    const period = entry.details.kind === "job" ? periodOf(entry.details, now) : null;
+    if (!isDroppedByRules(item) || period === null) continue;
+    // Before the earliest job shown there is no gap, only a career that starts later.
+    const earliest = Math.min(...periods(["job"]).map(({ start }) => start));
+    const months = longestUncovered(period, periods(["job", "education"]), earliest);
+    if (months >= WORRYING_GAP) {
+      items.set(id, bringBack(item, entry, { kind: "GAP", months }, 0));
+    }
+  }
+}
+
+/** A very short list of skills looks odd, so a few that support nothing may stay. */
+function addSkills(sorted: Item[], items: Map<string, PlanItem>): void {
+  const skills = sorted.filter(({ entry }) => entry.details.kind === "skill");
+  let shown = skills.filter(({ id }) => items.get(id)?.decision !== "drop").length;
+  for (const { id } of skills) {
+    const item = items.get(id);
+    if (shown >= FEW_SKILLS || !isDroppedByRules(item)) continue;
+    items.set(id, { ...item, decision: "keep", reason: { kind: "ROOM" } });
+    shown += 1;
+  }
+}
+
+function endedLongAgo(entry: Entry, now: string): boolean {
+  const period = periodOf(entry.details, now);
+  return period !== null && month(now, 1) - period.end > OLD_AFTER;
+}
+
+function yearsOfWork(entries: Item[], now: string): number {
+  const starts = entries
+    .filter(({ entry }) => entry.details.kind === "job")
+    .flatMap(({ entry }) => periodOf(entry.details, now)?.start ?? []);
+  return starts.length === 0 ? 0 : (month(now, 1) - Math.min(...starts)) / 12;
+}
+
+/** Answers questions about which entry supports which requirement. */
+class Evidence {
+  private readonly matches: Match[];
+  private readonly must: Set<string>;
+  /** The best entry for each requirement: the strongest, then the most recent. */
+  private readonly best = new Map<string, string>();
+  private readonly requirementIds: string[];
+
+  constructor(entries: Item[], requirements: Requirement[], matches: Match[]) {
+    this.requirementIds = requirements.map(({ id }) => id);
+    this.must = new Set(
+      requirements.filter(({ importance }) => importance === "must").map(({ id }) => id),
+    );
+    // A match may only name what really is in the profile and the job.
+    const statementsOf = new Map(
+      entries.map(({ id, entry }) => [id, new Set(entry.statements.map((s) => s.id))]),
+    );
+    this.matches = matches.filter(
+      ({ requirementId, entryId, statementId }) =>
+        this.requirementIds.includes(requirementId) &&
+        statementsOf.has(entryId) &&
+        (statementId === undefined || statementsOf.get(entryId)?.has(statementId)),
+    );
+    const byAge = [...entries].sort((a, b) => compareEntries(a.entry.details, b.entry.details));
+    // Work shows more than a bare mention in a list of skills.
+    const experience = byAge.filter(({ entry }) => entry.details.kind !== "skill");
+    const order = [...experience, ...byAge.filter(({ entry }) => entry.details.kind === "skill")];
+    for (const requirementId of this.requirementIds) {
+      const strong = order.find(({ id }) => this.isStrong(id, requirementId));
+      const any = order.find(({ id }) => this.supportedBy(id).includes(requirementId));
+      const winner = strong ?? any;
+      if (winner) this.best.set(requirementId, winner.id);
+    }
+  }
+
+  supportedBy(entryId: string): string[] {
+    const found = this.matches.filter((match) => match.entryId === entryId);
+    return this.requirementIds.filter((id) => found.some((match) => match.requirementId === id));
+  }
+
+  isStrong(entryId: string, requirementId: string): boolean {
+    return this.matches.some(
+      (match) =>
+        match.entryId === entryId &&
+        match.requirementId === requirementId &&
+        match.strength === "strong",
+    );
+  }
+
+  bestEntry(requirementId: string): string | undefined {
+    return this.best.get(requirementId);
+  }
+
+  bestFor(entryId: string): string[] {
+    return this.requirementIds.filter((id) => this.best.get(id) === entryId);
+  }
+
+  /** How much a statement helps: clear proof of a must-have counts most. */
+  weight(statementId: string): number {
+    return this.matches
+      .filter((match) => match.statementId === statementId)
+      .reduce((sum, { requirementId, strength }) => {
+        return sum + (this.must.has(requirementId) ? 3 : 1) * (strength === "strong" ? 2 : 1);
+      }, 0);
+  }
+
+  provesMust(statementId: string): boolean {
+    return this.matches.some(
+      (match) =>
+        match.statementId === statementId &&
+        match.strength === "strong" &&
+        this.must.has(match.requirementId),
+    );
+  }
+
+  unmet(items: PlanItem[]): string[] {
+    const shown = new Set(
+      items.filter(({ decision }) => decision !== "drop").map(({ entryId }) => entryId),
+    );
+    return this.requirementIds.filter(
+      (id) => !this.matches.some((m) => m.requirementId === id && shown.has(m.entryId)),
+    );
+  }
+}

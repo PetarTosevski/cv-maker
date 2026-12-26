@@ -1,0 +1,28 @@
+import type { Entry } from "@cv/protocol";
+
+/** What names an entry: a job title, its employer and where that was, for example. */
+export interface Heading {
+  title: string;
+  place?: string;
+  location?: string;
+}
+
+export function heading(title: string, place?: string, location?: string): Heading {
+  return { title, ...(place && { place }), ...(location && { location }) };
+}
+
+/** The heading of an entry in the profile's own words. */
+export function headingOf({ details }: Entry): Heading {
+  switch (details.kind) {
+    case "job":
+      return heading(details.title, details.employer, details.location);
+    case "education":
+      return heading(details.qualification, details.institution, details.location);
+    case "certification":
+      return heading(details.name, details.issuer);
+    case "project":
+    case "skill":
+    case "language":
+      return heading(details.name);
+  }
+}

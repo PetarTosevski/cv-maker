@@ -124,6 +124,11 @@ export const remove = userMutation({
   returns: v.null(),
   handler: async (ctx, { id }) => {
     await ownTarget(ctx, id);
+    const cv = await ctx.db
+      .query("tailoredCvs")
+      .withIndex("by_target", (q) => q.eq("targetId", id))
+      .unique();
+    if (cv) await ctx.db.delete("tailoredCvs", cv._id);
     await ctx.db.delete("targets", id);
     return null;
   },
