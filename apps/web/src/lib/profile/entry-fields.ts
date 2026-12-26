@@ -26,7 +26,7 @@ export const ENTRY_FORMS: Record<EntryKind, EntryFormSpec> = {
   job: {
     fields: [
       { name: "title", type: "text", required: true },
-      { name: "employer", type: "text", required: true },
+      { name: "employer", type: "text" },
       { name: "location", type: "text" },
       ...PERIOD,
     ],
@@ -35,7 +35,7 @@ export const ENTRY_FORMS: Record<EntryKind, EntryFormSpec> = {
   education: {
     fields: [
       { name: "qualification", type: "text", required: true },
-      { name: "institution", type: "text", required: true },
+      { name: "institution", type: "text" },
       { name: "location", type: "text" },
       ...PERIOD,
     ],

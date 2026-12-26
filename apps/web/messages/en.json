@@ -106,15 +106,20 @@
     "AI_NOT_AVAILABLE": "The AI service isn't available right now. Try again later.",
     "TAILOR_LIMIT": "You've made 30 CVs today. Try again tomorrow.",
     "PROFILE_EMPTY": "Your profile is empty. Import a CV or add your experience first.",
-    "TAILORED_NOT_FOUND": "This CV was changed in another tab. Reload the page."
+    "TAILORED_NOT_FOUND": "This CV was changed in another tab. Reload the page.",
+    "QUESTIONS_LIMIT": "That's enough questions for today. Try again tomorrow.",
+    "QUESTION_NOT_FOUND": "This was already answered, perhaps in another tab.",
+    "NOTHING_TO_ASK": "There are no lines left to ask about.",
+    "CV_TOO_LONG": "This is too long. Shorten it a little.",
+    "IMPORT_LIMIT": "You've done this 10 times today. Try again tomorrow, or type your details in below."
   },
   "Import": {
     "title": "Import a CV",
     "intro": "Upload a CV you already have, and we'll sort it into your profile. You check everything before it's saved.",
-    "privacy": "The text is sent to Claude, an AI service from Anthropic, to be sorted. We delete the file as soon as it's read.",
+    "privacy": "The text is sent to Claude, an AI service from Anthropic, to be sorted. We delete the file or text as soon as it's read.",
     "choose": "Choose a PDF or Word file",
     "uploading": "Uploading…",
-    "reading": "Reading your CV. This can take a minute or two. You can leave this page and come back.",
+    "reading": "Reading your text. This can take a minute or two. You can leave this page and come back.",
     "another": "Try another file",
     "dismiss": "Close",
     "reviewTitle": "Check what we found",
@@ -123,20 +128,24 @@
     "already": "Already in your profile",
     "contactReplaces": "This replaces the contact details you have now.",
     "leftOutTitle": "Left out",
-    "leftOutIntro": "The AI suggested these, but we couldn't find them in your CV. If something is true, add it yourself.",
+    "leftOutIntro": "The AI suggested these, but we couldn't find them in your text, or something they need is missing. If something is true, add it yourself.",
     "accept": "{count, plural, =0 {Add nothing} one {Add # entry to my profile} other {Add # entries to my profile}}",
-    "discard": "Discard all"
+    "discard": "Discard all",
+    "tellTitle": "Or tell us in your own words",
+    "tellLabel": "Your experience",
+    "tellHint": "Write as you would tell a friend: where you worked, when, what you did, what you studied, what you're good at. Order doesn't matter.",
+    "tell": "Sort it into my profile"
   },
   "ImportError": {
     "FILE_TOO_LARGE": "The file is larger than 4 MB. Save a smaller copy and try again.",
     "FILE_TYPE_UNSUPPORTED": "We can read PDF and Word (.docx) files. Save your CV as one of those and try again.",
     "FILE_UNREADABLE": "We couldn't open the file. It may be damaged or protected with a password.",
     "FILE_HAS_NO_TEXT": "The file looks like a scan or a photo, so there's no text to read. Upload the original document, or type your details in below.",
-    "CV_TOO_LONG": "The file is too long for a CV. Upload only the CV itself.",
-    "CV_NOT_FOUND": "We couldn't find a CV in this file. Check that it's the right one.",
+    "CV_TOO_LONG": "That's too much text for a CV. Use only what is about your experience.",
+    "CV_NOT_FOUND": "We couldn't find any experience in this. Check that it's the right file or text.",
     "IMPORT_LIMIT": "You've imported 10 CVs today. Try again tomorrow, or type your details in below.",
     "AI_NOT_AVAILABLE": "The AI service isn't available right now. Try again later, or type your details in below.",
-    "IMPORT_FAILED": "Something went wrong while reading your CV. Try again."
+    "IMPORT_FAILED": "Something went wrong while reading. Try again."
   },
   "Jobs": {
     "title": "Jobs you want",
@@ -239,7 +248,14 @@
     "downloadHint": "Send the PDF unless the employer asks for Word. The Word file is for making your own changes.",
     "settleFirst": "{count, plural, one {First settle the line} other {First settle the # lines}} under “Please check these”. Then you can download the CV.",
     "tooLong": "The PDF has {pages, plural, one {# page} other {# pages}}. For this country, {max, plural, one {# page} other {# pages}} at most is better. Shorten or leave something out below.",
-    "downloadFailed": "The file couldn't be created. Try again."
+    "downloadFailed": "The file couldn't be created. Try again.",
+    "style": "Writing style",
+    "auto_style": "Automatic: whatever suits each line",
+    "xyz": "Google XYZ: result, number, how",
+    "car": "CAR: situation, action, result",
+    "styleHint": "Changing the style writes the lines again. Lines you wrote or confirmed stay as they are.",
+    "xyzMissing": "{count, plural, one {# line has} other {# lines have}} no number, so XYZ can't be used there.",
+    "xyzHelp": "Answer a few questions in your profile"
   },
   "Reason": {
     "PROVES": "It is your best proof of: {requirements}.",
@@ -257,5 +273,22 @@
   "CvError": {
     "TAILOR_FAILED": "Something went wrong while making this CV. Try again.",
     "AI_NOT_AVAILABLE": "The AI service isn't available right now. Try again later."
+  },
+  "Questions": {
+    "title": "Make your lines stronger",
+    "intro": "A number or a result makes a line far more convincing. We ask about lines that have none, and you answer only what you know. If you don't know exactly, say so: “about 30 a week”.",
+    "privacy": "Your profile is sent to Claude, an AI service from Anthropic, to think of the questions.",
+    "start": "Ask me questions",
+    "more": "Ask me more",
+    "working": "Thinking of questions…",
+    "about": "About: “{line}”",
+    "answer": "Your answer",
+    "save": "Save answer",
+    "saving": "Saving…",
+    "skip": "Skip",
+    "skipNamed": "Skip: {question}",
+    "done": "There's nothing left to ask right now.",
+    "failed": "We couldn't think of questions. Try again.",
+    "added": "You told us: {answer}"
   }
 }

@@ -21,6 +21,7 @@
     "test:live:cvs": "node scripts/live/cvs.mjs",
     "test:live:jobs": "node scripts/live/jobs.mjs",
     "test:live:tailored": "node scripts/live/tailored.mjs",
+    "test:live:questions": "node scripts/live/questions.mjs",
     "knip": "knip",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

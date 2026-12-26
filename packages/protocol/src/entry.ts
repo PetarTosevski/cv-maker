@@ -25,7 +25,8 @@ export const EntryDetails = z.discriminatedUnion("kind", [
     .object({
       kind: z.literal("job"),
       title: line(NAME),
-      employer: line(NAME),
+      /** Absent for freelance and other work without one. */
+      employer: line(NAME).optional(),
       location: line(NAME).optional(),
       ...period,
     })
@@ -34,7 +35,7 @@ export const EntryDetails = z.discriminatedUnion("kind", [
     .object({
       kind: z.literal("education"),
       qualification: line(NAME),
-      institution: line(NAME),
+      institution: line(NAME).optional(),
       location: line(NAME).optional(),
       ...period,
     })

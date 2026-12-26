@@ -1,5 +1,5 @@
 import { CONTACT, type CvWriter, type WritingDraft, type WritingTask } from "@cv/core";
-import type { CvLanguage } from "@cv/protocol";
+import type { CvLanguage, WritingStyle } from "@cv/protocol";
 import { z } from "zod";
 import type { Claude } from "./ask.ts";
 import { describeEntries } from "./describe-entries.ts";
@@ -18,12 +18,22 @@ Truth comes first. Each text is compared with its source, and the person has to 
 
 Statements: write each one as a CV line in the CV's language.
 - Start with what the person did, in the past tense, or the present tense for a current job, without "I". In Macedonian use the first person verb without the pronoun ("Водев", "Обучив").
-- When the source gives a result with a number, lead with what was achieved, then the number, then how. When it gives a result without one, write what was done and what came of it. Otherwise, just what was done.
+- A line may be followed by a question and the person's answer in square brackets. The answer is as true as the line: work it in, with words such as "about" kept.
+- Build each line as the style below says.
 - One sentence, under 25 words, plain and natural, as a native speaker would write it. No empty words such as "successfully" or "dynamic". If the source is already good, change little.
 
 Headings: for each entry and for the contact, give title, place and location in the CV's language. Translate job titles, degrees and names of skills and languages with their usual equivalents. Keep brand and product names as they are. Write names of people, companies and towns in the CV's alphabet. Leave empty what the source doesn't have.
 
 Summary: two or three sentences for the top of the CV, about what in the experience fits this job best, without "I" and without numbers. Leave it empty if it isn't asked for.`;
+
+const PLAIN =
+  "When it has neither, write plainly what was done. Never invent a number or a result to complete the pattern.";
+
+const STYLE: Record<WritingStyle, string> = {
+  auto: `Style: when the source gives a result with a number, lead with what was achieved, then the number, then how. When it gives a result without one, write what was done and what came of it. ${PLAIN}`,
+  xyz: `Style: XYZ. For every source with a number, use this order: what was achieved, measured by the number, by doing what. For example "Cut calls to the office by 50% by writing a page of common questions". A source without a number can't be XYZ: write what was done and what came of it. ${PLAIN}`,
+  car: `Style: CAR. In one sentence give the context if the source has it, then the action, then the result. For example "With two shops short of stock, reorganised the storeroom, so orders went out the same day". Leave out the part the source doesn't have. ${PLAIN}`,
+};
 
 const Answer = z.object({
   summary: z.string(),
@@ -45,14 +55,21 @@ export class ClaudeCvWriter implements CvWriter {
     this.claude = claude;
   }
 
-  async write({ language, brief, entries, contact, summary }: WritingTask): Promise<WritingDraft> {
+  async write({
+    language,
+    brief,
+    entries,
+    contact,
+    summary,
+    style,
+  }: WritingTask): Promise<WritingDraft> {
     const refs = new Refs();
     const asks = brief.requirements.map(({ text }) => `- ${text}`).join("\n");
     const top =
       contact &&
       `CONTACT title: ${contact.fullName}; place: ${contact.headline ?? ""}; location: ${contact.location ?? ""}\n`;
     const answer = await this.claude.ask({
-      system: WRITE,
+      system: `${WRITE}\n\n${STYLE[style]}`,
       data: [
         `<language>${LANGUAGE[language]}</language>`,
         `<job>\n${brief.title}\n${asks}\n</job>`,

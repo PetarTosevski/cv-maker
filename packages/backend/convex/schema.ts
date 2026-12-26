@@ -10,12 +10,14 @@ import {
   ImportProposal,
   Match,
   Overrides,
+  ProfileQuestion,
   ProfileSnapshot,
   Sources,
   TargetBrief,
   TargetCountry,
   TargetInput,
   Wording,
+  WritingStyle,
 } from "@cv/protocol";
 
 export default defineSchema({
@@ -53,7 +55,12 @@ export default defineSchema({
     /** Made by the upload form, so a double click reads (and pays for) a CV once. */
     requestId: v.string(),
     state: v.union(
-      v.object({ kind: v.literal("reading"), file: v.id("_storage") }),
+      // An uploaded file, or what the user wrote about their experience.
+      v.object({
+        kind: v.literal("reading"),
+        file: v.optional(v.id("_storage")),
+        story: v.optional(v.string()),
+      }),
       v.object({ kind: v.literal("failed"), code: v.string() }),
       v.object({ kind: v.literal("ready"), proposal: zodToConvex(ImportProposal) }),
     ),
@@ -100,6 +107,8 @@ export default defineSchema({
     wording: v.union(zodToConvex(Wording), v.null()),
     /** Absent means classic: CVs made before there was a choice. */
     layout: v.optional(zodToConvex(CvLayout)),
+    /** Absent means automatic, for the same reason. */
+    style: v.optional(zodToConvex(WritingStyle)),
     /** Counts the runs, so a late answer of an earlier one is ignored. */
     attempt: v.number(),
     state: v.union(
@@ -110,6 +119,23 @@ export default defineSchema({
   })
     .index("by_owner", ["ownerId"])
     .index("by_target", ["targetId"]),
+
+  /** Questions about the user's profile, one row per account. */
+  profileQuestions: defineTable({
+    ownerId: v.id("users"),
+    schemaVersion: v.literal(1),
+    language: zodToConvex(CvLanguage),
+    /** Still to be answered. */
+    questions: v.array(zodToConvex(ProfileQuestion)),
+    /** Lines the user doesn't want to be asked about again. */
+    skipped: v.array(v.string()),
+    attempt: v.number(),
+    state: v.union(
+      v.object({ kind: v.literal("working") }),
+      v.object({ kind: v.literal("failed"), code: v.string() }),
+      v.object({ kind: v.literal("ready") }),
+    ),
+  }).index("by_owner", ["ownerId"]),
 
   /** Local test backend only: sign-in codes stored instead of emailed. */
   testCodes: defineTable({ email: v.string(), code: v.string() }).index("by_email", ["email"]),

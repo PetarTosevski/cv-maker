@@ -37,7 +37,7 @@ it("a changed statement loses its CV source; the untouched one keeps it", () => 
   );
   expect(entry.sources).toEqual(imported.sources);
   expect(entry.statements[0]).toEqual(imported.statements[0]);
-  expect(entry.statements[1]).toEqual({ id: "id-1", text: "Led the team", sources: [typed] });
+  expect(entry.statements[1]).toEqual({ id: "b", text: "Led the team", sources: [typed] });
 });
 
 it("a changed job title is no longer sourced to the CV", () => {
@@ -48,4 +48,21 @@ it("a changed job title is no longer sourced to the CV", () => {
 it("the same statement twice is stored once", () => {
   const entry = saveTypedEntry(draft(["Same", "Same"]), null, new SequentialIds());
   expect(entry.statements).toHaveLength(1);
+});
+
+it("a reworded line keeps its answers; a replaced one does not take them over", () => {
+  const answer: Source = { kind: "answer", question: "How many orders?", answer: "about 40 a day" };
+  const [shop, team] = imported.statements;
+  const answered = {
+    ...imported,
+    statements: [{ ...shop!, sources: [...shop!.sources, answer] }, team!],
+  };
+  const save = (text: string) =>
+    saveTypedEntry(draft([text, "Helped the team"]), answered, new SequentialIds()).statements[0];
+  expect(save("Built the online shop")).toEqual({
+    id: "a",
+    text: "Built the online shop",
+    sources: [typed, answer],
+  });
+  expect(save("Drove a van")).toEqual({ id: "id-1", text: "Drove a van", sources: [typed] });
 });

@@ -1,5 +1,5 @@
 /** The import rules around the reader. Reading itself is tested in cv-import and ai-claude. */
-import { checkReading } from "@cv/core";
+import { checkReading, fromCv } from "@cv/core";
 import { sampleCvText, sampleReading, SequentialIds } from "@cv/core/fakes";
 import type { Entry, EntryDraft } from "@cv/protocol";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
@@ -29,7 +29,7 @@ async function uploaded(t: TestBackend) {
 }
 
 async function ready(t: TestBackend, id: Id<"cvImports">) {
-  const proposal = checkReading(sampleReading, sampleCvText, id, new SequentialIds());
+  const proposal = checkReading(sampleReading, sampleCvText, fromCv(id), new SequentialIds());
   await t.mutation(internal.imports.finish, { id, result: { kind: "ready", proposal } });
   return proposal;
 }
@@ -114,4 +114,18 @@ it("ends a stuck import and forgets an old one", async () => {
   vi.advanceTimersByTime(8 * 24 * 60 * 60_000);
   await t.mutation(internal.imports.cleanUp, {});
   expect(await as.query(api.imports.current, {})).toBeNull();
+});
+
+it("reads what someone writes about themselves the same way, with no file", async () => {
+  const t = makeTest();
+  const { as } = await signedInAs(t);
+  await as.mutation(api.imports.tell, { requestId: "s1", story: sampleCvText });
+  const { id, state } = (await as.query(api.imports.current, {}))!;
+  expect(state).toEqual({ kind: "reading" });
+  expect(await t.query(internal.imports.toRead, { id })).toEqual({
+    story: sampleCvText,
+    scripted: false,
+  });
+  await ready(t, id);
+  expect((await as.query(api.imports.current, {}))?.state.kind).toBe("ready");
 });

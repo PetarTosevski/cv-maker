@@ -1,5 +1,12 @@
 /** The CVs tailored to the signed-in user's jobs. */
-import { buildCv, missingWriting, mergeWording, planCv, type CvErrorCode } from "@cv/core";
+import {
+  buildCv,
+  keepSettled,
+  mergeWording,
+  missingWriting,
+  planCv,
+  type CvErrorCode,
+} from "@cv/core";
 import {
   CvLayout,
   CvPlan,
@@ -12,6 +19,7 @@ import {
   TargetCountry,
   WordedText,
   Wording,
+  WritingStyle,
 } from "@cv/protocol";
 import { DAY, MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
 import { zodToConvex } from "convex-helpers/server/zod4";
@@ -78,6 +86,7 @@ export const get = userQuery({
       cvLanguage: zodToConvex(CvLanguage),
       country: zodToConvex(TargetCountry),
       layout: zodToConvex(CvLayout),
+      style: zodToConvex(WritingStyle),
       snapshot: zodToConvex(ProfileSnapshot),
       /** The profile or the job has changed since. */
       outdated: v.boolean(),
@@ -119,6 +128,7 @@ export const get = userQuery({
       cvLanguage: row.cvLanguage,
       country: row.country,
       layout: layoutOf(row),
+      style: styleOf(row),
       snapshot: row.snapshot,
       outdated: isOutdated(row, await readProfile(ctx), target),
       cv: plan &&
@@ -160,6 +170,7 @@ export const make = userMutation({
       overrides: (previous?.overrides ?? []).filter(({ entryId }) => known.has(entryId)),
       wording: null,
       layout: previous?.layout ?? ("classic" as const),
+      style: previous?.style ?? ("auto" as const),
       attempt: (previous?.attempt ?? 0) + 1,
       state: { kind: "working" as const },
     };
@@ -207,6 +218,22 @@ export const setLayout = userMutation({
   handler: async (ctx, { id, layout }) => {
     await ownReadyCv(ctx, id);
     await ctx.db.patch("tailoredCvs", id, { layout });
+    return null;
+  },
+});
+
+/** Writes the lines again in another style. What the user wrote or confirmed stays. */
+export const setStyle = userMutation({
+  args: { id: v.id("tailoredCvs"), style: zodToConvex(WritingStyle) },
+  returns: v.null(),
+  handler: async (ctx, { id, style }) => {
+    const row = await ownReadyCv(ctx, id);
+    if (row.wording === null || styleOf(row) === style) return null;
+    await payFor(ctx);
+    const attempt = row.attempt + 1;
+    const wording = keepSettled(row.wording);
+    await ctx.db.patch("tailoredCvs", id, { style, wording, attempt, state: { kind: "working" } });
+    await startWork(ctx, id, attempt);
     return null;
   },
 });
@@ -292,8 +319,13 @@ function layoutOf({ layout }: Doc<"tailoredCvs">): CvLayout {
   return layout ?? "classic";
 }
 
-function partsOf({ snapshot, brief, cvLanguage, wording }: Doc<"tailoredCvs">) {
-  return { snapshot, brief, language: cvLanguage, wording };
+function styleOf({ style }: Doc<"tailoredCvs">): WritingStyle {
+  return style ?? "auto";
+}
+
+function partsOf(row: Doc<"tailoredCvs">) {
+  const { snapshot, brief, cvLanguage, wording } = row;
+  return { snapshot, brief, language: cvLanguage, wording, style: styleOf(row) };
 }
 
 function isOutdated(

@@ -17,6 +17,7 @@ const task: WritingTask = {
   entries: [{ id: "e1", entry }],
   contact: null,
   summary: true,
+  style: "auto",
 };
 const draft: WritingDraft = {
   summary: "Shop assistant who trained colleagues.",
@@ -40,6 +41,23 @@ it("accepts a faithful translation", () => {
 it("replaces a sentence with an invented number by the user's own words", () => {
   const { statements } = worded(withStatement("Increased sales by 40%"));
   expect(statements[1]?.worded).toEqual({
+    text: "Ја зголемив продажбата за 12%",
+    status: "original",
+  });
+});
+
+it("lets a line use a number the user gave in an answer, and no other", () => {
+  const [first, second] = entry.statements;
+  const answer = { kind: "answer" as const, question: "Колку продавници?", answer: "околу 3" };
+  const answered = { ...second!, sources: [...sources, answer] };
+  const asked: WritingTask = {
+    ...task,
+    entries: [{ id: "e1", entry: { ...entry, statements: [first!, answered] } }],
+  };
+  const write = (text: string) =>
+    checkWording(withStatement(text), asked, []).statements[1]?.worded;
+  expect(write("Increased sales by 12% in about 3 shops")?.status).toBe("reworded");
+  expect(write("Increased sales by 12% in 5 shops")).toEqual({
     text: "Ја зголемив продажбата за 12%",
     status: "original",
   });

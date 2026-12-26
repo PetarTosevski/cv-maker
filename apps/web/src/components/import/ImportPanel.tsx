@@ -7,6 +7,7 @@ import { useTranslations } from "next-intl";
 import { TextButton } from "@/components/TextButton";
 import { importErrorKey } from "@/lib/import/import-error";
 import { ImportReview } from "./ImportReview";
+import { StoryForm } from "./StoryForm";
 import { UploadButton } from "./UploadButton";
 
 export type Profile = FunctionReturnType<typeof api.profile.get>;
@@ -55,6 +56,7 @@ export function ImportPanel({ profile }: { profile: Profile }) {
           <div className="mt-3">
             <UploadButton label={t("choose")} />
           </div>
+          <StoryForm />
         </>
       )}
     </section>

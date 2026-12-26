@@ -1,7 +1,7 @@
 import { CvReading } from "@cv/protocol";
 import { describe, expect, it } from "vitest";
 import { sampleCvText } from "../fakes/sample-cv.ts";
-import { checkReading, type CvReader } from "../index.ts";
+import { checkReading, fromCv, type CvReader } from "../index.ts";
 import { SequentialIds } from "../fakes/ports.ts";
 
 /** What every CvReader must do. Each implementation runs this against itself. */
@@ -9,7 +9,12 @@ export function describeCvReaderContract(name: string, make: () => CvReader): vo
   describe(`CvReader contract: ${name}`, () => {
     it("copies the jobs, education and languages of a CV", async () => {
       const reading = CvReading.parse(await make().read(sampleCvText));
-      const { contact, entries } = checkReading(reading, sampleCvText, "doc", new SequentialIds());
+      const { contact, entries } = checkReading(
+        reading,
+        sampleCvText,
+        fromCv("doc"),
+        new SequentialIds(),
+      );
       expect(contact?.details.fullName).toBe("Elena Markova");
       const found = entries.map(({ details }) =>
         details.kind === "job"

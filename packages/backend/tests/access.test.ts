@@ -29,8 +29,13 @@ function publicArgs(ids: Ids): Record<string, Record<string, unknown>> {
     "profile:deleteEntry": { id: ids.entry },
     "imports:current": {},
     "imports:upload": { requestId: "r1", file: new ArrayBuffer(8) },
+    "imports:tell": { requestId: "r1", story: "I sold books." },
     "imports:accept": { id: ids.cvImport, contact: false, entries: [] },
     "imports:discard": { id: ids.cvImport },
+    "questions:get": {},
+    "questions:start": { language: "en" },
+    "questions:answer": { questionId: "x", answer: "12" },
+    "questions:skip": { questionId: "x" },
     "targets:list": {},
     "targets:add": { requestId: "r1", ...settings, inputs: [{ kind: "title", title: "Buyer" }] },
     "targets:retry": { id: ids.target },
@@ -41,6 +46,7 @@ function publicArgs(ids: Ids): Record<string, Record<string, unknown>> {
     "cvs:make": { targetId: ids.target },
     "cvs:decide": { id: ids.cv, entryId: "x", decision: null },
     "cvs:setLayout": { id: ids.cv, layout: "hybrid" },
+    "cvs:setStyle": { id: ids.cv, style: "xyz" },
     "cvs:reword": { id: ids.cv, part: { kind: "summary" }, change: { kind: "original" } },
   };
 }

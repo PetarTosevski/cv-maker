@@ -66,7 +66,14 @@ async function work(t: TestBackend, as: User, targetId: Id<"targets">) {
     country,
     now,
   });
-  const task = missingWriting({ plan, snapshot, brief, language, wording });
+  const task = missingWriting({
+    plan,
+    snapshot,
+    brief,
+    language,
+    wording,
+    style: row.style ?? "auto",
+  });
   const draft = task && (await new ScriptedCvWriter().write(task));
   const added =
     task &&
@@ -144,6 +151,26 @@ it("brings back a dropped job, wording only that, and can leave it out again at 
   await as.mutation(api.cvs.decide, { id, entryId: dropped.entryId, decision: null });
   expect((await read()).state.kind).toBe("ready");
   expect(await titles()).toEqual(["Marketer"]);
+});
+
+it("another style writes the lines again, except the ones the user settled", async () => {
+  const t = makeTest();
+  const { as, targetId, read } = await readyCv(t);
+  const { id, cv } = await read();
+  const [first] = cv!.wording.statements;
+  await as.mutation(api.cvs.reword, {
+    id,
+    part: { kind: "statement", id: first!.id },
+    change: { kind: "own", text: "My line" },
+  });
+  await as.mutation(api.cvs.setStyle, { id, style: "xyz" });
+  expect((await read()).state.kind).toBe("working");
+  await work(t, as, targetId);
+  const after = await read();
+  expect(after.style).toBe("xyz");
+  const texts = after.cv!.wording.statements.map(({ worded }) => worded.text);
+  expect(texts).toHaveLength(cv!.wording.statements.length);
+  expect(texts).toContain("My line");
 });
 
 it("says when the profile has changed, and changes nothing by itself", async () => {

@@ -42,3 +42,6 @@ Imports point one way: `protocol` <- `core` <- adapters <- hosts.
 | 2026-12-26 | Downloads | Made in the browser, so the CV goes nowhere else. One column of real text; tests read each file back like a hiring system would. Locked while a text may claim too much |
 | 2026-12-26 | Layouts | Classic (work first) and Hybrid (skills first). A layout is one row in `core/cv-document.ts` |
 | 2026-12-26 | Cost | About 4 to 5 US cents per tailored CV and 1 cent per job read, measured with a made-up profile |
+| 2026-12-26 | Writing styles | Automatic, Google XYZ and CAR, per CV. XYZ is used only where the user gave a number, and the page says where there is none. Changing the style keeps lines the user wrote or confirmed |
+| 2026-12-26 | Questions | Claude asks about lines without a number and never suggests one (digits it adds are refused). The answer is stored beside the line as a source, so a CV may use it |
+| 2026-12-26 | No CV yet | People can write freely about themselves; the same check and review as for an uploaded CV applies |

@@ -1,4 +1,5 @@
 import type { Match, Requirement } from "@cv/protocol";
+import type { QuestionWriter } from "../profile-questions.ts";
 import type {
   Claim,
   ClaimReviewer,
@@ -52,6 +53,20 @@ export class ScriptedClaimReviewer implements ClaimReviewer {
       claims
         .filter(({ text, source }) => text.startsWith("Led") && !source.includes("Led"))
         .map(({ id }) => ({ id, added: "Led" })),
+    );
+  }
+}
+
+/** Asks how many times for every line. */
+export class ScriptedQuestionWriter implements QuestionWriter {
+  ask(entries: ProfileEntries) {
+    return Promise.resolve(
+      entries.flatMap(({ entry }) =>
+        entry.statements.map(({ id, text }) => ({
+          statementId: id,
+          question: `How many? (${text})`,
+        })),
+      ),
     );
   }
 }

@@ -1,6 +1,6 @@
 /** Importing a CV: the user uploads a file, checks what was found, and accepts it. */
 import { saveTypedEntry } from "@cv/core";
-import { EntryDraft, ImportProposal } from "@cv/protocol";
+import { EntryDraft, ImportProposal, Story } from "@cv/protocol";
 import { MINUTE, DAY, RateLimiter } from "@convex-dev/rate-limiter";
 import { zodToConvex } from "convex-helpers/server/zod4";
 import { v } from "convex/values";
@@ -53,7 +53,7 @@ export const upload = userAction({
   handler: async (ctx, { requestId, file }) => {
     if (file.byteLength > MAX_BYTES) throw backendError("FILE_TOO_LARGE");
     const storageId = await ctx.storage.store(new Blob([file]));
-    const args = { ownerId: ctx.userId, requestId, file: storageId };
+    const args = { ownerId: ctx.userId, requestId, from: { file: storageId } };
     try {
       await ctx.runMutation(internal.imports.start, args);
     } catch (error) {
@@ -64,41 +64,80 @@ export const upload = userAction({
   },
 });
 
-export const start = internalMutation({
-  args: { ownerId: v.id("users"), requestId: v.string(), file: v.id("_storage") },
+/** The same for someone without a CV: they write about their experience instead. */
+export const tell = userMutation({
+  args: { requestId: v.string(), story: v.string() },
   returns: v.null(),
-  handler: async (ctx, { ownerId, requestId, file }) => {
-    const previous = await importOf(ctx, ownerId);
-    if (previous && (previous.requestId === requestId || previous.state.kind === "reading")) {
-      await ctx.storage.delete(file);
-      return null;
-    }
-    const perUser = await limiter.limit(ctx, "importPerUser", { key: ownerId });
-    if (!perUser.ok) throw backendError("IMPORT_LIMIT");
-    const overall = await limiter.limit(ctx, "importOverall");
-    if (!overall.ok) throw backendError("AI_NOT_AVAILABLE");
-    if (previous) await ctx.db.delete("cvImports", previous._id);
-    const id = await ctx.db.insert("cvImports", {
-      ownerId,
-      schemaVersion: 1,
-      requestId,
-      state: { kind: "reading", file },
-    });
-    await ctx.scheduler.runAfter(0, internal.readCv.run, { id });
+  handler: async (ctx, { requestId, story }) => {
+    const parsed = Story.safeParse(story);
+    if (!parsed.success) throw backendError("CV_TOO_LONG");
+    await begin(ctx, { ownerId: ctx.userId, requestId, from: { story: parsed.data } });
     return null;
   },
 });
 
+export const start = internalMutation({
+  args: {
+    ownerId: v.id("users"),
+    requestId: v.string(),
+    from: v.object({ file: v.id("_storage") }),
+  },
+  returns: v.null(),
+  handler: async (ctx, args) => {
+    await begin(ctx, args);
+    return null;
+  },
+});
+
+async function begin(
+  ctx: MutationCtx,
+  {
+    ownerId,
+    requestId,
+    from,
+  }: {
+    ownerId: Id<"users">;
+    requestId: string;
+    from: { file: Id<"_storage"> } | { story: string };
+  },
+): Promise<void> {
+  const previous = await importOf(ctx, ownerId);
+  if (previous && (previous.requestId === requestId || previous.state.kind === "reading")) {
+    if ("file" in from) await ctx.storage.delete(from.file);
+    return;
+  }
+  const perUser = await limiter.limit(ctx, "importPerUser", { key: ownerId });
+  if (!perUser.ok) throw backendError("IMPORT_LIMIT");
+  const overall = await limiter.limit(ctx, "importOverall");
+  if (!overall.ok) throw backendError("AI_NOT_AVAILABLE");
+  if (previous) await ctx.db.delete("cvImports", previous._id);
+  const id = await ctx.db.insert("cvImports", {
+    ownerId,
+    schemaVersion: 1,
+    requestId,
+    state: { kind: "reading", ...from },
+  });
+  await ctx.scheduler.runAfter(0, internal.readCv.run, { id });
+}
+
 /** What the reader needs to know. Null once there is nothing left to read. */
 export const toRead = internalQuery({
   args: { id: v.id("cvImports") },
-  returns: v.union(v.object({ file: v.id("_storage"), scripted: v.boolean() }), v.null()),
+  returns: v.union(
+    v.object({
+      file: v.optional(v.id("_storage")),
+      story: v.optional(v.string()),
+      scripted: v.boolean(),
+    }),
+    v.null(),
+  ),
   handler: async (ctx, { id }) => {
     const row = await ctx.db.get("cvImports", id);
     if (row?.state.kind !== "reading") return null;
     const owner = await ctx.db.get("users", row.ownerId);
     const scripted = getsScriptedAnswers(owner?.email);
-    return { file: row.state.file, scripted };
+    const { file, story } = row.state;
+    return { ...(file && { file }), ...(story !== undefined && { story }), scripted };
   },
 });
 
@@ -114,7 +153,7 @@ export const finish = internalMutation({
   handler: async (ctx, { id, result }) => {
     const row = await ctx.db.get("cvImports", id);
     if (row?.state.kind !== "reading") return null;
-    await ctx.storage.delete(row.state.file);
+    if (row.state.file) await ctx.storage.delete(row.state.file);
     await ctx.db.patch("cvImports", id, { state: result });
     return null;
   },
@@ -174,7 +213,7 @@ export const cleanUp = internalMutation({
       .take(200);
     for (const row of old) {
       if (row.state.kind === "reading") {
-        await ctx.storage.delete(row.state.file);
+        if (row.state.file) await ctx.storage.delete(row.state.file);
         const state = { kind: "failed" as const, code: "IMPORT_FAILED" };
         await ctx.db.patch("cvImports", row._id, { state });
       } else if (row._creationTime < now - KEPT_FOR) {

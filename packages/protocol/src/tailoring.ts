@@ -72,6 +72,13 @@ export type CvPlan = z.infer<typeof CvPlan>;
 export const CvLayout = z.enum(["classic", "hybrid"]);
 export type CvLayout = z.infer<typeof CvLayout>;
 
+/**
+ * How the lines are built. XYZ: achieved X, measured by Y, by doing Z. CAR:
+ * context, action, result. Auto picks what each line has the facts for.
+ */
+export const WritingStyle = z.enum(["auto", "xyz", "car"]);
+export type WritingStyle = z.infer<typeof WritingStyle>;
+
 /** The user's own choices, by entry. They beat the rules. */
 export const Overrides = z.array(z.object({ entryId: id, decision: Decision }));
 export type Overrides = z.infer<typeof Overrides>;

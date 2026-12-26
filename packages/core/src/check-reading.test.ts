@@ -7,7 +7,7 @@ import {
   ScriptedCvReader,
   SequentialIds,
 } from "./fakes/index.ts";
-import { checkReading } from "./index.ts";
+import { checkReading, fromCv } from "./index.ts";
 import { describeCvReaderContract } from "./testing/index.ts";
 
 describeCvReaderContract("scripted", () => new ScriptedCvReader(sampleReading));
@@ -16,7 +16,7 @@ const check = (reading: Partial<CvReading>, text = sampleCvText) =>
   checkReading(
     { ...sampleReading, jobs: [], education: [], skills: [], languages: [], ...reading },
     text,
-    "doc-1",
+    fromCv("doc-1"),
     new SequentialIds(),
   );
 
@@ -31,7 +31,7 @@ const job = {
 };
 
 it("turns a reading into entries that each point to the CV", () => {
-  const proposal = checkReading(sampleReading, sampleCvText, "doc-1", new SequentialIds());
+  const proposal = checkReading(sampleReading, sampleCvText, fromCv("doc-1"), new SequentialIds());
   expect(ImportProposal.safeParse(proposal).success).toBe(true);
   expect(proposal.entries).toHaveLength(8);
   expect(proposal.entries[0]).toMatchObject({
@@ -42,7 +42,7 @@ it("turns a reading into entries that each point to the CV", () => {
 });
 
 it("leaves out an invented achievement and says so", () => {
-  const proposal = checkReading(sampleReading, sampleCvText, "doc-1", new SequentialIds());
+  const proposal = checkReading(sampleReading, sampleCvText, fromCv("doc-1"), new SequentialIds());
   expect(proposal.leftOut).toEqual([INVENTED]);
   expect(JSON.stringify(proposal.entries)).not.toContain(INVENTED);
 });
@@ -95,4 +95,25 @@ it("matches short names as whole words", () => {
     ({ details }) => details.kind === "skill" && details.name,
   );
   expect(names).toEqual(["C++"]);
+});
+
+it("accepts a school without a degree and a job without an employer", () => {
+  const text = "Finished catering school in 2015. Freelance translator since 2020.";
+  const school = {
+    qualification: "",
+    institution: "catering school",
+    location: "",
+    start: "",
+    end: "2015",
+    current: false,
+    statements: [],
+  };
+  const freelance = { ...job, title: "Freelance translator", employer: "", start: "2020" };
+  const { entries, leftOut } = check({ jobs: [freelance], education: [school] }, text);
+  expect(entries.map(({ details }) => details)).toEqual([
+    { kind: "job", title: "Freelance translator", start: "2020", current: true },
+    { kind: "education", qualification: "catering school", end: "2015" },
+  ]);
+  // Only the contact details of the sample, which this text doesn't have.
+  expect(leftOut).not.toContain("catering school");
 });

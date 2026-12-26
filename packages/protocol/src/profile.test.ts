@@ -24,9 +24,9 @@ describe("EntryDraft", () => {
   });
 
   it("names the field and the reason", () => {
-    expect(problems({ kind: "job", employer: "  " })).toEqual([
-      "details.title: REQUIRED",
-      "details.employer: REQUIRED",
+    expect(problems({ kind: "education", institution: "  " })).toEqual([
+      "details.qualification: REQUIRED",
+      "details.institution: REQUIRED",
     ]);
     expect(problems({ ...job, start: "2021-13" })).toEqual(["details.start: DATE_INVALID"]);
     expect(problems({ kind: "project", name: "X", link: "javascript:alert(1)" })).toEqual([
@@ -46,7 +46,7 @@ describe("EntryDraft", () => {
       details: { kind: "job", title: "x".repeat(201), start: "soon" },
       statements: Array.from({ length: 41 }, () => "x"),
     });
-    expect(result.error?.issues.length).toBeGreaterThan(3);
+    expect(result.error?.issues.length).toBeGreaterThan(2);
     expect(result.error?.issues.filter((i) => !isFieldProblem(i.message))).toEqual([]);
   });
 });

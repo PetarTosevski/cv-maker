@@ -7,6 +7,7 @@ import type { CvLanguage, WordedHeading, WordedText, Wording } from "@cv/protoco
 import { newNumbers } from "./numbers.ts";
 import { heading, headingOf, type Heading } from "./heading.ts";
 import { plain } from "./plain-text.ts";
+import { factsOf } from "./statement-facts.ts";
 import type { Claim, WritingDraft, WritingTask } from "./wording-ports.ts";
 
 const SUMMARY = "summary";
@@ -19,7 +20,7 @@ export function claimsOf(draft: WritingDraft, task: WritingTask): Claim[] {
     const isNew = plain(text) !== "" && plain(text) !== plain(source);
     if (isNew && newNumbers(text, [source]).length === 0) claims.push({ id, source, text });
   };
-  if (task.summary) add(SUMMARY, factsOf(task), draft.summary);
+  if (task.summary) add(SUMMARY, allFacts(task), draft.summary);
   for (const { id, heading } of headingsIn(task)) {
     const { title, place, location } = heading;
     const worded = draft.headings.find((item) => item.id === id);
@@ -31,7 +32,7 @@ export function claimsOf(draft: WritingDraft, task: WritingTask): Claim[] {
   for (const { entry } of task.entries) {
     for (const statement of entry.statements) {
       const text = draft.statements.find((item) => item.id === statement.id)?.text ?? "";
-      add(statement.id, statement.text, text);
+      if (plain(text) !== plain(statement.text)) add(statement.id, factsOf(statement), text);
     }
   }
   return claims;
@@ -43,10 +44,11 @@ export function checkWording(
   findings: { id: string; added: string }[],
 ): Wording {
   const added = new Map(findings.map((finding) => [finding.id, finding.added]));
-  const worded = (id: string, source: string, text: string): WordedText => {
+  /** `own` is what the user wrote; `source` is everything they have said about it. */
+  const worded = (id: string, own: string, text: string, source = own): WordedText => {
     const written = text.trim();
     const refused = written === "" || newNumbers(written, [source]).length > 0;
-    if (refused || plain(written) === plain(source)) return { text: source, status: "original" };
+    if (refused || plain(written) === plain(own)) return { text: own, status: "original" };
     const extra = added.get(id);
     return extra === undefined
       ? { text: written, status: "reworded" }
@@ -68,13 +70,14 @@ export function checkWording(
     };
   });
   const statements = task.entries.flatMap(({ entry }) =>
-    entry.statements.map(({ id, text }) => ({
-      id,
-      worded: worded(id, text, draft.statements.find((item) => item.id === id)?.text ?? ""),
-    })),
+    entry.statements.map((statement) => {
+      const written = draft.statements.find((item) => item.id === statement.id)?.text ?? "";
+      const { id, text } = statement;
+      return { id, worded: worded(id, text, written, factsOf(statement)) };
+    }),
   );
   // The summary has no words of the user's to fall back on, so a bad one is left out.
-  const summary = worded(SUMMARY, factsOf(task), draft.summary);
+  const summary = worded(SUMMARY, allFacts(task), draft.summary);
   return {
     summary: task.summary && summary.status !== "original" ? summary : null,
     headings,
@@ -99,14 +102,14 @@ function needsTranslation(
 }
 
 /** Everything the summary may draw on. */
-function factsOf(task: WritingTask): string {
+function allFacts(task: WritingTask): string {
   return task.entries
     .map(({ entry }) => {
       const { details, statements } = entry;
       const dates = "start" in details ? [details.start, details.end] : [];
       const { title, place, location } = headingOf(entry);
       const facts = [title, place, location, ...dates].filter(Boolean).join(", ");
-      return [facts, ...statements.map(({ text }) => `- ${text}`)].join("\n");
+      return [facts, ...statements.map((statement) => `- ${factsOf(statement)}`)].join("\n");
     })
     .join("\n");
 }

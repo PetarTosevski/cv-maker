@@ -21,10 +21,11 @@ const MAX_STATEMENTS = 40;
 export function checkReading(
   reading: CvReading,
   text: string,
-  documentId: string,
+  /** What a passage of the text is: part of a CV, or part of an answer. */
+  sourceOf: (passage: string) => Source,
   ids: IdGenerator,
 ): ImportProposal {
-  const cv = new CvText(text, documentId);
+  const cv = new CvText(text, sourceOf);
   const leftOut: string[] = [];
 
   /** The value if the CV says it. An empty value was simply not in the CV. */
@@ -62,7 +63,9 @@ export function checkReading(
   const entries: Entry[] = [];
   const add = (details: Record<string, unknown>, names: string[], lines: string[] = []) => {
     const parsed = EntryDetails.safeParse(withoutEmpty(details));
-    if (!parsed.success) {
+    // An employer may be missing, but an invented one makes the whole entry doubtful.
+    const isNamed = names.every((name) => name.trim() === "" || cv.says(name.trim()));
+    if (!parsed.success || !isNamed) {
       // Something it needs is missing or makes no sense, so none of it can be used.
       leftOut.push(names.filter((name) => name.trim() !== "").join(", "), ...lines);
       return;
@@ -96,8 +99,10 @@ export function checkReading(
     add(
       {
         kind: "education",
-        qualification: said(qualification),
-        institution: said(institution),
+        // "Finished catering school" names no degree, so the school stands for it.
+        ...(qualification.trim() === ""
+          ? { qualification: said(institution) }
+          : { qualification: said(qualification), institution: said(institution) }),
         location: said(location),
         ...period(item),
       },
@@ -145,16 +150,21 @@ export function checkReading(
   };
 }
 
+/** Marks a passage as coming from an uploaded CV. */
+export const fromCv =
+  (documentId: string) =>
+  (passage: string): Source => ({ kind: "cv", documentId, passage });
+
 /** The text of the uploaded CV, and what it says. */
 class CvText {
   private readonly all: string;
   private readonly lines: string[];
-  private readonly documentId: string;
+  private readonly sourceOf: (passage: string) => Source;
 
-  constructor(text: string, documentId: string) {
+  constructor(text: string, sourceOf: (passage: string) => Source) {
     this.all = plain(text);
     this.lines = text.split("\n").map((line) => line.trim());
-    this.documentId = documentId;
+    this.sourceOf = sourceOf;
   }
 
   says(value: string): boolean {
@@ -175,11 +185,7 @@ class CvText {
     const passages = values
       .filter((value) => value.trim() !== "")
       .map((value) => this.lines.find((line) => plain(line).includes(plain(value))) ?? value);
-    return {
-      kind: "cv",
-      documentId: this.documentId,
-      passage: [...new Set(passages)].join("\n"),
-    };
+    return this.sourceOf([...new Set(passages)].join("\n"));
   }
 }
 

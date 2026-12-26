@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as askQuestions from "../askQuestions.js";
 import type * as auth from "../auth.js";
 import type * as crons from "../crons.js";
 import type * as cvs from "../cvs.js";
@@ -27,6 +28,7 @@ import type * as lib_testMode from "../lib/testMode.js";
 import type * as lib_wordingParts from "../lib/wordingParts.js";
 import type * as makeCv from "../makeCv.js";
 import type * as profile from "../profile.js";
+import type * as questions from "../questions.js";
 import type * as readCv from "../readCv.js";
 import type * as readTarget from "../readTarget.js";
 import type * as targets from "../targets.js";
@@ -40,6 +42,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  askQuestions: typeof askQuestions;
   auth: typeof auth;
   crons: typeof crons;
   cvs: typeof cvs;
@@ -59,6 +62,7 @@ declare const fullApi: ApiFromModules<{
   "lib/wordingParts": typeof lib_wordingParts;
   makeCv: typeof makeCv;
   profile: typeof profile;
+  questions: typeof questions;
   readCv: typeof readCv;
   readTarget: typeof readTarget;
   targets: typeof targets;

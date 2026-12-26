@@ -3,9 +3,17 @@ import { useTranslations } from "next-intl";
 import { describeEntry } from "@/lib/profile/describe-entry";
 
 /** One entry as text: what, where, when, and what was done there. */
-export function EntryText({ draft: { details, statements } }: { draft: EntryDraft }) {
+export function EntryText({
+  draft: { details, statements },
+  answers,
+}: {
+  draft: EntryDraft;
+  /** What the user added about each statement when asked. */
+  answers?: ReadonlyMap<string, string[]>;
+}) {
   const t = useTranslations("Profile");
   const tField = useTranslations("Field");
+  const tQuestions = useTranslations("Questions");
   const { name, place, dates } = describeEntry(details, t("present"));
   const level = details.kind === "language" ? details.level : undefined;
   const facts = [...place, level === "native" ? tField("native") : level, dates].filter(Boolean);
@@ -17,7 +25,14 @@ export function EntryText({ draft: { details, statements } }: { draft: EntryDraf
       {statements.length > 0 && (
         <ul className="mt-2 list-disc space-y-1 pl-5">
           {statements.map((text) => (
-            <li key={text}>{text}</li>
+            <li key={text}>
+              {text}
+              {answers?.get(text)?.map((answer) => (
+                <span key={answer} className="block text-sm text-muted">
+                  {tQuestions("added", { answer })}
+                </span>
+              ))}
+            </li>
           ))}
         </ul>
       )}

@@ -55,6 +55,7 @@ it("gives each wording back to what it belongs to", async () => {
     entries,
     contact: { fullName: "Ana" },
     summary: false,
+    style: "auto",
   });
   expect(draft.headings.map(({ id }) => id)).toEqual(["contact", "entry-long-id"]);
   expect(draft.statements).toEqual([{ id: "statement-long-id", text: "Bought tea" }]);

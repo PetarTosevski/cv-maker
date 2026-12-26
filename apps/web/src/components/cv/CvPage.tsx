@@ -13,6 +13,7 @@ import { DecisionList } from "./DecisionList";
 import { DownloadBar } from "./DownloadBar";
 import { LayoutChoice } from "./LayoutChoice";
 import { MakeButton } from "./MakeButton";
+import { StyleChoice } from "./StyleChoice";
 import { WordingList } from "./WordingList";
 
 type Cv = NonNullable<FunctionReturnType<typeof api.cvs.get>>;
@@ -91,6 +92,7 @@ function CvBody({ cv, job }: { cv: Cv; job: Parameters<typeof MakeButton>[0]["ta
       )}
       <CheckList cvId={cv.id} parts={doubts} />
       <LayoutChoice cvId={cv.id} layout={cv.layout} />
+      <StyleChoice cvId={cv.id} style={cv.style} plan={plan} snapshot={cv.snapshot} />
       <CvPreview document={document} />
       <DownloadBar
         document={document}

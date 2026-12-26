@@ -1,5 +1,5 @@
 /** The numbers in a text, written one way: `2,000`, `2.000` and `2 000` are all `2000`. */
-function numbersIn(text: string): string[] {
+export function numbersIn(text: string): string[] {
   const found = text.match(/\d+(?:[.,\u00a0\u202f ]\d+)*/g) ?? [];
   return found.flatMap((raw) => {
     const thousands = /^\d{1,3}(?:[.,\u00a0\u202f ]\d{3})+$/;

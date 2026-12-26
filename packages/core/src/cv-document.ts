@@ -38,7 +38,13 @@ const LAYOUTS: Record<CvLayout, readonly EntryKind[]> = {
 };
 const INLINE: readonly EntryKind[] = ["skill", "language"];
 
-export function buildCv({ plan, snapshot, language, wording, layout }: CvParts): CvDocument {
+export function buildCv({
+  plan,
+  snapshot,
+  language,
+  wording,
+  layout,
+}: Omit<CvParts, "style">): CvDocument {
   const labels = CV_LABELS[language];
   const headings = new Map(wording?.headings.map((item) => [item.id, item]));
   const texts = new Map(wording?.statements.map(({ id, worded }) => [id, worded.text]));

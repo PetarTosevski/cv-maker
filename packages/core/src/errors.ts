@@ -51,6 +51,13 @@ export const TailorErrors = {
   TARGET_NOT_READY: "It is not known yet what this job asks for.",
 } as const satisfies Record<string, string>;
 
+export const QuestionErrors = {
+  QUESTIONS_FAILED: "Thinking of questions failed.",
+  QUESTIONS_LIMIT: "Too many rounds of questions today.",
+  QUESTION_NOT_FOUND: "That question was already answered.",
+  NOTHING_TO_ASK: "There are no lines left to ask about.",
+} as const satisfies Record<string, string>;
+
 const ALL = {
   ...ClaimErrors,
   ...AuthErrors,
@@ -58,6 +65,7 @@ const ALL = {
   ...ImportErrors,
   ...TargetErrors,
   ...TailorErrors,
+  ...QuestionErrors,
 } as const;
 
 export type CvErrorCode = keyof typeof ALL;

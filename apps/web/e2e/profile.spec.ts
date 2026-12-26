@@ -13,7 +13,7 @@ test("fills in, corrects and deletes parts of a profile", async ({ page }) => {
   await expect(contact.getByText("Ана Петрова")).toBeVisible();
 
   await page.getByRole("button", { name: "Add: Work experience" }).click();
-  await page.getByLabel("Employer").fill("Acme");
+  await page.getByLabel("Employer (optional)").fill("Acme");
   await page.getByLabel("Start (optional)").fill("5/2021");
   await page.getByLabel("End (optional)").fill("2019");
   await page.getByRole("button", { name: "Save" }).click();

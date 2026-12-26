@@ -21,7 +21,16 @@ export const run = internalAction({
   handler: async (ctx, { id, attempt }): Promise<null> => {
     const job = await ctx.runQuery(internal.cvs.toMake, { id, attempt });
     if (job === null) return null;
-    const { snapshot, brief, country, cvLanguage, madeOn, overrides, wording } = job.row;
+    const {
+      snapshot,
+      brief,
+      country,
+      cvLanguage,
+      madeOn,
+      overrides,
+      wording,
+      style = "auto",
+    } = job.row;
     try {
       const { matcher, writer, reviewer } = job.scripted ? scripted() : claude();
       const matches =
@@ -34,7 +43,7 @@ export const run = internalAction({
         country,
         now: madeOn,
       });
-      const task = missingWriting({ plan, snapshot, brief, language: cvLanguage, wording });
+      const task = missingWriting({ plan, snapshot, brief, language: cvLanguage, wording, style });
       let added: Wording | null = null;
       if (task !== null) {
         const draft = await writer.write(task);

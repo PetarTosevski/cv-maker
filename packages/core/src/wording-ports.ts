@@ -5,6 +5,7 @@ import type {
   Match,
   Requirement,
   TargetBrief,
+  WritingStyle,
 } from "@cv/protocol";
 
 export type ProfileEntries = { id: string; entry: Entry }[];
@@ -23,6 +24,7 @@ export interface WritingTask {
   contact: ContactDraft | null;
   /** Whether to write the few lines at the top as well. */
   summary: boolean;
+  style: WritingStyle;
 }
 
 /** What the AI wrote, before anything is checked. */

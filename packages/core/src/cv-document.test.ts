@@ -1,6 +1,13 @@
 import type { CvPlan, Entry, ProfileSnapshot } from "@cv/protocol";
 import { expect, it } from "vitest";
-import { buildCv, checkWording, mergeWording, missingWriting, type CvParts } from "./index.ts";
+import {
+  buildCv,
+  checkWording,
+  keepSettled,
+  mergeWording,
+  missingWriting,
+  type CvParts,
+} from "./index.ts";
 
 const sources = [{ kind: "typed" as const }];
 const job: Entry = {
@@ -45,6 +52,7 @@ const parts: CvParts = {
   language: "en",
   wording: null,
   layout: "classic",
+  style: "auto",
 };
 const written = () => {
   const heading = (id: string, title: string, place = "", location = "") => ({
@@ -100,6 +108,19 @@ it("puts the CV together in its own language", () => {
       },
     ],
   });
+});
+
+it("writing the lines again keeps what the user wrote or confirmed", () => {
+  const line = (id: string, status: "own" | "confirmed" | "reworded") => ({
+    id,
+    worded: { text: id, status },
+  });
+  const wording = {
+    ...written(),
+    statements: [line("a", "own"), line("b", "confirmed"), line("c", "reworded")],
+  };
+  expect(keepSettled(wording).statements.map(({ id }) => id)).toEqual(["a", "b"]);
+  expect(keepSettled(wording).headings).toEqual(wording.headings);
 });
 
 it("the hybrid layout starts with skills and still shows the dated jobs", () => {

@@ -1,6 +1,7 @@
 "use client";
 
 import { api } from "@cv/backend/api";
+import { answersOf } from "@cv/core";
 import { useMutation } from "convex/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
@@ -18,6 +19,9 @@ export function EntryItem({ saved }: { saved: SavedEntry }) {
   const deleteEntry = useMutation(api.profile.deleteEntry);
   const { details, statements } = saved.entry;
   const draft = { details, statements: statements.map(({ text }) => text) };
+  const answers = new Map(
+    statements.map((item) => [item.text, answersOf(item).map(({ answer }) => answer)]),
+  );
   const { name } = describeEntry(details, t("present"));
 
   if (editing) {
@@ -34,7 +38,7 @@ export function EntryItem({ saved }: { saved: SavedEntry }) {
   }
   return (
     <li className="flex flex-wrap items-start justify-between gap-x-6 py-2">
-      <EntryText draft={draft} />
+      <EntryText draft={draft} answers={answers} />
       <div className="flex gap-5">
         <TextButton aria-label={t("editNamed", { name })} onClick={() => setEditing(true)}>
           {t("edit")}

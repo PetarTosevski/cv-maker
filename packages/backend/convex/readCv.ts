@@ -2,9 +2,10 @@
 
 /** Reads one uploaded CV: file to text, text to facts, and a check of those facts. */
 import { ClaudeCvReader } from "@cv/ai-claude";
-import { checkReading, CvError } from "@cv/core";
+import { checkReading, CvError, fromCv } from "@cv/core";
 import { sampleReading, ScriptedCvReader } from "@cv/core/fakes";
 import { readCvFile } from "@cv/cv-import";
+import type { Source } from "@cv/protocol";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
 import { internalAction } from "./_generated/server";
@@ -19,14 +20,18 @@ export const run = internalAction({
     const job = await ctx.runQuery(internal.imports.toRead, { id });
     if (job === null) return null;
     try {
-      const file = await ctx.storage.get(job.file);
-      if (file === null) throw new CvError("IMPORT_FAILED");
-      const text = await readCvFile(new Uint8Array(await file.arrayBuffer()));
+      const { story } = job;
+      const text = story ?? (await fileText(job.file && (await ctx.storage.get(job.file))));
       const reader = job.scripted
         ? new ScriptedCvReader(sampleReading)
-        : new ClaudeCvReader(claudeFor(TASK));
+        : new ClaudeCvReader(claudeFor(TASK), story === undefined ? "cv" : "story");
       const ids = { next: () => crypto.randomUUID() };
-      const proposal = checkReading(await reader.read(text), text, id, ids);
+      const proposal = checkReading(
+        await reader.read(text),
+        text,
+        story === undefined ? fromCv(id) : fromStory,
+        ids,
+      );
       if (proposal.contact === null && proposal.entries.length === 0) {
         throw new CvError("CV_NOT_FOUND");
       }
@@ -38,3 +43,13 @@ export const run = internalAction({
     return null;
   },
 });
+
+async function fileText(file: Blob | null | undefined): Promise<string> {
+  if (!file) throw new CvError("IMPORT_FAILED");
+  return readCvFile(new Uint8Array(await file.arrayBuffer()));
+}
+
+/** Their own words, so they count as an answer they gave. */
+function fromStory(passage: string): Source {
+  return { kind: "answer", question: "Your experience in your own words", answer: passage };
+}
