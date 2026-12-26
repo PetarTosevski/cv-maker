@@ -79,6 +79,8 @@ export default defineSchema({
     country: zodToConvex(TargetCountry),
     cvLanguage: zodToConvex(CvLanguage),
     input: zodToConvex(TargetInput),
+    /** The ad it came from, if it was found with the job search. */
+    link: v.optional(v.string()),
     /** Counts the readings, so a late answer of an earlier one is ignored. */
     attempt: v.number(),
     state: v.union(

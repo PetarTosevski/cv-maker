@@ -50,6 +50,16 @@ export function JobItem({ job, cv }: { job: Job; cv: CvState | undefined }) {
               language: tLanguage(job.cvLanguage),
             })}
           </p>
+          {job.link !== null && (
+            <a
+              href={job.link}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-11 items-center text-accent underline underline-offset-4"
+            >
+              {t("openAd")}
+            </a>
+          )}
         </div>
         <div className="flex gap-5">
           {brief && (

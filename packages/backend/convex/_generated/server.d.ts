@@ -30,6 +30,8 @@ import type { DataModel } from "./dataModel.js";
 type Env = {
   readonly CONVEX_CLOUD_URL: string;
   readonly CONVEX_SITE_URL: string;
+  readonly ADZUNA_APP_ID: string | undefined;
+  readonly ADZUNA_APP_KEY: string | undefined;
   readonly ANTHROPIC_API_KEY: string | undefined;
   readonly AUTH_RESEND_KEY: string | undefined;
   readonly MAIL_FROM: string | undefined;

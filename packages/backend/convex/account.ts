@@ -31,6 +31,7 @@ export const exportProfile = userQuery({
         country: zodToConvex(TargetCountry),
         cvLanguage: zodToConvex(CvLanguage),
         input: zodToConvex(TargetInput),
+        link: v.union(v.string(), v.null()),
         brief: v.any(),
       }),
     ),
@@ -55,10 +56,11 @@ export const exportProfile = userQuery({
       photo: (await mine("profilePhotos"))?.jpeg ?? null,
       questions: (await mine("profileQuestions"))?.questions ?? [],
       unfinishedImport: imported?.state.kind === "ready" ? imported.state.proposal : null,
-      jobs: targets.map(({ country, cvLanguage, input, state }) => ({
+      jobs: targets.map(({ country, cvLanguage, input, link, state }) => ({
         country,
         cvLanguage,
         input,
+        link: link ?? null,
         brief: state.kind === "ready" ? state.brief : null,
       })),
     };

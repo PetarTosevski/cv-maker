@@ -1,0 +1,17 @@
+{
+  "name": "@cv/jobs-adzuna",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@cv/core": "workspace:*",
+    "@cv/protocol": "workspace:*",
+    "zod": "4.6.7"
+  }
+}

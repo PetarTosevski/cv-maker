@@ -16,6 +16,7 @@ import type * as cvs from "../cvs.js";
 import type * as health from "../health.js";
 import type * as http from "../http.js";
 import type * as imports from "../imports.js";
+import type * as jobSearch from "../jobSearch.js";
 import type * as lib_ai from "../lib/ai.js";
 import type * as lib_codeEmail from "../lib/codeEmail.js";
 import type * as lib_cvRow from "../lib/cvRow.js";
@@ -54,6 +55,7 @@ declare const fullApi: ApiFromModules<{
   health: typeof health;
   http: typeof http;
   imports: typeof imports;
+  jobSearch: typeof jobSearch;
   "lib/ai": typeof lib_ai;
   "lib/codeEmail": typeof lib_codeEmail;
   "lib/cvRow": typeof lib_cvRow;

@@ -1,6 +1,13 @@
 /** The positions the signed-in user wants to apply for. */
 import { editTargetBrief, type CvErrorCode } from "@cv/core";
-import { CvLanguage, TargetBrief, TargetCountry, TargetEdit, TargetInput } from "@cv/protocol";
+import {
+  CvLanguage,
+  Link,
+  TargetBrief,
+  TargetCountry,
+  TargetEdit,
+  TargetInput,
+} from "@cv/protocol";
 import { DAY, MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
 import { zodToConvex } from "convex-helpers/server/zod4";
 import { v } from "convex/values";
@@ -38,6 +45,7 @@ export const list = userQuery({
       ...settings,
       /** What to call it until it has been read. */
       label: v.string(),
+      link: v.union(v.string(), v.null()),
       state: v.union(v.object({ kind: v.literal("reading") }), result),
     }),
   ),
@@ -47,11 +55,12 @@ export const list = userQuery({
       .withIndex("by_owner", (q) => q.eq("ownerId", ctx.userId))
       .order("desc")
       .take(MAX_TARGETS);
-    return rows.map(({ _id, country, cvLanguage, input, state }) => ({
+    return rows.map(({ _id, country, cvLanguage, input, link, state }) => ({
       id: _id,
       country,
       cvLanguage,
       label: input.kind === "title" ? input.title : (input.text.split("\n")[0] ?? "").slice(0, 100),
+      link: link ?? null,
       state,
     }));
   },
@@ -59,9 +68,15 @@ export const list = userQuery({
 
 /** Adds one or more positions and starts reading them. */
 export const add = userMutation({
-  args: { requestId: v.string(), ...settings, inputs: v.array(zodToConvex(TargetInput)) },
+  args: {
+    requestId: v.string(),
+    ...settings,
+    inputs: v.array(zodToConvex(TargetInput)),
+    link: v.optional(v.string()),
+  },
   returns: v.null(),
-  handler: async (ctx, { requestId, country, cvLanguage, inputs }) => {
+  handler: async (ctx, { requestId, country, cvLanguage, inputs, link }) => {
+    if (link !== undefined && !Link.safeParse(link).success) throw backendError("TARGET_INVALID");
     const parsed = inputs.map((input) => TargetInput.safeParse(input));
     if (parsed.length === 0 || parsed.length > MAX_AT_ONCE) throw backendError("TARGET_INVALID");
     const rows = await ctx.db
@@ -81,6 +96,7 @@ export const add = userMutation({
         country,
         cvLanguage,
         input: input.data,
+        ...(link !== undefined && { link }),
         attempt: 1,
         state: { kind: "reading" },
       });

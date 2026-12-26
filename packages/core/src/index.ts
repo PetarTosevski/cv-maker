@@ -7,6 +7,7 @@ export * from "./entry-sources.ts";
 export * from "./errors.ts";
 export * from "./extras.ts";
 export * from "./heading.ts";
+export * from "./job-board.ts";
 export * from "./plan-cv.ts";
 export * from "./ports.ts";
 export * from "./profile-questions.ts";

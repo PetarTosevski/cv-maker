@@ -60,6 +60,13 @@ export const QuestionErrors = {
   NOTHING_TO_ASK: "There are no lines left to ask about.",
 } as const satisfies Record<string, string>;
 
+export const JobSearchErrors = {
+  JOB_SEARCH_INVALID: "This search can't be done.",
+  JOB_SEARCH_LIMIT: "Too many searches today.",
+  JOB_SEARCH_BUSY: "The job search is busy.",
+  JOB_SEARCH_FAILED: "The job search didn't answer.",
+} as const satisfies Record<string, string>;
+
 const ALL = {
   ...ClaimErrors,
   ...AuthErrors,
@@ -68,6 +75,7 @@ const ALL = {
   ...TargetErrors,
   ...TailorErrors,
   ...QuestionErrors,
+  ...JobSearchErrors,
 } as const;
 
 export type CvErrorCode = keyof typeof ALL;

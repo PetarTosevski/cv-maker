@@ -15,6 +15,7 @@
     "@cv/ai-claude": "workspace:*",
     "@cv/core": "workspace:*",
     "@cv/cv-import": "workspace:*",
+    "@cv/jobs-adzuna": "workspace:*",
     "@cv/protocol": "workspace:*",
     "convex": "1.51.2",
     "convex-helpers": "0.1.139",

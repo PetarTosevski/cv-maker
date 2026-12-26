@@ -8,7 +8,7 @@ test("adds a posting and several titles, corrects one and deletes one", async ({
   await signInAsNewUser(page);
   await page
     .getByRole("navigation", { name: "Main menu" })
-    .getByRole("link", { name: "Jobs" })
+    .getByRole("link", { name: "Jobs", exact: true })
     .click();
   await expect(page).toHaveURL(/\/en\/jobs$/);
   const jobs = page.getByRole("heading", { level: 2 });

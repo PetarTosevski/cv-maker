@@ -7,6 +7,7 @@ import { v } from "convex/values";
  * They live in the Convex deployment, never in the web app.
  *
  * - `AUTH_RESEND_KEY`, `MAIL_FROM`: send sign-in codes through Resend.
+ * - `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`: search for jobs.
  * - `ANTHROPIC_API_KEY`: reads CVs with Claude.
  * - `TEST_SIGN_IN_SECRET`: prints and stores codes instead of emailing them,
  *   honoured only on a local backend (`lib/testMode.ts`).
@@ -14,6 +15,8 @@ import { v } from "convex/values";
  */
 const app = defineApp({
   env: {
+    ADZUNA_APP_ID: v.optional(v.string()),
+    ADZUNA_APP_KEY: v.optional(v.string()),
     ANTHROPIC_API_KEY: v.optional(v.string()),
     AUTH_RESEND_KEY: v.optional(v.string()),
     MAIL_FROM: v.optional(v.string()),

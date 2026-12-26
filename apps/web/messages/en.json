@@ -9,7 +9,8 @@
     "profile": "Profile",
     "jobs": "Jobs",
     "menu": "Main menu",
-    "account": "Account"
+    "account": "Account",
+    "find": "Find jobs"
   },
   "Home": {
     "title": "A CV for each job you apply for",
@@ -119,7 +120,10 @@
     "IMPORT_LIMIT": "You've done this 10 times today. Try again tomorrow, or type your details in below.",
     "DAY_INVALID": "Enter a real date.",
     "PHOTO_INVALID": "We couldn't use that picture. Try another one.",
-    "EMAIL_DIFFERENT": "That isn't the email address of this account."
+    "EMAIL_DIFFERENT": "That isn't the email address of this account.",
+    "JOB_SEARCH_LIMIT": "That's 100 searches today. Try again tomorrow.",
+    "JOB_SEARCH_BUSY": "The job search is busy. Wait a minute and try again.",
+    "JOB_SEARCH_FAILED": "The job search isn't answering. Try again later."
   },
   "Import": {
     "title": "Import a CV",
@@ -183,7 +187,8 @@
     "employer": "Employer (optional)",
     "onePerLine": "One per line",
     "applying": "{country}, CV in {language}",
-    "languageNote": "We can write CVs in English and Macedonian for now. Check that the employer accepts one of them."
+    "languageNote": "We can write CVs in English and Macedonian for now. Check that the employer accepts one of them.",
+    "openAd": "Open the ad (new tab)"
   },
   "Country": {
     "AT": "Austria",
@@ -371,5 +376,37 @@
     "delete": "Delete everything",
     "deleting": "Deleting…",
     "cancel": "Cancel"
+  },
+  "Find": {
+    "title": "Find jobs",
+    "intro": "Search in up to five places at once. When you like a job, open the ad, copy its text and add it here. Then you can make a CV for it.",
+    "notCovered": "The search covers the countries in the list. For Macedonia and others, copy ads from any website into “Jobs”.",
+    "what": "Position",
+    "place": "Place {number}",
+    "country": "Country",
+    "where": "City or region (optional)",
+    "addPlace": "Add another place",
+    "removePlace": "Remove place {number}",
+    "search": "Search",
+    "searching": "Searching…",
+    "in": "{place}",
+    "inCity": "{where}, {country}",
+    "total": "{total, plural, =0 {Nothing found. Try a shorter or more common job title.} one {# job} other {# jobs}}",
+    "more": "Show more",
+    "moreIn": "Show more in {place}",
+    "posted": "Posted {date}",
+    "salary": "{min} to {max} a year",
+    "by": "Jobs by Adzuna",
+    "read": "Read the ad (new tab)",
+    "readNamed": "Read the ad (new tab): {title}",
+    "choose": "Add this job",
+    "chooseNamed": "Add this job: {title}",
+    "pasteLabel": "Text of the ad",
+    "pasteHint": "The search shows only the first lines. Open the ad, copy all of its text and paste it here.",
+    "add": "Add to my jobs",
+    "onlyTitle": "Add with the title only",
+    "onlyTitleHint": "With only the title we have to assume what they ask for.",
+    "added": "Added to your jobs.",
+    "salaryOne": "{amount} a year"
   }
 }

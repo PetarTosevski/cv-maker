@@ -10,6 +10,7 @@ packages/protocol/   zod schemas shared by everything; imports only zod
 packages/core/       CV rules and ports; no framework, database or AI imports
 packages/ai-claude/  reads CVs with the Claude API
 packages/cv-import/  gets the text out of PDF and Word files
+packages/jobs-adzuna/ finds jobs with the Adzuna API
 packages/cv-render/  makes the PDF and Word files from one CV document
 packages/backend/    Convex: data and server functions
 apps/web/            Next.js app in English and Macedonian
@@ -51,3 +52,5 @@ Imports point one way: `protocol` <- `core` <- adapters <- hosts.
 | 2026-12-26 | Local backend version | Pinned in `packages/backend/package.json`, so starting it needs no internet |
 | 2026-12-26 | Deleting an account | The account and its sign-ins go first, so nothing can be added, then every table in `convex/lib/ownedTables.ts` is emptied in batches. A test fails if a table with an owner is missing there. A sign-in counts only while its account exists |
 | 2026-12-26 | Taking data out | One JSON file with everything kept about the user, made in the browser |
+| 2026-12-26 | Job search | Adzuna, up to five places at once. It covers 10 of our 22 countries (not Macedonia) and gives only the first lines of an ad, so the user pastes the full text. Results are never stored; estimated salaries are not shown |
+| 2026-12-26 | Adzuna terms | Personal job search is allowed. Before going public: listings behind a sign-in need a commercial licence, or the search has to work without signing in. Every ad needs a visible Adzuna link. Also create a new key, since the first one was shared in a chat |

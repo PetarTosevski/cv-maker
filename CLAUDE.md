@@ -79,5 +79,5 @@ pnpm check           # format, lint, types, tests, unused code (in parallel)
 pnpm e2e             # production build + browser tests
 pnpm verify          # check + e2e together, sharing one build
 pnpm test:coverage
-pnpm test:live:cvs   # real Claude API on made-up CVs (test:live:jobs, test:live:tailored, test:live:questions for the others); costs money, so ask first; needs `pnpm dev` running
+pnpm test:live:cvs   # real Claude API on made-up CVs (test:live:jobs, test:live:tailored, test:live:questions for the others; test:live:find is free); costs money, so ask first; needs `pnpm dev` running
 ```

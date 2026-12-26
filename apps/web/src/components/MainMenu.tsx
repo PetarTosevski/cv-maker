@@ -4,7 +4,7 @@ import { useConvexAuth } from "convex/react";
 import { useTranslations } from "next-intl";
 import { Link, usePathname } from "@/i18n/navigation";
 
-const PAGES = ["profile", "jobs", "account"] as const;
+const PAGES = ["profile", "find", "jobs", "account"] as const;
 
 /** The pages of a signed-in user. */
 export function MainMenu() {

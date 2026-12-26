@@ -35,6 +35,7 @@ function publicArgs(ids: Ids): Record<string, Record<string, unknown>> {
     "imports:tell": { requestId: "r1", story: "I sold books." },
     "imports:accept": { id: ids.cvImport, contact: false, entries: [] },
     "imports:discard": { id: ids.cvImport },
+    "jobSearch:run": { search: { what: "cook", place: { country: "GB" }, page: 1 } },
     "questions:get": {},
     "questions:start": { language: "en" },
     "questions:answer": { questionId: "x", answer: "12" },
