@@ -8,6 +8,7 @@
  * @module
  */
 
+import type * as account from "../account.js";
 import type * as askQuestions from "../askQuestions.js";
 import type * as auth from "../auth.js";
 import type * as crons from "../crons.js";
@@ -17,8 +18,10 @@ import type * as http from "../http.js";
 import type * as imports from "../imports.js";
 import type * as lib_ai from "../lib/ai.js";
 import type * as lib_codeEmail from "../lib/codeEmail.js";
+import type * as lib_cvRow from "../lib/cvRow.js";
 import type * as lib_errors from "../lib/errors.js";
 import type * as lib_functions from "../lib/functions.js";
+import type * as lib_ownedTables from "../lib/ownedTables.js";
 import type * as lib_parse from "../lib/parse.js";
 import type * as lib_profileRows from "../lib/profileRows.js";
 import type * as lib_resend from "../lib/resend.js";
@@ -43,6 +46,7 @@ import type {
 } from "convex/server";
 
 declare const fullApi: ApiFromModules<{
+  account: typeof account;
   askQuestions: typeof askQuestions;
   auth: typeof auth;
   crons: typeof crons;
@@ -52,8 +56,10 @@ declare const fullApi: ApiFromModules<{
   imports: typeof imports;
   "lib/ai": typeof lib_ai;
   "lib/codeEmail": typeof lib_codeEmail;
+  "lib/cvRow": typeof lib_cvRow;
   "lib/errors": typeof lib_errors;
   "lib/functions": typeof lib_functions;
+  "lib/ownedTables": typeof lib_ownedTables;
   "lib/parse": typeof lib_parse;
   "lib/profileRows": typeof lib_profileRows;
   "lib/resend": typeof lib_resend;

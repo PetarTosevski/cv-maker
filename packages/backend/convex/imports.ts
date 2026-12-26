@@ -84,6 +84,7 @@ export const start = internalMutation({
   },
   returns: v.null(),
   handler: async (ctx, args) => {
+    if ((await ctx.db.get("users", args.ownerId)) === null) throw backendError("NOT_SIGNED_IN");
     await begin(ctx, args);
     return null;
   },

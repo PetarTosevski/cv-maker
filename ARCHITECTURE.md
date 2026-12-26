@@ -49,3 +49,5 @@ Imports point one way: `protocol` <- `core` <- adapters <- hosts.
 | 2026-12-26 | Countries | 22, one row each in `core/country-rules.ts` with sources and the day they were read. Where official sources disagree, the newer or more cautious one is followed |
 | 2026-12-26 | Photo, birth date, privacy line | Off for every CV until switched on, offered only where the country allows them, never sent to the AI. The browser shrinks the photo and drops its hidden data; it is stored in the database because file storage links work for anyone |
 | 2026-12-26 | Local backend version | Pinned in `packages/backend/package.json`, so starting it needs no internet |
+| 2026-12-26 | Deleting an account | The account and its sign-ins go first, so nothing can be added, then every table in `convex/lib/ownedTables.ts` is emptied in batches. A test fails if a table with an owner is missing there. A sign-in counts only while its account exists |
+| 2026-12-26 | Taking data out | One JSON file with everything kept about the user, made in the browser |

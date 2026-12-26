@@ -14,12 +14,24 @@ import type { Id } from "../_generated/dataModel";
 import { action, mutation, query, type QueryCtx } from "../_generated/server";
 import { backendError } from "./errors";
 
-async function signedIn(ctx: Pick<QueryCtx, "auth">): Promise<{ userId: Id<"users"> }> {
+interface Signed {
+  userId: Id<"users">;
+}
+
+async function identified(ctx: Pick<QueryCtx, "auth">): Promise<Signed> {
   const userId = await getAuthUserId(ctx);
   if (userId === null) throw backendError("NOT_SIGNED_IN");
   return { userId };
 }
 
+/** A sign-in outlives a deleted account by up to an hour, so the account has to exist too. */
+async function signedIn(ctx: Pick<QueryCtx, "auth" | "db">): Promise<Signed> {
+  const signed = await identified(ctx);
+  if ((await ctx.db.get("users", signed.userId)) === null) throw backendError("NOT_SIGNED_IN");
+  return signed;
+}
+
 export const userQuery = customQuery(query, customCtx(signedIn));
 export const userMutation = customMutation(mutation, customCtx(signedIn));
-export const userAction = customAction(action, customCtx(signedIn));
+/** Actions can't read the database: the mutation they run must check that the account exists. */
+export const userAction = customAction(action, customCtx(identified));

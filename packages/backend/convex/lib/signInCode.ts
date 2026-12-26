@@ -3,7 +3,7 @@ import { Email } from "@convex-dev/auth/providers/Email";
 import { HOUR, RateLimiter } from "@convex-dev/rate-limiter";
 import { normalizeEmail } from "@cv/protocol";
 import { components, internal } from "../_generated/api";
-import { env, type ActionCtx } from "../_generated/server";
+import { env, type ActionCtx, type MutationCtx } from "../_generated/server";
 import { codeEmail } from "./codeEmail";
 import { backendError } from "./errors";
 import { sendWithResend } from "./resend";
@@ -17,6 +17,11 @@ const limiter = new RateLimiter(components.rateLimiter, {
   codePerAddress: { kind: "fixed window", rate: 5, period: HOUR },
   codeOverall: { kind: "fixed window", rate: 200, period: HOUR },
 });
+
+/** Forgets how many codes an address asked for, along with the address. */
+export async function forgetAddress(ctx: MutationCtx, email: string): Promise<void> {
+  await limiter.reset(ctx, "codePerAddress", { key: email });
+}
 
 /** A uniformly random code: values that would favour some digits are drawn again. */
 function randomCode(): string {

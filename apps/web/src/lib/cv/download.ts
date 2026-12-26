@@ -36,16 +36,6 @@ export async function createCvFile(
   return { ...file, name };
 }
 
-export function saveFile({ blob, name }: CvFile): void {
-  const url = URL.createObjectURL(blob);
-  const link = window.document.createElement("a");
-  link.href = url;
-  link.download = name;
-  link.click();
-  // The browser needs the address for a moment after the click.
-  setTimeout(() => URL.revokeObjectURL(url), 60_000);
-}
-
 function toDataUrl(jpeg: ArrayBuffer): Promise<string> {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();

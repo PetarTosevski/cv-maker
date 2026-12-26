@@ -8,7 +8,8 @@
     "loading": "Loading…",
     "profile": "Profile",
     "jobs": "Jobs",
-    "menu": "Main menu"
+    "menu": "Main menu",
+    "account": "Account"
   },
   "Home": {
     "title": "A CV for each job you apply for",
@@ -117,7 +118,8 @@
     "CV_TOO_LONG": "This is too long. Shorten it a little.",
     "IMPORT_LIMIT": "You've done this 10 times today. Try again tomorrow, or type your details in below.",
     "DAY_INVALID": "Enter a real date.",
-    "PHOTO_INVALID": "We couldn't use that picture. Try another one."
+    "PHOTO_INVALID": "We couldn't use that picture. Try another one.",
+    "EMAIL_DIFFERENT": "That isn't the email address of this account."
   },
   "Import": {
     "title": "Import a CV",
@@ -352,5 +354,22 @@
     "privacyIT": "The law doesn't require it, but many Italian employers still look for it.",
     "privacyPL": "Poland's data protection authority says it isn't needed, but many employers still look for it. If the posting gives its own wording, use that instead.",
     "none": "In this country, a CV shouldn't have a photo or your date of birth, so we leave them out."
+  },
+  "Account": {
+    "title": "Your account",
+    "signedInAs": "Signed in as {email}",
+    "exportTitle": "Download your data",
+    "exportIntro": "One file with everything we keep about you: your profile and photo, the jobs you added and your CVs. Other programs can read it. To get a CV for sending, download it from the CV's own page.",
+    "export": "Download my data",
+    "exporting": "Collecting your data…",
+    "exportFailed": "We couldn't collect your data. Try again.",
+    "deleteTitle": "Delete your account",
+    "deleteIntro": "This deletes your profile, photo, jobs, CVs and account for good. Nobody can bring them back. Download your data first if you may need it.",
+    "deleteStart": "Delete my account…",
+    "deleteConfirm": "To confirm, type your email address: {email}",
+    "deleteLabel": "Your email address",
+    "delete": "Delete everything",
+    "deleting": "Deleting…",
+    "cancel": "Cancel"
   }
 }

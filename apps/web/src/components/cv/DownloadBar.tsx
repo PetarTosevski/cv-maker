@@ -7,7 +7,8 @@ import { useQuery } from "convex/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ErrorMessage } from "@/components/ErrorMessage";
-import { createCvFile, saveFile, type FileKind } from "@/lib/cv/download";
+import { createCvFile, type FileKind } from "@/lib/cv/download";
+import { saveFile } from "@/lib/save-file";
 
 /** Creates the files in the browser: the CV is not sent anywhere. */
 export function DownloadBar({

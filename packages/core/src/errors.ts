@@ -7,6 +7,7 @@ export const ClaimErrors = {
 } as const satisfies Record<string, string>;
 
 export const AuthErrors = {
+  EMAIL_DIFFERENT: "That is not the email address of this account.",
   NOT_SIGNED_IN: "Sign in to continue.",
   EMAIL_INVALID: "That is not an email address.",
   CODE_RATE_LIMITED: "Too many codes were sent to this address. Try again in an hour.",

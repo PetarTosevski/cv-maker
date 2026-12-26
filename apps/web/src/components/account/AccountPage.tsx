@@ -1,0 +1,21 @@
+"use client";
+
+import { api } from "@cv/backend/api";
+import { useQuery } from "convex/react";
+import { useTranslations } from "next-intl";
+import { DeleteAccount } from "./DeleteAccount";
+import { ExportData } from "./ExportData";
+
+export function AccountPage() {
+  const t = useTranslations("Account");
+  const tApp = useTranslations("App");
+  const me = useQuery(api.users.me, {});
+  if (me === undefined) return <p role="status">{tApp("loading")}</p>;
+  return (
+    <>
+      {me.email !== null && <p className="text-muted">{t("signedInAs", { email: me.email })}</p>}
+      <ExportData />
+      <DeleteAccount email={me.email ?? ""} />
+    </>
+  );
+}

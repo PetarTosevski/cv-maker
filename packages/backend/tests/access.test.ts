@@ -22,6 +22,9 @@ function publicArgs(ids: Ids): Record<string, Record<string, unknown>> {
   const settings = { country: "GB", cvLanguage: "en" };
   return {
     "users:me": {},
+    "account:exportProfile": {},
+    "account:exportCvs": { cursor: null },
+    "account:remove": { email: "ana@example.com" },
     "profile:get": {},
     "profile:saveContact": { contact: { fullName: "Ana" } },
     "profile:addEntry": { requestId: "r1", draft },

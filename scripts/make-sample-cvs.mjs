@@ -51,6 +51,21 @@ Google Analytics, пишување текстови, Canva
 ## Јазици
 Македонски (мајчин јазик), англиски (C1)`;
 
+const ACADEMIC = `# Ivan Stojanov
+ivan.stojanov@example.com | Skopje, North Macedonia
+## Education
+PhD in Linguistics, Ss. Cyril and Methodius University
+2016 - 2020
+## Academic positions
+Assistant Professor, Ss. Cyril and Methodius University
+October 2020 - present
+- Teach two courses on dialects to undergraduate students
+## Publications
+Stojanov, I. (2021). Vowel change in the dialects of Ohrid. Journal of Balkan Linguistics, 14(2), 33-58.
+Stojanov, I. and Petrova, M. (2019). Counting words in village speech. Proceedings of the Skopje Dialect Conference.
+## Languages
+Macedonian (native), English (C2)`;
+
 const lines = (cv) =>
   cv.split("\n").map((line) => {
     const [, mark = "", text] = /^(# |## |- )?(.*)$/.exec(line);
@@ -90,6 +105,7 @@ await pdf("english.pdf", html(ENGLISH));
 await pdf("macedonian.pdf", html(MACEDONIAN));
 await docx("english.docx", ENGLISH);
 await docx("macedonian.docx", MACEDONIAN);
+await docx("academic.docx", ACADEMIC);
 // A scan: a page with a picture and no text.
 await pdf(
   "scan.pdf",

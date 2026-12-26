@@ -1,13 +1,5 @@
 /** The CVs tailored to the signed-in user's jobs. */
-import {
-  buildCv,
-  keepSettled,
-  mergeWording,
-  missingWriting,
-  NO_EXTRAS,
-  planCv,
-  type CvErrorCode,
-} from "@cv/core";
+import { keepSettled, mergeWording, missingWriting, type CvErrorCode } from "@cv/core";
 import {
   CvExtras,
   CvLayout,
@@ -34,6 +26,7 @@ import {
   type MutationCtx,
   type QueryCtx,
 } from "./_generated/server";
+import { documentOf, extrasOf, layoutOf, partsOf, planOf, styleOf } from "./lib/cvRow";
 import { backendError } from "./lib/errors";
 import { userMutation, userQuery } from "./lib/functions";
 import { readProfile } from "./lib/profileRows";
@@ -142,14 +135,7 @@ export const get = userQuery({
         wording && {
           plan,
           wording,
-          document: buildCv({
-            ...partsOf(row),
-            plan,
-            wording,
-            layout: layoutOf(row),
-            country: row.country,
-            extras: extrasOf(row),
-          }),
+          document: documentOf(row, plan, wording),
         },
     };
   },
@@ -185,7 +171,7 @@ export const make = userMutation({
       wording: null,
       layout: previous?.layout ?? ("classic" as const),
       style: previous?.style ?? ("auto" as const),
-      extras: previous?.extras ?? NO_EXTRAS,
+      ...(previous?.extras && { extras: previous.extras }),
       attempt: (previous?.attempt ?? 0) + 1,
       state: { kind: "working" as const },
     };
@@ -334,36 +320,6 @@ async function applyChoice(
   const attempt = row.attempt + 1;
   await ctx.db.patch("tailoredCvs", row._id, { ...choice, attempt, state: { kind: "working" } });
   await startWork(ctx, row._id, attempt);
-}
-
-function planOf(row: Doc<"tailoredCvs">): CvPlan | null {
-  if (row.matches === null) return null;
-  return planCv({
-    entries: row.snapshot.entries,
-    requirements: row.brief.requirements,
-    matches: row.matches,
-    overrides: row.overrides,
-    country: row.country,
-    layout: layoutOf(row),
-    now: row.madeOn,
-  });
-}
-
-function layoutOf({ layout }: Doc<"tailoredCvs">): CvLayout {
-  return layout ?? "classic";
-}
-
-function extrasOf({ extras }: Doc<"tailoredCvs">): CvExtras {
-  return extras ?? NO_EXTRAS;
-}
-
-function styleOf({ style }: Doc<"tailoredCvs">): WritingStyle {
-  return style ?? "auto";
-}
-
-function partsOf(row: Doc<"tailoredCvs">) {
-  const { snapshot, brief, cvLanguage, wording } = row;
-  return { snapshot, brief, language: cvLanguage, wording, style: styleOf(row) };
 }
 
 function isOutdated(
