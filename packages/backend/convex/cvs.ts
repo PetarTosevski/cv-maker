@@ -1,12 +1,15 @@
 /** The CVs tailored to the signed-in user's jobs. */
 import { buildCv, missingWriting, mergeWording, planCv, type CvErrorCode } from "@cv/core";
 import {
+  CvLayout,
   CvPlan,
   Decision,
   EntryKind,
   Match,
+  CvLanguage,
   ProfileSnapshot,
   TargetBrief,
+  TargetCountry,
   WordedText,
   Wording,
 } from "@cv/protocol";
@@ -72,6 +75,9 @@ export const get = userQuery({
       id: v.id("tailoredCvs"),
       state,
       brief: zodToConvex(TargetBrief),
+      cvLanguage: zodToConvex(CvLanguage),
+      country: zodToConvex(TargetCountry),
+      layout: zodToConvex(CvLayout),
       snapshot: zodToConvex(ProfileSnapshot),
       /** The profile or the job has changed since. */
       outdated: v.boolean(),
@@ -110,10 +116,17 @@ export const get = userQuery({
       id: row._id,
       state: row.state,
       brief: row.brief,
+      cvLanguage: row.cvLanguage,
+      country: row.country,
+      layout: layoutOf(row),
       snapshot: row.snapshot,
       outdated: isOutdated(row, await readProfile(ctx), target),
       cv: plan &&
-        wording && { plan, wording, document: buildCv({ ...partsOf(row), plan, wording }) },
+        wording && {
+          plan,
+          wording,
+          document: buildCv({ ...partsOf(row), plan, wording, layout: layoutOf(row) }),
+        },
     };
   },
 });
@@ -146,6 +159,7 @@ export const make = userMutation({
       // What the user decided about an entry still holds.
       overrides: (previous?.overrides ?? []).filter(({ entryId }) => known.has(entryId)),
       wording: null,
+      layout: previous?.layout ?? ("classic" as const),
       attempt: (previous?.attempt ?? 0) + 1,
       state: { kind: "working" as const },
     };
@@ -182,6 +196,17 @@ export const decide = userMutation({
     const attempt = row.attempt + 1;
     await ctx.db.patch("tailoredCvs", id, { overrides, attempt, state: { kind: "working" } });
     await startWork(ctx, id, attempt);
+    return null;
+  },
+});
+
+/** Changes only the order of the sections. */
+export const setLayout = userMutation({
+  args: { id: v.id("tailoredCvs"), layout: zodToConvex(CvLayout) },
+  returns: v.null(),
+  handler: async (ctx, { id, layout }) => {
+    await ownReadyCv(ctx, id);
+    await ctx.db.patch("tailoredCvs", id, { layout });
     return null;
   },
 });
@@ -261,6 +286,10 @@ function planOf(row: Doc<"tailoredCvs">): CvPlan | null {
     country: row.country,
     now: row.madeOn,
   });
+}
+
+function layoutOf({ layout }: Doc<"tailoredCvs">): CvLayout {
+  return layout ?? "classic";
 }
 
 function partsOf({ snapshot, brief, cvLanguage, wording }: Doc<"tailoredCvs">) {

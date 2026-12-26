@@ -1,0 +1,23 @@
+{
+  "name": "@cv/cv-render",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./fonts/*": "./fonts/*"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@cv/core": "workspace:*",
+    "@react-pdf/renderer": "4.9.2",
+    "docx": "9.16.2",
+    "react": "19.3.1"
+  },
+  "devDependencies": {
+    "@cv/cv-import": "workspace:*",
+    "@types/react": "19.3.3"
+  }
+}

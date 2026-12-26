@@ -65,7 +65,7 @@ export function planCv(input: PlanInput): CvPlan {
     (statementId) => evidence.provesMust(statementId),
     maxPages,
   );
-  return { items: plan, unmetIds: evidence.unmet(plan), maxPages };
+  return { items: plan, ...evidence.missingFrom(plan), maxPages };
 }
 
 function decide(item: Item, evidence: Evidence, now: string): PlanItem {
@@ -272,12 +272,25 @@ class Evidence {
     );
   }
 
-  unmet(items: PlanItem[]): string[] {
-    const shown = new Set(
-      items.filter(({ decision }) => decision !== "drop").map(({ entryId }) => entryId),
+  /** What the CV as planned shows nothing for, and what it shows only partly. */
+  missingFrom(items: PlanItem[]): { unmetIds: string[]; partlyIds: string[] } {
+    const shown = new Map(
+      items
+        .filter(({ decision }) => decision !== "drop")
+        .map(({ entryId, statementIds }) => [entryId, new Set(statementIds)]),
     );
-    return this.requirementIds.filter(
-      (id) => !this.matches.some((m) => m.requirementId === id && shown.has(m.entryId)),
-    );
+    // A statement that was cut proves nothing to the reader.
+    const visible = this.matches.filter(({ entryId, statementId }) => {
+      const statements = shown.get(entryId);
+      return statements && (statementId === undefined || statements.has(statementId));
+    });
+    const has = (id: string, strength?: Match["strength"]) =>
+      visible.some(
+        (m) => m.requirementId === id && (strength === undefined || m.strength === strength),
+      );
+    return {
+      unmetIds: this.requirementIds.filter((id) => !has(id)),
+      partlyIds: this.requirementIds.filter((id) => has(id) && !has(id, "strong")),
+    };
   }
 }

@@ -181,6 +181,9 @@ it("nobody can see or change another user's CV, and it goes with its job", async
   await expect(
     bo.mutation(api.cvs.decide, { id, entryId: "x", decision: "drop" }),
   ).rejects.toSatisfy(notFound);
+  await expect(bo.mutation(api.cvs.setLayout, { id, layout: "hybrid" })).rejects.toSatisfy(
+    notFound,
+  );
   await expect(
     bo.mutation(api.cvs.reword, {
       id,

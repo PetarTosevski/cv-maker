@@ -32,13 +32,19 @@ const item = (entryId: string, statementIds: string[]) => ({
   statementIds,
   leftOut: [],
 });
-const plan: CvPlan = { items: [item("job", ["s1"]), item("mk", [])], unmetIds: [], maxPages: 2 };
+const plan: CvPlan = {
+  items: [item("job", ["s1"]), item("mk", [])],
+  unmetIds: [],
+  partlyIds: [],
+  maxPages: 2,
+};
 const parts: CvParts = {
   plan,
   snapshot,
   brief: { title: "Shop manager", requirements: [] },
   language: "en",
   wording: null,
+  layout: "classic",
 };
 const written = () => {
   const heading = (id: string, title: string, place = "", location = "") => ({
@@ -94,6 +100,19 @@ it("puts the CV together in its own language", () => {
       },
     ],
   });
+});
+
+it("the hybrid layout starts with skills and still shows the dated jobs", () => {
+  const skill: Entry = { details: { kind: "skill", name: "Excel" }, sources, statements: [] };
+  const withSkill = {
+    ...parts,
+    snapshot: { ...snapshot, entries: [...snapshot.entries, { id: "x", entry: skill }] },
+    plan: { ...plan, items: [...plan.items, item("x", [])] },
+  };
+  const kinds = (layout: CvParts["layout"]) =>
+    buildCv({ ...withSkill, layout }).sections.map(({ kind }) => kind);
+  expect(kinds("classic")).toEqual(["job", "skill", "language"]);
+  expect(kinds("hybrid")).toEqual(["skill", "job", "language"]);
 });
 
 it("later asks only for what is new, and keeps what the user confirmed", () => {

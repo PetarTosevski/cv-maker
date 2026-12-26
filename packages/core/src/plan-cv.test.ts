@@ -58,13 +58,14 @@ function plan(entries: PlanInput["entries"], matches: string[], more: Partial<Pl
 describe("jobs", () => {
   it("keeps the best proof in full, with the most relevant statement first", () => {
     const shop = job("shop", "2022-01", null, ["Cleaned", "Sold a lot", "Counted stock"]);
-    const { item, unmetIds } = plan([shop], ["sales<shop.1", "stock~shop.2"]);
+    const { item, unmetIds, partlyIds } = plan([shop], ["sales<shop.1", "stock~shop.2"]);
     expect(item("shop")).toMatchObject({
       decision: "keep",
       reason: { kind: "PROVES", requirementIds: ["sales"] },
       statementIds: ["shop.1", "shop.2", "shop.0"],
     });
     expect(unmetIds).toEqual(["english"]);
+    expect(partlyIds).toEqual(["stock"]);
   });
 
   it("shortens an older job that only repeats, and names the better one", () => {

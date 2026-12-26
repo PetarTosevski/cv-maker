@@ -1,5 +1,12 @@
 /** Works out what still has to be written, and joins what was written before with what is new. */
-import type { CvLanguage, CvPlan, ProfileSnapshot, TargetBrief, Wording } from "@cv/protocol";
+import type {
+  CvLanguage,
+  CvLayout,
+  CvPlan,
+  ProfileSnapshot,
+  TargetBrief,
+  Wording,
+} from "@cv/protocol";
 import { CONTACT } from "./check-wording.ts";
 import type { WritingTask } from "./wording-ports.ts";
 
@@ -9,10 +16,11 @@ export interface CvParts {
   brief: TargetBrief;
   language: CvLanguage;
   wording: Wording | null;
+  layout: CvLayout;
 }
 
 /** Null when everything the plan shows has its wording. */
-export function missingWriting(parts: CvParts): WritingTask | null {
+export function missingWriting(parts: Omit<CvParts, "layout">): WritingTask | null {
   const { plan, snapshot, brief, language, wording } = parts;
   const hasHeading = new Set(wording?.headings.map(({ id }) => id));
   const hasStatement = new Set(wording?.statements.map(({ id }) => id));

@@ -1,5 +1,5 @@
 /** The finished CV as plain content. The preview and every export show this same document. */
-import type { Entry, EntryKind, WordedHeading } from "@cv/protocol";
+import type { CvLayout, Entry, EntryKind, WordedHeading } from "@cv/protocol";
 import { CONTACT } from "./check-wording.ts";
 import { CV_LABELS, type CvLabels } from "./cv-labels.ts";
 import { compareEntries } from "./entry-order.ts";
@@ -31,18 +31,14 @@ export interface CvDocument {
   sections: CvSection[];
 }
 
-/** The Classic layout: newest first, work before education. */
-const CLASSIC: readonly EntryKind[] = [
-  "job",
-  "education",
-  "project",
-  "certification",
-  "skill",
-  "language",
-];
+/** The order of the sections in each layout. To add a layout, add its row. */
+const LAYOUTS: Record<CvLayout, readonly EntryKind[]> = {
+  classic: ["job", "education", "project", "certification", "skill", "language"],
+  hybrid: ["skill", "job", "project", "education", "certification", "language"],
+};
 const INLINE: readonly EntryKind[] = ["skill", "language"];
 
-export function buildCv({ plan, snapshot, language, wording }: CvParts): CvDocument {
+export function buildCv({ plan, snapshot, language, wording, layout }: CvParts): CvDocument {
   const labels = CV_LABELS[language];
   const headings = new Map(wording?.headings.map((item) => [item.id, item]));
   const texts = new Map(wording?.statements.map(({ id, worded }) => [id, worded.text]));
@@ -81,7 +77,7 @@ export function buildCv({ plan, snapshot, language, wording }: CvParts): CvDocum
       (line) => line !== undefined && line !== "",
     ) as string[],
     summary: wording?.summary ? { title: labels.summary, text: wording.summary.text } : null,
-    sections: CLASSIC.flatMap((kind) => {
+    sections: LAYOUTS[layout].flatMap((kind) => {
       const items = shown
         .filter(({ entry }) => entry.details.kind === kind)
         .map(({ id, entry }) => itemOf(id, entry));

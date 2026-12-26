@@ -6,10 +6,10 @@
       "ignoreDependencies": ["convex"]
     },
     "packages/*": {
-      "project": ["src/**/*.ts"]
+      "project": ["src/**/*.{ts,tsx}"]
     },
     "packages/cv-import": {
-      "project": ["src/**/*.ts"],
+      "project": ["src/**/*.{ts,tsx}"],
       "ignoreDependencies": ["docx"]
     },
     "packages/backend": {

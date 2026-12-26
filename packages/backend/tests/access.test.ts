@@ -40,6 +40,7 @@ function publicArgs(ids: Ids): Record<string, Record<string, unknown>> {
     "cvs:get": { targetId: "x" },
     "cvs:make": { targetId: ids.target },
     "cvs:decide": { id: ids.cv, entryId: "x", decision: null },
+    "cvs:setLayout": { id: ids.cv, layout: "hybrid" },
     "cvs:reword": { id: ids.cv, part: { kind: "summary" }, change: { kind: "original" } },
   };
 }

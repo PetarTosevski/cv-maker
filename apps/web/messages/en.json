@@ -13,7 +13,7 @@
   "Home": {
     "title": "A CV for each job you apply for",
     "intro": "Start from your current CV or describe your experience. Add the jobs you want, and get a CV for each one, with the reason for every choice.",
-    "status": "The app is being built. You can already make a CV for each job and read why it looks the way it does. Downloading it comes next."
+    "status": "The app is being built. You can already make a CV for each job, read why it looks the way it does, and download it."
   },
   "Error": {
     "title": "Something went wrong",
@@ -226,7 +226,20 @@
     "line": "Line",
     "empty": "(empty)",
     "summary": "Introduction",
-    "removeNamed": "Remove: {text}"
+    "removeNamed": "Remove: {text}",
+    "partlyTitle": "What your CV shows only partly",
+    "partlyIntro": "Your experience is related, but it isn't quite what they ask for. Be ready for questions about these.",
+    "layout": "Layout",
+    "classic": "Classic: work first",
+    "hybrid": "Hybrid: skills first",
+    "layoutHint": "Hybrid suits a change of career. Both show your jobs with dates.",
+    "pdf": "Download PDF",
+    "docx": "Download Word",
+    "creating": "Creating the file…",
+    "downloadHint": "Send the PDF unless the employer asks for Word. The Word file is for making your own changes.",
+    "settleFirst": "{count, plural, one {First settle the line} other {First settle the # lines}} under “Please check these”. Then you can download the CV.",
+    "tooLong": "The PDF has {pages, plural, one {# page} other {# pages}}. For this country, {max, plural, one {# page} other {# pages}} at most is better. Shorten or leave something out below.",
+    "downloadFailed": "The file couldn't be created. Try again."
   },
   "Reason": {
     "PROVES": "It is your best proof of: {requirements}.",

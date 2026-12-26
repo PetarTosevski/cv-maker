@@ -16,6 +16,7 @@
     "@convex-dev/auth": "0.0.100",
     "@cv/backend": "workspace:*",
     "@cv/core": "workspace:*",
+    "@cv/cv-render": "workspace:*",
     "@cv/protocol": "workspace:*",
     "convex": "1.51.2",
     "next": "16.5.1",
@@ -26,6 +27,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
+    "@cv/cv-import": "workspace:*",
     "@playwright/test": "1.65.2",
     "@tailwindcss/postcss": "4.3.5",
     "@types/react": "19.3.3",

@@ -7,10 +7,12 @@ import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/navigation";
 import { wordedParts } from "@/lib/cv/worded-parts";
 import { CheckList } from "./CheckList";
+import { CoverageLists } from "./CoverageLists";
 import { CvPreview } from "./CvPreview";
 import { DecisionList } from "./DecisionList";
+import { DownloadBar } from "./DownloadBar";
+import { LayoutChoice } from "./LayoutChoice";
 import { MakeButton } from "./MakeButton";
-import { UnmetList } from "./UnmetList";
 import { WordingList } from "./WordingList";
 
 type Cv = NonNullable<FunctionReturnType<typeof api.cvs.get>>;
@@ -78,6 +80,7 @@ function CvBody({ cv, job }: { cv: Cv; job: Parameters<typeof MakeButton>[0]["ta
   }
   const { document, plan, wording } = cv.cv;
   const parts = wordedParts(wording, cv.snapshot, document);
+  const doubts = parts.filter(({ worded }) => worded.status === "check");
   return (
     <>
       {cv.outdated && (
@@ -86,9 +89,17 @@ function CvBody({ cv, job }: { cv: Cv; job: Parameters<typeof MakeButton>[0]["ta
           <MakeButton targetId={job} label={t("again")} />
         </div>
       )}
-      <CheckList cvId={cv.id} parts={parts.filter(({ worded }) => worded.status === "check")} />
+      <CheckList cvId={cv.id} parts={doubts} />
+      <LayoutChoice cvId={cv.id} layout={cv.layout} />
       <CvPreview document={document} />
-      <UnmetList brief={cv.brief} unmetIds={plan.unmetIds} />
+      <DownloadBar
+        document={document}
+        job={cv.brief.title}
+        language={cv.cvLanguage}
+        maxPages={plan.maxPages}
+        unsettled={doubts.length}
+      />
+      <CoverageLists brief={cv.brief} unmetIds={plan.unmetIds} partlyIds={plan.partlyIds} />
       <DecisionList cvId={cv.id} snapshot={cv.snapshot} brief={cv.brief} plan={plan} />
       <WordingList cvId={cv.id} parts={parts} />
     </>

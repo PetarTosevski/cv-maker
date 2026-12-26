@@ -62,9 +62,15 @@ export const CvPlan = z.object({
   items: z.array(PlanItem),
   /** Requirements nothing in the CV supports. */
   unmetIds: z.array(id),
+  /** Requirements the CV shows only something related for. */
+  partlyIds: z.array(id),
   maxPages: z.number(),
 });
 export type CvPlan = z.infer<typeof CvPlan>;
+
+/** Classic starts with work, hybrid with skills. Both keep dated jobs. */
+export const CvLayout = z.enum(["classic", "hybrid"]);
+export type CvLayout = z.infer<typeof CvLayout>;
 
 /** The user's own choices, by entry. They beat the rules. */
 export const Overrides = z.array(z.object({ entryId: id, decision: Decision }));

@@ -5,6 +5,7 @@ import { v } from "convex/values";
 import {
   ContactDraft,
   CvLanguage,
+  CvLayout,
   Entry,
   ImportProposal,
   Match,
@@ -97,6 +98,8 @@ export default defineSchema({
     matches: v.union(v.array(zodToConvex(Match)), v.null()),
     overrides: zodToConvex(Overrides),
     wording: v.union(zodToConvex(Wording), v.null()),
+    /** Absent means classic: CVs made before there was a choice. */
+    layout: v.optional(zodToConvex(CvLayout)),
     /** Counts the runs, so a late answer of an earlier one is ignored. */
     attempt: v.number(),
     state: v.union(

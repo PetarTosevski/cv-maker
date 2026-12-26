@@ -10,12 +10,12 @@ packages/protocol/   zod schemas shared by everything; imports only zod
 packages/core/       CV rules and ports; no framework, database or AI imports
 packages/ai-claude/  reads CVs with the Claude API
 packages/cv-import/  gets the text out of PDF and Word files
+packages/cv-render/  makes the PDF and Word files from one CV document
 packages/backend/    Convex: data and server functions
 apps/web/            Next.js app in English and Macedonian
 ```
 
-Imports point one way: `protocol` <- `core` <- adapters <- hosts. Planned:
-`cv-render` (PDF and DOCX output from one layout model).
+Imports point one way: `protocol` <- `core` <- adapters <- hosts. 
 
 ## Decisions
 
@@ -39,3 +39,6 @@ Imports point one way: `protocol` <- `core` <- adapters <- hosts. Planned:
 | 2026-12-25 | Tailoring | Claude says which experience supports which requirement; rules in `core/plan-cv.ts` decide what to keep, shorten or drop and give the reason; Claude words it; code refuses new numbers and a separate Claude call looks for claims that go too far, which the user settles |
 | 2026-12-25 | One CV per job | It works on a copy of the profile and job, says when they have changed, and never changes the profile. Decisions are worked out each time, so overruling one is usually instant and free |
 | 2026-12-25 | Country rules | UK: 2 pages, no photo, birth date, marital status or nationality. Macedonia: 1 page, 2 after 10 years of work; photo and birth date optional. Sources and dates are in `core/country-rules.ts` |
+| 2026-12-26 | Downloads | Made in the browser, so the CV goes nowhere else. One column of real text; tests read each file back like a hiring system would. Locked while a text may claim too much |
+| 2026-12-26 | Layouts | Classic (work first) and Hybrid (skills first). A layout is one row in `core/cv-document.ts` |
+| 2026-12-26 | Cost | About 4 to 5 US cents per tailored CV and 1 cent per job read, measured with a made-up profile |
