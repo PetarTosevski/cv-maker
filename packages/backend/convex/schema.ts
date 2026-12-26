@@ -5,6 +5,7 @@ import { v } from "convex/values";
 import {
   ContactDraft,
   CvLanguage,
+  CvExtras,
   CvLayout,
   Entry,
   ImportProposal,
@@ -107,6 +108,8 @@ export default defineSchema({
     wording: v.union(zodToConvex(Wording), v.null()),
     /** Absent means classic: CVs made before there was a choice. */
     layout: v.optional(zodToConvex(CvLayout)),
+    /** Absent means none of them. */
+    extras: v.optional(zodToConvex(CvExtras)),
     /** Absent means automatic, for the same reason. */
     style: v.optional(zodToConvex(WritingStyle)),
     /** Counts the runs, so a late answer of an earlier one is ignored. */
@@ -119,6 +122,16 @@ export default defineSchema({
   })
     .index("by_owner", ["ownerId"])
     .index("by_target", ["targetId"]),
+
+  /**
+   * The user's photo, made small by the browser, which also removes where it was
+   * taken. Kept here and not in file storage, whose links work for anyone.
+   */
+  profilePhotos: defineTable({
+    ownerId: v.id("users"),
+    schemaVersion: v.literal(1),
+    jpeg: v.bytes(),
+  }).index("by_owner", ["ownerId"]),
 
   /** Questions about the user's profile, one row per account. */
   profileQuestions: defineTable({

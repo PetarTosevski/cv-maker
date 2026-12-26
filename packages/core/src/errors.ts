@@ -18,6 +18,7 @@ export const AuthErrors = {
 export const ProfileErrors = {
   PROFILE_INVALID: "Some of these details can't be saved.",
   ENTRY_NOT_FOUND: "That entry is no longer in your profile.",
+  PHOTO_INVALID: "That picture can't be used.",
   PROFILE_FULL: "The profile has reached its limit of entries.",
 } as const satisfies Record<string, string>;
 

@@ -4,10 +4,12 @@ import {
   keepSettled,
   mergeWording,
   missingWriting,
+  NO_EXTRAS,
   planCv,
   type CvErrorCode,
 } from "@cv/core";
 import {
+  CvExtras,
   CvLayout,
   CvPlan,
   Decision,
@@ -87,6 +89,7 @@ export const get = userQuery({
       country: zodToConvex(TargetCountry),
       layout: zodToConvex(CvLayout),
       style: zodToConvex(WritingStyle),
+      extras: zodToConvex(CvExtras),
       snapshot: zodToConvex(ProfileSnapshot),
       /** The profile or the job has changed since. */
       outdated: v.boolean(),
@@ -98,7 +101,10 @@ export const get = userQuery({
           document: v.object({
             name: v.string(),
             headline: v.string(),
-            contact: v.array(v.string()),
+            contact: v.array(v.object({ label: v.string(), value: v.string() })),
+            contactAsList: v.boolean(),
+            photo: v.boolean(),
+            privacyLine: v.union(v.string(), v.null()),
             summary: v.union(v.null(), v.object({ title: v.string(), text: v.string() })),
             sections: v.array(
               v.object({
@@ -129,13 +135,21 @@ export const get = userQuery({
       country: row.country,
       layout: layoutOf(row),
       style: styleOf(row),
+      extras: extrasOf(row),
       snapshot: row.snapshot,
       outdated: isOutdated(row, await readProfile(ctx), target),
       cv: plan &&
         wording && {
           plan,
           wording,
-          document: buildCv({ ...partsOf(row), plan, wording, layout: layoutOf(row) }),
+          document: buildCv({
+            ...partsOf(row),
+            plan,
+            wording,
+            layout: layoutOf(row),
+            country: row.country,
+            extras: extrasOf(row),
+          }),
         },
     };
   },
@@ -171,6 +185,7 @@ export const make = userMutation({
       wording: null,
       layout: previous?.layout ?? ("classic" as const),
       style: previous?.style ?? ("auto" as const),
+      extras: previous?.extras ?? NO_EXTRAS,
       attempt: (previous?.attempt ?? 0) + 1,
       state: { kind: "working" as const },
     };
@@ -196,28 +211,28 @@ export const decide = userMutation({
     }
     const overrides = row.overrides.filter((item) => item.entryId !== entryId);
     if (decision !== null) overrides.push({ entryId, decision });
-    const next = { ...row, overrides };
-    const plan = planOf(next);
-    // Most choices only show or hide what is already worded, which is instant and free.
-    if (plan && missingWriting({ ...partsOf(next), plan }) === null) {
-      await ctx.db.patch("tailoredCvs", id, { overrides });
-      return null;
-    }
-    await payFor(ctx);
-    const attempt = row.attempt + 1;
-    await ctx.db.patch("tailoredCvs", id, { overrides, attempt, state: { kind: "working" } });
-    await startWork(ctx, id, attempt);
+    await applyChoice(ctx, row, { overrides });
     return null;
   },
 });
 
-/** Changes only the order of the sections. */
+/** Changes the kind of CV: the order of its sections, and sometimes how much it shows. */
 export const setLayout = userMutation({
   args: { id: v.id("tailoredCvs"), layout: zodToConvex(CvLayout) },
   returns: v.null(),
   handler: async (ctx, { id, layout }) => {
+    await applyChoice(ctx, await ownReadyCv(ctx, id), { layout });
+    return null;
+  },
+});
+
+/** Switches personal details on or off for this CV. */
+export const setExtras = userMutation({
+  args: { id: v.id("tailoredCvs"), extras: zodToConvex(CvExtras) },
+  returns: v.null(),
+  handler: async (ctx, { id, extras }) => {
     await ownReadyCv(ctx, id);
-    await ctx.db.patch("tailoredCvs", id, { layout });
+    await ctx.db.patch("tailoredCvs", id, { extras });
     return null;
   },
 });
@@ -303,6 +318,24 @@ export const finish = internalMutation({
   },
 });
 
+/** Most choices only show or hide what is already worded, which is instant and free. */
+async function applyChoice(
+  ctx: MutationCtx & { userId: Id<"users"> },
+  row: Doc<"tailoredCvs">,
+  choice: Partial<Pick<Doc<"tailoredCvs">, "overrides" | "layout">>,
+): Promise<void> {
+  const next = { ...row, ...choice };
+  const plan = planOf(next);
+  if (plan && missingWriting({ ...partsOf(next), plan }) === null) {
+    await ctx.db.patch("tailoredCvs", row._id, choice);
+    return;
+  }
+  await payFor(ctx);
+  const attempt = row.attempt + 1;
+  await ctx.db.patch("tailoredCvs", row._id, { ...choice, attempt, state: { kind: "working" } });
+  await startWork(ctx, row._id, attempt);
+}
+
 function planOf(row: Doc<"tailoredCvs">): CvPlan | null {
   if (row.matches === null) return null;
   return planCv({
@@ -311,12 +344,17 @@ function planOf(row: Doc<"tailoredCvs">): CvPlan | null {
     matches: row.matches,
     overrides: row.overrides,
     country: row.country,
+    layout: layoutOf(row),
     now: row.madeOn,
   });
 }
 
 function layoutOf({ layout }: Doc<"tailoredCvs">): CvLayout {
   return layout ?? "classic";
+}
+
+function extrasOf({ extras }: Doc<"tailoredCvs">): CvExtras {
+  return extras ?? NO_EXTRAS;
 }
 
 function styleOf({ style }: Doc<"tailoredCvs">): WritingStyle {

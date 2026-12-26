@@ -6,12 +6,18 @@ import {
   convertMillimetersToTwip as mm,
   Document,
   HeadingLevel,
+  HorizontalPositionAlign,
+  HorizontalPositionRelativeFrom,
+  ImageRun,
   LevelFormat,
   Packer,
   Paragraph,
   TabStopType,
   TextRun,
+  TextWrappingType,
+  VerticalPositionRelativeFrom,
 } from "docx";
+import { contactLines } from "./contact-lines.ts";
 
 const FONT = "Arial";
 const GREY = "444444";
@@ -19,19 +25,19 @@ const SIDE = mm(18);
 const TEXT_WIDTH = mm(210) - 2 * SIDE;
 const BULLETS = "bullets";
 
-export function renderDocx(cv: CvDocument, { language }: { language: string }): Promise<Blob> {
+export function renderDocx(
+  cv: CvDocument,
+  { language, photo }: { language: string; photo?: Uint8Array | undefined },
+): Promise<Blob> {
   const children = [
+    ...(photo === undefined ? [] : [photoParagraph(photo)]),
     ...(cv.name === ""
       ? []
       : [new Paragraph({ heading: HeadingLevel.TITLE, children: [new TextRun(cv.name)] })]),
     ...(cv.headline === "" ? [] : [new Paragraph({ children: [new TextRun(cv.headline)] })]),
-    ...(cv.contact.length === 0
-      ? []
-      : [
-          new Paragraph({
-            children: [new TextRun({ text: cv.contact.join(" | "), color: GREY })],
-          }),
-        ]),
+    ...contactLines(cv).map(
+      (text) => new Paragraph({ children: [new TextRun({ text, color: GREY })] }),
+    ),
     ...(cv.summary ? [sectionTitle(cv.summary.title), new Paragraph(cv.summary.text)] : []),
     ...cv.sections.flatMap(({ title, inline, items }) => [
       sectionTitle(title),
@@ -39,6 +45,14 @@ export function renderDocx(cv: CvDocument, { language }: { language: string }): 
         ? [new Paragraph(items.map((item) => item.title).join(", "))]
         : items.flatMap(itemParagraphs)),
     ]),
+    ...(cv.privacyLine === null
+      ? []
+      : [
+          new Paragraph({
+            spacing: { before: 320 },
+            children: [new TextRun({ text: cv.privacyLine, size: 16, color: GREY })],
+          }),
+        ]),
   ];
   return Packer.toBlob(
     new Document({
@@ -119,4 +133,25 @@ function itemParagraphs({ title, place, dates, statements }: CvItem): Paragraph[
       ({ text }) => new Paragraph({ text, numbering: { reference: BULLETS, level: 0 } }),
     ),
   ];
+}
+
+/** Floats at the top right, so the text beside it stays ordinary text. */
+function photoParagraph(data: Uint8Array): Paragraph {
+  return new Paragraph({
+    children: [
+      new ImageRun({
+        type: "jpg",
+        data,
+        transformation: { width: 113, height: 142 },
+        floating: {
+          horizontalPosition: {
+            relative: HorizontalPositionRelativeFrom.MARGIN,
+            align: HorizontalPositionAlign.RIGHT,
+          },
+          verticalPosition: { relative: VerticalPositionRelativeFrom.MARGIN, offset: 0 },
+          wrap: { type: TextWrappingType.SQUARE },
+        },
+      }),
+    ],
+  });
 }

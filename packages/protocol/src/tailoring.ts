@@ -41,6 +41,8 @@ export const Reason = z.discriminatedUnion("kind", [
   z.object({ kind: z.literal("NO_MATCH") }),
   /** Left out to keep the CV within this many pages. */
   z.object({ kind: z.literal("NO_ROOM"), pages: z.number() }),
+  /** This layout lists everything. */
+  z.object({ kind: z.literal("COMPLETE") }),
   /** The user decided. */
   z.object({ kind: z.literal("USER") }),
 ]);
@@ -64,13 +66,29 @@ export const CvPlan = z.object({
   unmetIds: z.array(id),
   /** Requirements the CV shows only something related for. */
   partlyIds: z.array(id),
-  maxPages: z.number(),
+  /** Null when the CV should be complete, however long. */
+  maxPages: z.number().nullable(),
 });
 export type CvPlan = z.infer<typeof CvPlan>;
 
-/** Classic starts with work, hybrid with skills. Both keep dated jobs. */
-export const CvLayout = z.enum(["classic", "hybrid"]);
+/** What each one means is in `core/cv-layouts.ts`. All keep dated jobs. */
+export const CvLayout = z.enum([
+  "classic",
+  "hybrid",
+  "student",
+  "technical",
+  "academic",
+  "europass",
+]);
 export type CvLayout = z.infer<typeof CvLayout>;
+
+/** Personal details for one CV. They count only where the country allows them. */
+export const CvExtras = z.object({
+  photo: z.boolean(),
+  birthDate: z.boolean(),
+  privacyLine: z.boolean(),
+});
+export type CvExtras = z.infer<typeof CvExtras>;
 
 /**
  * How the lines are built. XYZ: achieved X, measured by Y, by doing Z. CAR:

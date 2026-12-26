@@ -30,6 +30,7 @@ export const run = internalAction({
       overrides,
       wording,
       style = "auto",
+      layout = "classic",
     } = job.row;
     try {
       const { matcher, writer, reviewer } = job.scripted ? scripted() : claude();
@@ -41,6 +42,7 @@ export const run = internalAction({
         matches,
         overrides,
         country,
+        layout,
         now: madeOn,
       });
       const task = missingWriting({ plan, snapshot, brief, language: cvLanguage, wording, style });

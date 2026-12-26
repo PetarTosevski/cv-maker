@@ -27,6 +27,7 @@ import type * as lib_signInCode from "../lib/signInCode.js";
 import type * as lib_testMode from "../lib/testMode.js";
 import type * as lib_wordingParts from "../lib/wordingParts.js";
 import type * as makeCv from "../makeCv.js";
+import type * as photo from "../photo.js";
 import type * as profile from "../profile.js";
 import type * as questions from "../questions.js";
 import type * as readCv from "../readCv.js";
@@ -61,6 +62,7 @@ declare const fullApi: ApiFromModules<{
   "lib/testMode": typeof lib_testMode;
   "lib/wordingParts": typeof lib_wordingParts;
   makeCv: typeof makeCv;
+  photo: typeof photo;
   profile: typeof profile;
   questions: typeof questions;
   readCv: typeof readCv;

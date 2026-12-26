@@ -46,6 +46,13 @@ function publicArgs(ids: Ids): Record<string, Record<string, unknown>> {
     "cvs:make": { targetId: ids.target },
     "cvs:decide": { id: ids.cv, entryId: "x", decision: null },
     "cvs:setLayout": { id: ids.cv, layout: "hybrid" },
+    "cvs:setExtras": {
+      id: ids.cv,
+      extras: { photo: true, birthDate: false, privacyLine: false },
+    },
+    "photo:get": {},
+    "photo:save": { jpeg: new ArrayBuffer(8) },
+    "photo:remove": {},
     "cvs:setStyle": { id: ids.cv, style: "xyz" },
     "cvs:reword": { id: ids.cv, part: { kind: "summary" }, change: { kind: "original" } },
   };

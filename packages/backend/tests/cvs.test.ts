@@ -64,6 +64,7 @@ async function work(t: TestBackend, as: User, targetId: Id<"targets">) {
     matches,
     overrides,
     country,
+    layout: row.layout ?? "classic",
     now,
   });
   const task = missingWriting({
@@ -171,6 +172,21 @@ it("another style writes the lines again, except the ones the user settled", asy
   const texts = after.cv!.wording.statements.map(({ worded }) => worded.text);
   expect(texts).toHaveLength(cv!.wording.statements.length);
   expect(texts).toContain("My line");
+});
+
+it("an academic CV shows everything, wording only what is new", async () => {
+  const t = makeTest();
+  const { as, targetId, read } = await readyCv(t);
+  const { id } = await read();
+  await as.mutation(api.cvs.setLayout, { id, layout: "academic" });
+  expect((await read()).state.kind).toBe("working");
+  await work(t, as, targetId);
+  const { cv, layout } = await read();
+  expect(layout).toBe("academic");
+  expect(cv?.document.sections[0]?.items).toHaveLength(2);
+  await as.mutation(api.cvs.setLayout, { id, layout: "europass" });
+  expect((await read()).state.kind).toBe("ready");
+  expect((await read()).cv?.document.contactAsList).toBe(true);
 });
 
 it("says when the profile has changed, and changes nothing by itself", async () => {

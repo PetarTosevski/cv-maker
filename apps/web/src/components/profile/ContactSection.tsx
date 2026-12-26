@@ -6,6 +6,7 @@ import { useState } from "react";
 import { TextButton } from "@/components/TextButton";
 import { ContactForm } from "./ContactForm";
 import { ContactText } from "./ContactText";
+import { PhotoField } from "./PhotoField";
 import { Section } from "./Section";
 
 export function ContactSection({
@@ -40,6 +41,7 @@ export function ContactSection({
       ) : (
         <ContactText contact={contact} />
       )}
+      <PhotoField />
     </Section>
   );
 }

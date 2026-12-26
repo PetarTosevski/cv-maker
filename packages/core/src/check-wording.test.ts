@@ -88,3 +88,22 @@ it("sends every changed text to the reviewer, and nothing that is already refuse
   expect(claimsOf(draft, task).map(({ id }) => id)).toEqual(["summary", "e1", "s1", "s2"]);
   expect(claimsOf(withStatement("Up 40%"), task).map(({ id }) => id)).toEqual(["summary", "e1"]);
 });
+
+it("never translates the title of a publication", () => {
+  const publication: Entry = {
+    details: { kind: "publication", name: "За книгите", venue: "Современост" },
+    sources,
+    statements: [],
+  };
+  const heading = { id: "p", title: "About Books", place: "Sovremenost", location: "" };
+  const { headings } = checkWording(
+    { ...draft, headings: [heading] },
+    { ...task, entries: [{ id: "p", entry: publication }] },
+    [],
+  );
+  expect(headings[0]).toEqual({
+    id: "p",
+    title: { text: "За книгите", status: "original" },
+    place: { text: "Современост", status: "original" },
+  });
+});

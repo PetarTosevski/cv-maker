@@ -60,6 +60,14 @@ export const EntryDetails = z.discriminatedUnion("kind", [
     issuer: line(NAME).optional(),
     date: PartialDate.optional(),
   }),
+  z.object({
+    kind: z.literal("publication"),
+    name: line(500),
+    /** The journal, conference or publisher. */
+    venue: line(NAME).optional(),
+    date: PartialDate.optional(),
+    link: Link.optional(),
+  }),
 ]);
 export type EntryDetails = z.infer<typeof EntryDetails>;
 export const EntryKind = z.enum([
@@ -69,6 +77,7 @@ export const EntryKind = z.enum([
   "skill",
   "language",
   "certification",
+  "publication",
 ] satisfies EntryDetails["kind"][]);
 export type EntryKind = EntryDetails["kind"];
 

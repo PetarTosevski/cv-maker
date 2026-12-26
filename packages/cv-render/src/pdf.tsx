@@ -1,6 +1,7 @@
 /** The CV as a PDF: one column of real text, so hiring systems can read it. */
 import type { CvDocument, CvSection } from "@cv/core";
-import { Document, Font, Page, pdf, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { contactLines } from "./contact-lines.ts";
+import { Document, Font, Image, Page, pdf, StyleSheet, Text, View } from "@react-pdf/renderer";
 
 const FAMILY = "Liberation Sans";
 
@@ -24,6 +25,10 @@ const styles = StyleSheet.create({
   bullet: { flexDirection: "row", marginTop: 1.5 },
   dot: { width: 11 },
   bulletText: { flex: 1 },
+  top: { flexDirection: "row", justifyContent: "space-between", gap: 16 },
+  topText: { flex: 1 },
+  photo: { width: "30mm", height: "37.5mm", objectFit: "cover" },
+  privacyLine: { marginTop: 16, fontSize: 8, color: "#444444" },
 });
 
 export interface PdfFonts {
@@ -34,7 +39,7 @@ export interface PdfFonts {
 
 export async function renderPdf(
   cv: CvDocument,
-  { fonts, language }: { fonts: PdfFonts; language: string },
+  { fonts, language, photo }: { fonts: PdfFonts; language: string; photo?: string | undefined },
 ): Promise<{ blob: Blob; pages: number }> {
   Font.register({
     family: FAMILY,
@@ -61,9 +66,18 @@ export async function renderPdf(
             return "";
           }}
         />
-        {cv.name !== "" && <Text style={styles.name}>{cv.name}</Text>}
-        {cv.headline !== "" && <Text style={styles.headline}>{cv.headline}</Text>}
-        {cv.contact.length > 0 && <Text style={styles.contact}>{cv.contact.join(" | ")}</Text>}
+        <View style={styles.top}>
+          <View style={styles.topText}>
+            {cv.name !== "" && <Text style={styles.name}>{cv.name}</Text>}
+            {cv.headline !== "" && <Text style={styles.headline}>{cv.headline}</Text>}
+            {contactLines(cv).map((line) => (
+              <Text key={line} style={styles.contact}>
+                {line}
+              </Text>
+            ))}
+          </View>
+          {photo !== undefined && <Image style={styles.photo} src={photo} />}
+        </View>
         {cv.summary && (
           <View>
             <Text style={styles.sectionTitle}>{cv.summary.title}</Text>
@@ -73,6 +87,7 @@ export async function renderPdf(
         {cv.sections.map((section) => (
           <Section key={section.kind} section={section} />
         ))}
+        {cv.privacyLine !== null && <Text style={styles.privacyLine}>{cv.privacyLine}</Text>}
       </Page>
     </Document>,
   ).toBlob();

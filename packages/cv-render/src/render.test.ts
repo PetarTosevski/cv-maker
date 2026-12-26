@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { CvDocument } from "@cv/core";
 import { readCvFile } from "@cv/cv-import";
@@ -15,7 +16,14 @@ const ALPHABET = "АБВГДЃЕЖЗЅИЈКЛЉМНЊОПРСТЌУФХЦЧЏШ
 const macedonian: CvDocument = {
   name: "Елена Маркова",
   headline: "Специјалист за маркетинг",
-  contact: ["elena@example.com", "+389 70 000 001", "Скопје"],
+  contact: [
+    { label: "Е-пошта", value: "elena@example.com" },
+    { label: "Телефон", value: "+389 70 000 001" },
+    { label: "Место", value: "Скопје" },
+  ],
+  contactAsList: false,
+  photo: false,
+  privacyLine: null,
   summary: { title: "Профил", text: "Продавач со искуство во работа со клиенти." },
   sections: [
     {
@@ -103,4 +111,32 @@ it("names the file after the person and the job", () => {
   expect(fileName(macedonian, "Shop manager / Skopje?", "pdf")).toBe(
     "Елена Маркова - CV - Shop manager Skopje.pdf",
   );
+});
+
+it("can put the contact details under each other", async () => {
+  const { blob } = await renderPdf(
+    { ...macedonian, contactAsList: true },
+    { fonts, language: "mk" },
+  );
+  const text = await readCvFile(new Uint8Array(await blob.arrayBuffer()));
+  expect(text).toContain("Е-пошта: elena@example.com\nТелефон: +389 70 000 001\nМесто: Скопје");
+});
+
+describe("with a photo and a privacy line", () => {
+  const bytes = readFileSync(new URL("../fixtures/photo.jpg", import.meta.url));
+  const cv = { ...macedonian, photo: true, privacyLine: "Autorizzo il trattamento" };
+
+  it("the PDF holds the picture and stays readable", async () => {
+    const photo = `data:image/jpeg;base64,${bytes.toString("base64")}`;
+    const { blob, pages } = await renderPdf(cv, { fonts, language: "mk", photo });
+    expect(await expectReadable(blob)).toContain("Autorizzo il trattamento");
+    expect(pages).toBe(1);
+    const plain = await renderPdf(cv, { fonts, language: "mk" });
+    expect(blob.size).toBeGreaterThan(plain.blob.size + bytes.length / 2);
+  });
+
+  it("so does the Word file", async () => {
+    const blob = await renderDocx(cv, { language: "mk-MK", photo: new Uint8Array(bytes) });
+    expect(await expectReadable(blob)).toContain("Autorizzo il trattamento");
+  });
 });

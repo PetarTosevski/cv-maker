@@ -11,6 +11,7 @@ import { CoverageLists } from "./CoverageLists";
 import { CvPreview } from "./CvPreview";
 import { DecisionList } from "./DecisionList";
 import { DownloadBar } from "./DownloadBar";
+import { ExtrasChoice } from "./ExtrasChoice";
 import { LayoutChoice } from "./LayoutChoice";
 import { MakeButton } from "./MakeButton";
 import { StyleChoice } from "./StyleChoice";
@@ -93,6 +94,7 @@ function CvBody({ cv, job }: { cv: Cv; job: Parameters<typeof MakeButton>[0]["ta
       <CheckList cvId={cv.id} parts={doubts} />
       <LayoutChoice cvId={cv.id} layout={cv.layout} />
       <StyleChoice cvId={cv.id} style={cv.style} plan={plan} snapshot={cv.snapshot} />
+      <ExtrasChoice cvId={cv.id} country={cv.country} extras={cv.extras} snapshot={cv.snapshot} />
       <CvPreview document={document} />
       <DownloadBar
         document={document}

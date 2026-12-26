@@ -38,6 +38,9 @@ it("lists only the texts that are shown, next to the user's own words", () => {
     name: "Ana",
     headline: "",
     contact: [],
+    contactAsList: false,
+    photo: false,
+    privacyLine: null,
     summary: null,
     sections: [{ kind: "job" as const, title: "", inline: false, items }],
   };

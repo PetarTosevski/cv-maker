@@ -20,6 +20,8 @@ export function headingOf({ details }: Entry): Heading {
       return heading(details.qualification, details.institution, details.location);
     case "certification":
       return heading(details.name, details.issuer);
+    case "publication":
+      return heading(details.name, details.venue);
     case "project":
     case "skill":
     case "language":

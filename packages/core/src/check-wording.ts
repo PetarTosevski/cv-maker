@@ -21,10 +21,10 @@ export function claimsOf(draft: WritingDraft, task: WritingTask): Claim[] {
     if (isNew && newNumbers(text, [source]).length === 0) claims.push({ id, source, text });
   };
   if (task.summary) add(SUMMARY, allFacts(task), draft.summary);
-  for (const { id, heading } of headingsIn(task)) {
+  for (const { id, heading, fixed } of headingsIn(task)) {
     const { title, place, location } = heading;
     const worded = draft.headings.find((item) => item.id === id);
-    if (worded && needsTranslation(heading, task.language)) {
+    if (worded && !fixed && needsTranslation(heading, task.language)) {
       const source = [title, place, location].filter(Boolean).join(" | ");
       add(id, source, [worded.title, worded.place, worded.location].filter(Boolean).join(" | "));
     }
@@ -55,11 +55,12 @@ export function checkWording(
       : { text: written, status: "check", added: extra };
   };
 
-  const headings = headingsIn(task).map(({ id, heading }): WordedHeading => {
+  const headings = headingsIn(task).map(({ id, heading, fixed }): WordedHeading => {
     const { title, place, location } = heading;
-    const translated = needsTranslation(heading, task.language)
-      ? draft.headings.find((item) => item.id === id)
-      : undefined;
+    const translated =
+      !fixed && needsTranslation(heading, task.language)
+        ? draft.headings.find((item) => item.id === id)
+        : undefined;
     return {
       id,
       title: worded(id, title, translated?.title ?? ""),
@@ -85,11 +86,24 @@ export function checkWording(
   };
 }
 
-function headingsIn(task: WritingTask): { id: string; heading: Heading }[] {
-  const entries = task.entries.map(({ id, entry }) => ({ id, heading: headingOf(entry) }));
+interface NamedHeading {
+  id: string;
+  heading: Heading;
+  /** Stays as it is in every language. */
+  fixed: boolean;
+}
+
+function headingsIn(task: WritingTask): NamedHeading[] {
+  const entries = task.entries.map(({ id, entry }) => ({
+    id,
+    heading: headingOf(entry),
+    // A publication is found by its title, so that is never translated.
+    fixed: entry.details.kind === "publication",
+  }));
   if (task.contact === null) return entries;
   const { fullName, headline, location } = task.contact;
-  return [{ id: CONTACT, heading: heading(fullName, headline, location) }, ...entries];
+  const contact = { id: CONTACT, heading: heading(fullName, headline, location), fixed: false };
+  return [contact, ...entries];
 }
 
 /** Names already in the CV's alphabet stay exactly as the user has them. */

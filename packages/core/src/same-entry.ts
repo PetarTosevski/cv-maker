@@ -18,6 +18,7 @@ function identity(details: EntryDetails): string {
     case "skill":
     case "language":
     case "certification":
+    case "publication":
       return parts(details.name);
   }
 }

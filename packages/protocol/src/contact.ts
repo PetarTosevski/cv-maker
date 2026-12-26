@@ -1,10 +1,10 @@
 import { z } from "zod";
-import { line, Link } from "./fields.ts";
+import { FullDate, line, Link } from "./fields.ts";
 import type { FieldProblem } from "./problems.ts";
 
 /**
- * The top of a CV. Photo, date of birth and nationality are left out on
- * purpose: they arrive with the country rules, switched off by default.
+ * The top of a CV. The date of birth is shown only where it is usual and only if
+ * the user switches it on for that CV. It is never sent to the AI.
  */
 export const ContactDraft = z.object({
   fullName: line(200),
@@ -13,5 +13,6 @@ export const ContactDraft = z.object({
   phone: line(50).optional(),
   location: line(200).optional(),
   link: Link.optional(),
+  birthDate: FullDate.optional(),
 });
 export type ContactDraft = z.infer<typeof ContactDraft>;

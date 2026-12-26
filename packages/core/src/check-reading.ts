@@ -132,6 +132,11 @@ export function checkReading(
     ]);
   }
 
+  for (const { name, venue, date, link } of reading.publications) {
+    const details = { name: said(name), venue: said(venue), date: dated(date) };
+    add({ kind: "publication", ...details, link: webAddress(said(link)) }, [name]);
+  }
+
   const { fullName, headline, email, phone, location, link } = reading.contact;
   const contact = ContactDraft.safeParse(
     withoutEmpty({

@@ -62,6 +62,13 @@ it("a stored fact without a source is refused", () => {
 
 it("contact details need only a name", () => {
   expect(ContactDraft.safeParse({ fullName: "Ana" }).success).toBe(true);
+  const born = (birthDate: string) =>
+    ContactDraft.safeParse({ fullName: "Ana", birthDate }).success;
+  expect([born("1990-02-28"), born("1990-02-30"), born("12.03.1990")]).toEqual([
+    true,
+    false,
+    false,
+  ]);
   const result = ContactDraft.safeParse({ email: "ana" });
   expect(result.error?.issues.map((i) => i.message)).toEqual(["REQUIRED", "EMAIL_INVALID"]);
 });

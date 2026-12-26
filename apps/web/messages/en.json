@@ -61,7 +61,8 @@
     "project": "Projects",
     "skill": "Skills",
     "language": "Languages",
-    "certification": "Certificates"
+    "certification": "Certificates",
+    "publication": "Publications"
   },
   "Field": {
     "title": "Job title",
@@ -86,7 +87,10 @@
     "headline": "Professional title",
     "email": "Email",
     "phone": "Phone",
-    "optional": "optional"
+    "optional": "optional",
+    "venue": "Journal, conference or publisher",
+    "birthDate": "Date of birth",
+    "birthDateHint": "Only some countries expect it. It's off for every CV until you switch it on, and it's never sent to the AI."
   },
   "Problem": {
     "REQUIRED": "Fill this in.",
@@ -111,7 +115,9 @@
     "QUESTION_NOT_FOUND": "This was already answered, perhaps in another tab.",
     "NOTHING_TO_ASK": "There are no lines left to ask about.",
     "CV_TOO_LONG": "This is too long. Shorten it a little.",
-    "IMPORT_LIMIT": "You've done this 10 times today. Try again tomorrow, or type your details in below."
+    "IMPORT_LIMIT": "You've done this 10 times today. Try again tomorrow, or type your details in below.",
+    "DAY_INVALID": "Enter a real date.",
+    "PHOTO_INVALID": "We couldn't use that picture. Try another one."
   },
   "Import": {
     "title": "Import a CV",
@@ -174,11 +180,32 @@
     "jobTitle": "Job title",
     "employer": "Employer (optional)",
     "onePerLine": "One per line",
-    "applying": "{country}, CV in {language}"
+    "applying": "{country}, CV in {language}",
+    "languageNote": "We can write CVs in English and Macedonian for now. Check that the employer accepts one of them."
   },
   "Country": {
+    "AT": "Austria",
+    "BE": "Belgium",
+    "CH": "Switzerland",
+    "CZ": "Czech Republic",
+    "DE": "Germany",
+    "DK": "Denmark",
+    "ES": "Spain",
+    "FI": "Finland",
+    "FR": "France",
+    "GB": "United Kingdom",
+    "GR": "Greece",
+    "HR": "Croatia",
+    "IE": "Ireland",
+    "IS": "Iceland",
+    "IT": "Italy",
     "MK": "Macedonia",
-    "GB": "United Kingdom"
+    "NL": "Netherlands",
+    "NO": "Norway",
+    "PL": "Poland",
+    "PT": "Portugal",
+    "RS": "Serbia",
+    "SE": "Sweden"
   },
   "Language": {
     "en": "English",
@@ -238,10 +265,9 @@
     "removeNamed": "Remove: {text}",
     "partlyTitle": "What your CV shows only partly",
     "partlyIntro": "Your experience is related, but it isn't quite what they ask for. Be ready for questions about these.",
-    "layout": "Layout",
+    "layout": "Kind of CV",
     "classic": "Classic: work first",
     "hybrid": "Hybrid: skills first",
-    "layoutHint": "Hybrid suits a change of career. Both show your jobs with dates.",
     "pdf": "Download PDF",
     "docx": "Download Word",
     "creating": "Creating the file…",
@@ -255,7 +281,11 @@
     "car": "CAR: situation, action, result",
     "styleHint": "Changing the style writes the lines again. Lines you wrote or confirmed stay as they are.",
     "xyzMissing": "{count, plural, one {# line has} other {# lines have}} no number, so XYZ can't be used there.",
-    "xyzHelp": "Answer a few questions in your profile"
+    "xyzHelp": "Answer a few questions in your profile",
+    "student": "Student or graduate: education first",
+    "technical": "Technical: one page",
+    "academic": "Academic: everything, no limit",
+    "europass": "Europass style"
   },
   "Reason": {
     "PROVES": "It is your best proof of: {requirements}.",
@@ -268,7 +298,8 @@
     "ROOM": "This job doesn't ask for it, but there is room for it.",
     "NO_MATCH": "It doesn't support anything this job asks for, so the space goes to what does.",
     "NO_ROOM": "Something else shows the same, and the CV should stay within {pages, plural, one {# page} other {# pages}}.",
-    "USER": "You chose this."
+    "USER": "You chose this.",
+    "COMPLETE": "An academic CV lists everything."
   },
   "CvError": {
     "TAILOR_FAILED": "Something went wrong while making this CV. Try again.",
@@ -290,5 +321,36 @@
     "done": "There's nothing left to ask right now.",
     "failed": "We couldn't think of questions. Try again.",
     "added": "You told us: {answer}"
+  },
+  "LayoutHint": {
+    "classic": "The safest choice for most jobs. Newest work first.",
+    "hybrid": "Good for a change of career: your relevant skills come first, then your jobs with dates.",
+    "student": "Good when you have studied more than you have worked.",
+    "technical": "For software and engineering. Skills and projects stand out, and it stays on one page.",
+    "academic": "For research and teaching. Nothing is left out unless you choose to, and it can be as long as it needs to be.",
+    "europass": "The order public bodies in Europe are used to. This is our own design, not the official Europass form."
+  },
+  "Photo": {
+    "title": "Photo",
+    "intro": "Some countries expect one, others advise against it. It's off for every CV until you switch it on, and it's never sent to the AI.",
+    "choose": "Choose a photo",
+    "change": "Change photo",
+    "remove": "Remove photo",
+    "alt": "Your photo"
+  },
+  "Extras": {
+    "title": "Personal details for {country}",
+    "photo": "Show my photo",
+    "birthDate": "Show my date of birth",
+    "privacyLine": "Add the line about personal data",
+    "addPhoto": "Add a photo to your profile first",
+    "addBirthDate": "Add your date of birth to your profile first",
+    "expected": "Most employers there still expect this.",
+    "welcome": "Many employers there like to see this.",
+    "optional": "This is up to you there.",
+    "discouraged": "Advised against there, except for some jobs.",
+    "privacyIT": "The law doesn't require it, but many Italian employers still look for it.",
+    "privacyPL": "Poland's data protection authority says it isn't needed, but many employers still look for it. If the posting gives its own wording, use that instead.",
+    "none": "In this country, a CV shouldn't have a photo or your date of birth, so we leave them out."
   }
 }

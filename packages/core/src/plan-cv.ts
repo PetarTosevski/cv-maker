@@ -4,6 +4,7 @@
  * so the same facts always give the same CV and every reason is true.
  */
 import type {
+  CvLayout,
   CvPlan,
   Decision,
   Entry,
@@ -15,6 +16,7 @@ import type {
   TargetCountry,
 } from "@cv/protocol";
 import { COUNTRY_RULES } from "./country-rules.ts";
+import { CV_LAYOUTS } from "./cv-layouts.ts";
 import { fitPages } from "./fit-pages.ts";
 import { compareEntries } from "./entry-order.ts";
 import { longestUncovered, month, periodOf, type Period } from "./timeline.ts";
@@ -25,6 +27,7 @@ export interface PlanInput {
   matches: Match[];
   overrides: Overrides;
   country: TargetCountry;
+  layout: CvLayout;
   /** Today, as an ISO date. */
   now: string;
 }
@@ -41,6 +44,7 @@ const FEW_SKILLS = 6;
 
 export function planCv(input: PlanInput): CvPlan {
   const { entries, requirements, now } = input;
+  const layout = CV_LAYOUTS[input.layout];
   const evidence = new Evidence(entries, requirements, input.matches);
   const sorted = [...entries].sort((a, b) => compareEntries(a.entry.details, b.entry.details));
   const chosen = new Map(input.overrides.map(({ entryId, decision }) => [entryId, decision]));
@@ -50,15 +54,26 @@ export function planCv(input: PlanInput): CvPlan {
     const decision = chosen.get(item.id);
     items.set(
       item.id,
-      decision === undefined ? decide(item, evidence, now) : byUser(item, decision, evidence),
+      decision !== undefined
+        ? byUser(item, decision, evidence, layout.complete)
+        : layout.complete
+          ? inFull(item, evidence)
+          : decide(item, evidence, now),
     );
+  }
+  if (layout.complete) {
+    const all = sorted.flatMap(({ id }) => items.get(id) ?? []);
+    return { items: all, ...evidence.missingFrom(all), maxPages: null };
   }
   keepLatestJob(sorted, items);
   closeGaps(sorted, items, now);
   addSkills(sorted, items);
 
   const years = yearsOfWork(entries, now);
-  const maxPages = COUNTRY_RULES[input.country].maxPages(years);
+  const maxPages = Math.min(
+    COUNTRY_RULES[input.country].maxPages(years),
+    layout.maxPages ?? Infinity,
+  );
   const plan = fitPages(
     sorted.flatMap(({ id }) => items.get(id) ?? []),
     entries,
@@ -88,7 +103,7 @@ function decide(item: Item, evidence: Evidence, now: string): PlanItem {
   const supported = evidence.supportedBy(id);
   const [first] = supported;
   if (first === undefined) return show(item, "drop", { kind: "NO_MATCH" }, evidence, 0);
-  if (kind === "skill" || kind === "certification") {
+  if (kind === "skill" || kind === "certification" || kind === "publication") {
     // One line at most, so there is nothing to shorten.
     return show(item, "keep", { kind: "PROVES", requirementIds: supported }, evidence, 0);
   }
@@ -97,7 +112,29 @@ function decide(item: Item, evidence: Evidence, now: string): PlanItem {
   return show(item, "shorten", reason, evidence, LIMIT.repeated);
 }
 
-function byUser(item: Item, decision: Decision, evidence: Evidence): PlanItem {
+/** Everything, in the user's own order: what a complete CV is for. */
+function inFull(item: Item, evidence: Evidence): PlanItem {
+  const best = evidence.bestFor(item.id).filter((id) => evidence.isStrong(item.id, id));
+  const reason: Reason =
+    best.length > 0 ? { kind: "PROVES", requirementIds: best } : { kind: "COMPLETE" };
+  return {
+    entryId: item.id,
+    decision: "keep",
+    reason,
+    statementIds: item.entry.statements.map(({ id }) => id),
+    leftOut: [],
+  };
+}
+
+function byUser(
+  item: Item,
+  decision: Decision,
+  evidence: Evidence,
+  complete: boolean | undefined,
+): PlanItem {
+  if (complete && decision === "keep") {
+    return { ...inFull(item, evidence), reason: { kind: "USER" } };
+  }
   const limit = { keep: LIMIT.proves, shorten: LIMIT.repeated, drop: 0 }[decision];
   return show(item, decision, { kind: "USER" }, evidence, limit, limit);
 }

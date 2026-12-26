@@ -65,6 +65,15 @@ export const ENTRY_FORMS: Record<EntryKind, EntryFormSpec> = {
     ],
     statements: false,
   },
+  publication: {
+    fields: [
+      { name: "name", type: "text", required: true },
+      { name: "venue", type: "text" },
+      { name: "date", type: "date" },
+      { name: "link", type: "text" },
+    ],
+    statements: false,
+  },
 };
 
 /** The sections of the profile, in the order they are shown. */

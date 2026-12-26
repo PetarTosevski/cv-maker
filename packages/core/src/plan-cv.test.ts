@@ -47,6 +47,7 @@ function plan(entries: PlanInput["entries"], matches: string[], more: Partial<Pl
     matches: matches.map(match),
     overrides: [],
     country: "GB",
+    layout: "classic",
     now: "2026-12-25",
     ...more,
   });
@@ -192,5 +193,31 @@ describe("length", () => {
     expect(plan(entries, matches, { country: "MK" }).maxPages).toBe(1);
     const older = [...entries, job("old", "2010", "2014")];
     expect(plan(older, matches, { country: "MK" }).maxPages).toBe(2);
+  });
+});
+
+describe("layouts", () => {
+  const entries = [
+    job("now", "2021-01", null, ["Sold", "Swept"]),
+    job("side", "2022-01", "2022-12", ["Walked dogs"]),
+  ];
+
+  it("an academic CV lists everything in the user's order, with no limit", () => {
+    const { items, item, maxPages } = plan(entries, ["sales<now.0"], { layout: "academic" });
+    expect(maxPages).toBeNull();
+    expect(items.every(({ decision }) => decision === "keep")).toBe(true);
+    expect(item("now").statementIds).toEqual(["now.0", "now.1"]);
+    expect(item("side").reason).toEqual({ kind: "COMPLETE" });
+  });
+
+  it("the user can still leave something out of an academic CV", () => {
+    const overrides = [{ entryId: "side", decision: "drop" as const }];
+    const { item } = plan(entries, [], { layout: "academic", overrides });
+    expect(item("side")).toMatchObject({ decision: "drop", reason: { kind: "USER" } });
+  });
+
+  it("a technical CV stays on one page where two are allowed", () => {
+    expect(plan(entries, [], { layout: "technical" }).maxPages).toBe(1);
+    expect(plan(entries, [], { layout: "student" }).maxPages).toBe(2);
   });
 });

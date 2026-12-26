@@ -11,13 +11,14 @@ import { useSave } from "@/lib/use-save";
 
 export function LayoutChoice({ cvId, layout }: { cvId: Id<"tailoredCvs">; layout: CvLayout }) {
   const t = useTranslations("Cv");
+  const tHint = useTranslations("LayoutHint");
   const tProblem = useTranslations("Problem");
   const setLayout = useMutation(api.cvs.setLayout);
   const { busy, error, save } = useSave(() => undefined, { reuse: true });
   return (
     <ChoiceField
       label={t("layout")}
-      hint={t("layoutHint")}
+      hint={tHint(layout)}
       value={layout}
       options={CvLayout.options.map((value) => ({ value, label: t(value) }))}
       busy={busy}

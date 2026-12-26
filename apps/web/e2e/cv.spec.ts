@@ -73,8 +73,12 @@ test("makes a CV for a job, explains it, and lets the user overrule it", async (
   await wording.getByRole("button", { name: "Save" }).click();
   await expect(cv.getByText("Marketer who knows shops.")).toBeVisible();
 
-  await page.getByLabel("Layout").selectOption("Hybrid: skills first");
+  await page.getByLabel("Kind of CV").selectOption("Hybrid: skills first");
   await expect(cv.getByRole("heading", { level: 3 }).nth(1)).toHaveText("Skills");
+  await page.getByLabel("Kind of CV").selectOption("Europass style");
+  await expect(cv.getByText("Email: elena.markova@example.com")).toBeVisible();
+  await page.getByLabel("Kind of CV").selectOption("Hybrid: skills first");
+  await expect(cv.getByText("Email: elena.markova@example.com")).toBeHidden();
   for (const kind of ["PDF", "Word"]) {
     const text = await downloadedText(page, `Download ${kind}`);
     expect(text).toContain("Marketer who knows shops.");

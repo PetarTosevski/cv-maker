@@ -1,5 +1,7 @@
-import type { CvPlan, Entry, ProfileSnapshot } from "@cv/protocol";
+import { NO_EXTRAS } from "./extras.ts";
+import { EntryKind, type CvPlan, type Entry, type ProfileSnapshot } from "@cv/protocol";
 import { expect, it } from "vitest";
+import { CV_LAYOUTS } from "./cv-layouts.ts";
 import {
   buildCv,
   checkWording,
@@ -53,6 +55,8 @@ const parts: CvParts = {
   wording: null,
   layout: "classic",
   style: "auto",
+  country: "GB",
+  extras: NO_EXTRAS,
 };
 const written = () => {
   const heading = (id: string, title: string, place = "", location = "") => ({
@@ -83,7 +87,13 @@ it("puts the CV together in its own language", () => {
   expect(buildCv({ ...parts, wording: written() })).toEqual({
     name: "Elena Markova",
     headline: "",
-    contact: ["elena@example.com", "Skopje"],
+    contact: [
+      { label: "Email", value: "elena@example.com" },
+      { label: "Location", value: "Skopje" },
+    ],
+    contactAsList: false,
+    photo: false,
+    privacyLine: null,
     summary: { title: "Profile", text: "Shop assistant." },
     sections: [
       {
@@ -134,6 +144,28 @@ it("the hybrid layout starts with skills and still shows the dated jobs", () => 
     buildCv({ ...withSkill, layout }).sections.map(({ kind }) => kind);
   expect(kinds("classic")).toEqual(["job", "skill", "language"]);
   expect(kinds("hybrid")).toEqual(["skill", "job", "language"]);
+  expect(kinds("europass")).toEqual(["job", "language", "skill"]);
+});
+
+it("shows personal details only when switched on and allowed in the country", () => {
+  const born = { ...snapshot, contact: { ...snapshot.contact!, birthDate: "1990-03-12" } };
+  const all = { photo: true, birthDate: true, privacyLine: true };
+  const cv = (country: CvParts["country"], extras = all) =>
+    buildCv({ ...parts, snapshot: born, country, extras });
+  const birthDate = { label: "Date of birth", value: "Date of birth: 12 March 1990" };
+  expect(cv("IT").photo).toBe(true);
+  expect(cv("IT").privacyLine).toMatch(/^Autorizzo/);
+  expect(cv("IT").contact).toContainEqual(birthDate);
+  expect(cv("IT", NO_EXTRAS)).toMatchObject({ photo: false, privacyLine: null });
+  expect(cv("IT", NO_EXTRAS).contact).not.toContainEqual(birthDate);
+  expect(cv("GB")).toMatchObject({ photo: false, privacyLine: null });
+  expect(cv("GB").contact).not.toContainEqual(birthDate);
+});
+
+it("every layout has a place for every kind of entry", () => {
+  for (const { sections } of Object.values(CV_LAYOUTS)) {
+    expect([...sections].sort()).toEqual([...EntryKind.options].sort());
+  }
 });
 
 it("later asks only for what is new, and keeps what the user confirmed", () => {

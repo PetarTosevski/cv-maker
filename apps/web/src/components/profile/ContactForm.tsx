@@ -17,7 +17,12 @@ const FIELDS = [
   { name: "phone", autoComplete: "tel" },
   { name: "location", autoComplete: "off" },
   { name: "link", autoComplete: "url" },
-] as const;
+  { name: "birthDate", autoComplete: "bday", type: "date" },
+] as const satisfies readonly {
+  name: keyof ContactDraft;
+  autoComplete: string;
+  type?: string;
+}[];
 
 export function ContactForm({
   values,
@@ -49,14 +54,16 @@ export function ContactForm({
 
   return (
     <form onSubmit={submit} noValidate aria-label={t("contact")} className="max-w-xl pb-6">
-      {FIELDS.map(({ name, autoComplete }) => {
+      {FIELDS.map(({ name, autoComplete, ...field }) => {
         const problem = problems[name];
         return (
           <TextField
             key={name}
             label={name === "fullName" ? tField(name) : `${tField(name)} (${tField("optional")})`}
             problem={problem && tProblem(problem)}
+            hint={name === "birthDate" ? tField("birthDateHint") : undefined}
             name={name}
+            {...field}
             autoComplete={autoComplete}
             defaultValue={values[name]}
             required={name === "fullName"}

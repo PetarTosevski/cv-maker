@@ -54,5 +54,13 @@ export const CvReading = z.object({
       date: z.string().describe("YYYY-MM, or YYYY, or empty"),
     }),
   ),
+  publications: z.array(
+    z.object({
+      name: z.string().describe("The title of the publication"),
+      venue: z.string().describe("The journal, conference or publisher"),
+      date: z.string().describe("YYYY-MM, or YYYY, or empty"),
+      link: z.string(),
+    }),
+  ),
 });
 export type CvReading = z.infer<typeof CvReading>;

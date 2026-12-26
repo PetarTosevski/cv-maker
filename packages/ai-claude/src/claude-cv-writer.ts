@@ -22,7 +22,7 @@ Statements: write each one as a CV line in the CV's language.
 - Build each line as the style below says.
 - One sentence, under 25 words, plain and natural, as a native speaker would write it. No empty words such as "successfully" or "dynamic". If the source is already good, change little.
 
-Headings: for each entry and for the contact, give title, place and location in the CV's language. Translate job titles, degrees and names of skills and languages with their usual equivalents. Keep brand and product names as they are. Write names of people, companies and towns in the CV's alphabet. Leave empty what the source doesn't have.
+Headings: for each entry and for the contact, give title, place and location in the CV's language. Translate job titles, degrees and names of skills and languages with their usual equivalents. Keep brand and product names, and titles of publications, as they are. Write names of people, companies and towns in the CV's alphabet. Leave empty what the source doesn't have.
 
 Summary: two or three sentences for the top of the CV, about what in the experience fits this job best, without "I" and without numbers. Leave it empty if it isn't asked for.`;
 

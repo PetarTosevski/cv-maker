@@ -96,6 +96,7 @@ function useReason(entries: Map<string, Entry>, brief: TargetBrief) {
       case "ALWAYS":
       case "ROOM":
       case "NO_MATCH":
+      case "COMPLETE":
       case "USER":
         return t(reason.kind);
     }

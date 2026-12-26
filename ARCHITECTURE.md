@@ -45,3 +45,7 @@ Imports point one way: `protocol` <- `core` <- adapters <- hosts.
 | 2026-12-26 | Writing styles | Automatic, Google XYZ and CAR, per CV. XYZ is used only where the user gave a number, and the page says where there is none. Changing the style keeps lines the user wrote or confirmed |
 | 2026-12-26 | Questions | Claude asks about lines without a number and never suggests one (digits it adds are refused). The answer is stored beside the line as a source, so a CV may use it |
 | 2026-12-26 | No CV yet | People can write freely about themselves; the same check and review as for an uploaded CV applies |
+| 2026-12-26 | Kinds of CV | Classic, Hybrid, Student, Technical (one page), Academic (complete, no limit) and Europass-style (own design). One row each in `core/cv-layouts.ts`; publications are a kind of entry |
+| 2026-12-26 | Countries | 22, one row each in `core/country-rules.ts` with sources and the day they were read. Where official sources disagree, the newer or more cautious one is followed |
+| 2026-12-26 | Photo, birth date, privacy line | Off for every CV until switched on, offered only where the country allows them, never sent to the AI. The browser shrinks the photo and drops its hidden data; it is stored in the database because file storage links work for anyone |
+| 2026-12-26 | Local backend version | Pinned in `packages/backend/package.json`, so starting it needs no internet |

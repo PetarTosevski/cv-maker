@@ -57,6 +57,7 @@ export const sampleReading: CvReading = {
     { name: "English", level: "C1" },
   ],
   certifications: [],
+  publications: [],
 };
 
 /** The text of that CV. */

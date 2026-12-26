@@ -7,6 +7,8 @@ import type {
   TargetBrief,
   Wording,
   WritingStyle,
+  CvExtras,
+  TargetCountry,
 } from "@cv/protocol";
 import { CONTACT } from "./check-wording.ts";
 import type { WritingTask } from "./wording-ports.ts";
@@ -19,10 +21,14 @@ export interface CvParts {
   wording: Wording | null;
   layout: CvLayout;
   style: WritingStyle;
+  country: TargetCountry;
+  extras: CvExtras;
 }
 
 /** Null when everything the plan shows has its wording. */
-export function missingWriting(parts: Omit<CvParts, "layout">): WritingTask | null {
+export function missingWriting(
+  parts: Omit<CvParts, "layout" | "country" | "extras">,
+): WritingTask | null {
   const { plan, snapshot, brief, language, wording, style } = parts;
   const hasHeading = new Set(wording?.headings.map(({ id }) => id));
   const hasStatement = new Set(wording?.statements.map(({ id }) => id));

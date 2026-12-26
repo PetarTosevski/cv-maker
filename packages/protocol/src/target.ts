@@ -7,7 +7,30 @@ export const CvLanguage = z.enum(["en", "mk"]);
 export type CvLanguage = z.infer<typeof CvLanguage>;
 
 /** Where the user is applying (ISO 3166-1 alpha-2). Sets CV conventions, never the language. */
-export const TargetCountry = z.enum(["MK", "GB"]);
+export const TargetCountry = z.enum([
+  "AT",
+  "BE",
+  "CH",
+  "CZ",
+  "DE",
+  "DK",
+  "ES",
+  "FI",
+  "FR",
+  "GB",
+  "GR",
+  "HR",
+  "IE",
+  "IS",
+  "IT",
+  "MK",
+  "NL",
+  "NO",
+  "PL",
+  "PT",
+  "RS",
+  "SE",
+]);
 export type TargetCountry = z.infer<typeof TargetCountry>;
 
 /** The longest posting accepted: several full pages. */

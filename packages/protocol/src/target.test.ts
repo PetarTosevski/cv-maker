@@ -2,9 +2,9 @@ import { describe, expect, it } from "vitest";
 import { CvLanguage, TargetCountry } from "./index.ts";
 
 describe("target settings", () => {
-  it("accepts the wave 1 languages and countries", () => {
+  it("accepts the languages and countries the app covers", () => {
     expect(CvLanguage.options).toEqual(["en", "mk"]);
-    expect(TargetCountry.options).toEqual(["MK", "GB"]);
+    expect(TargetCountry.options).toHaveLength(22);
   });
 
   it("refuses codes that are not supported", () => {

@@ -17,6 +17,15 @@ export const PartialDate = z
   .string()
   .regex(/^(19|20)\d{2}(-(0[1-9]|1[0-2]))?$/, problem("DATE_INVALID"));
 
+/** A whole day, `1990-03-12`, that really exists. */
+export const FullDate = z
+  .string()
+  .regex(/^(19|20)\d{2}-\d{2}-\d{2}$/, problem("DAY_INVALID"))
+  .refine((day) => {
+    const date = new Date(`${day}T00:00:00Z`);
+    return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(day);
+  }, problem("DAY_INVALID"));
+
 export const Link = z
   .string()
   .max(500, problem("TOO_LONG"))

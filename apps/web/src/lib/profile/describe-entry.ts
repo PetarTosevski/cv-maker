@@ -36,6 +36,12 @@ export function describeEntry(details: EntryDetails, present: string): EntrySumm
         place: filled(details.issuer),
         dates: details.date === undefined ? "" : writeDate(details.date),
       };
+    case "publication":
+      return {
+        name: details.name,
+        place: filled(details.venue, details.link),
+        dates: details.date === undefined ? "" : writeDate(details.date),
+      };
     case "skill":
     case "language":
       return { name: details.name, place: [], dates: "" };

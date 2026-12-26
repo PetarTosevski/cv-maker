@@ -4,8 +4,8 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "CONVEX_AGENT_MODE=anonymous convex dev --local-cloud-port 3230 --local-site-port 3231",
-    "deploy:local": "CONVEX_AGENT_MODE=anonymous convex dev --once --tail-logs disable --local-cloud-port 3230 --local-site-port 3231",
+    "dev": "CONVEX_AGENT_MODE=anonymous convex dev --local-backend-version precompiled-2026-12-21-26984c6 --local-cloud-port 3230 --local-site-port 3231",
+    "deploy:local": "CONVEX_AGENT_MODE=anonymous convex dev --once --tail-logs disable --local-backend-version precompiled-2026-12-21-26984c6 --local-cloud-port 3230 --local-site-port 3231",
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {

@@ -1,8 +1,11 @@
 /** The finished CV as plain content. The preview and every export show this same document. */
-import type { CvLayout, Entry, EntryKind, WordedHeading } from "@cv/protocol";
+import type { Entry, EntryKind, WordedHeading } from "@cv/protocol";
 import { CONTACT } from "./check-wording.ts";
+import { COUNTRY_RULES } from "./country-rules.ts";
 import { CV_LABELS, type CvLabels } from "./cv-labels.ts";
+import { CV_LAYOUTS } from "./cv-layouts.ts";
 import { compareEntries } from "./entry-order.ts";
+import { allowedExtras, writeDay } from "./extras.ts";
 import { headingOf } from "./heading.ts";
 import type { CvParts } from "./writing-task.ts";
 
@@ -26,16 +29,17 @@ export interface CvSection {
 export interface CvDocument {
   name: string;
   headline: string;
-  contact: string[];
+  contact: { label: string; value: string }[];
+  /** Whether the contact details stand under each other with their labels. */
+  contactAsList: boolean;
   summary: { title: string; text: string } | null;
   sections: CvSection[];
+  /** Whether the photo belongs on it. The picture itself is never part of the document. */
+  photo: boolean;
+  /** The line about personal data at the very end. */
+  privacyLine: string | null;
 }
 
-/** The order of the sections in each layout. To add a layout, add its row. */
-const LAYOUTS: Record<CvLayout, readonly EntryKind[]> = {
-  classic: ["job", "education", "project", "certification", "skill", "language"],
-  hybrid: ["skill", "job", "project", "education", "certification", "language"],
-};
 const INLINE: readonly EntryKind[] = ["skill", "language"];
 
 export function buildCv({
@@ -44,11 +48,20 @@ export function buildCv({
   language,
   wording,
   layout,
+  country,
+  extras,
 }: Omit<CvParts, "style">): CvDocument {
   const labels = CV_LABELS[language];
+  const shows = allowedExtras(extras, country);
+  const birthDate = shows.birthDate ? snapshot.contact?.birthDate : undefined;
   const headings = new Map(wording?.headings.map((item) => [item.id, item]));
   const texts = new Map(wording?.statements.map(({ id, worded }) => [id, worded.text]));
   const decided = new Map(plan.items.map((item) => [item.entryId, item]));
+
+  const contactAsList = CV_LAYOUTS[layout].contact === "list";
+  // On one line with the rest, a bare date would not say what it is.
+  const bornOn = (day: string) =>
+    (contactAsList ? "" : `${labels.contact.birthDate}: `) + writeDay(day, language);
 
   const itemOf = (id: string, entry: Entry): CvItem => {
     const { title, place, location } = named(headings.get(id), headingOf(entry));
@@ -79,11 +92,18 @@ export function buildCv({
   return {
     name: top?.title ?? "",
     headline: top?.place ?? "",
-    contact: [contact?.email, contact?.phone, top?.location, contact?.link].filter(
-      (line) => line !== undefined && line !== "",
-    ) as string[],
+    contact: [
+      { label: labels.contact.email, value: contact?.email ?? "" },
+      { label: labels.contact.phone, value: contact?.phone ?? "" },
+      { label: labels.contact.location, value: top?.location ?? "" },
+      { label: labels.contact.link, value: contact?.link ?? "" },
+      { label: labels.contact.birthDate, value: birthDate ? bornOn(birthDate) : "" },
+    ].filter(({ value }) => value !== ""),
+    photo: shows.photo,
+    privacyLine: shows.privacyLine ? (COUNTRY_RULES[country].privacyLine ?? null) : null,
+    contactAsList,
     summary: wording?.summary ? { title: labels.summary, text: wording.summary.text } : null,
-    sections: LAYOUTS[layout].flatMap((kind) => {
+    sections: CV_LAYOUTS[layout].sections.flatMap((kind) => {
       const items = shown
         .filter(({ entry }) => entry.details.kind === kind)
         .map(({ id, entry }) => itemOf(id, entry));
@@ -111,7 +131,9 @@ function withLevel(title: string, details: Entry["details"], labels: CvLabels): 
 
 function datesOf(details: Entry["details"], labels: CvLabels): string {
   const write = (date: string | undefined) => date?.split("-").reverse().join("/");
-  if (details.kind === "certification") return write(details.date) ?? "";
+  if (details.kind === "certification" || details.kind === "publication") {
+    return write(details.date) ?? "";
+  }
   if (!("start" in details)) return "";
   const end = details.current ? labels.present : write(details.end);
   return [write(details.start), end].filter(Boolean).join(" – ");
