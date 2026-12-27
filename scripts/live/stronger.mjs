@@ -9,19 +9,30 @@ import process from "node:process";
 import { setTimeout as sleep } from "node:timers/promises";
 import { api, signIn } from "./sign-in.mjs";
 
+// Each answer goes to the questions it fits; the rest are left blank, as "I don't know".
 const LINES = [
   {
     language: "en",
     title: "QA Engineer",
     text: "Handled nightly tests",
-    // In this order, whatever is asked: some facts, one "not me", then nothing.
-    answers: ["about 300", "a colleague from devops looked after the servers", "", "every night"],
+    answers: [
+      [/how many|roughly/i, "about 300"],
+      [
+        /who|yours|someone else/i,
+        "a colleague from devops looked after the servers, I fixed the tests",
+      ],
+      [/fail|pass|morning/i, "a few failed most nights"],
+    ],
   },
   {
     language: "mk",
     title: "Шеф на сала",
     text: "Ги распоредував смените",
-    answers: ["околу 12 келнери", "", "порано имаше многу замени, сега ретко", ""],
+    // Says that something changed, but not who changed it: the line must not claim it.
+    answers: [
+      [/колку (луѓе|вработени|келнери)/i, "околу 12 келнери"],
+      [/откаже|замен|промен/i, "порано имаше многу замени, сега ретко"],
+    ],
   },
 ];
 
@@ -41,11 +52,10 @@ for (const { language, title, text, answers } of LINES) {
   const statementId = entries.find(({ id }) => id === entryId).entry.statements[0].id;
   await client.mutation(api.interviews.start, { entryId, statementId, cvId: null, language });
   console.log(`\n=== ${text}`);
-  const left = [...answers];
   let state = await settled();
   while (state.kind === "asking") {
     const given = state.questions.map(({ id, question }) => {
-      const answer = left.shift() ?? "";
+      const answer = answers.find(([about]) => about.test(question))?.[1] ?? "";
       console.log(`  ? ${question}\n  > ${answer || "(doesn't know)"}`);
       return { id, answer };
     });
