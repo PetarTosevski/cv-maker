@@ -25,6 +25,7 @@ export const exportProfile = userQuery({
     entries: v.array(v.any()),
     photo: v.union(v.bytes(), v.null()),
     questions: v.array(v.any()),
+    lineInterview: v.array(v.any()),
     unfinishedImport: v.any(),
     jobs: v.array(
       v.object({
@@ -37,7 +38,9 @@ export const exportProfile = userQuery({
     ),
   }),
   handler: async (ctx) => {
-    const mine = <T extends "profilePhotos" | "profileQuestions" | "cvImports">(table: T) =>
+    const mine = <T extends "profilePhotos" | "profileQuestions" | "lineInterviews" | "cvImports">(
+      table: T,
+    ) =>
       ctx.db
         .query(table)
         .withIndex("by_owner", (q) => q.eq("ownerId", ctx.userId as never))
@@ -55,6 +58,7 @@ export const exportProfile = userQuery({
       entries: entries.map(({ entry }) => entry),
       photo: (await mine("profilePhotos"))?.jpeg ?? null,
       questions: (await mine("profileQuestions"))?.questions ?? [],
+      lineInterview: (await mine("lineInterviews"))?.asked ?? [],
       unfinishedImport: imported?.state.kind === "ready" ? imported.state.proposal : null,
       jobs: targets.map(({ country, cvLanguage, input, link, state }) => ({
         country,

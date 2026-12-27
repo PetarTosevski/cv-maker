@@ -87,6 +87,7 @@ export function ReasonRow({
                 <WordedRow
                   key={part.key}
                   cvId={cvId}
+                  row={row}
                   part={part}
                   open={picked && selected.part === part.key}
                 />

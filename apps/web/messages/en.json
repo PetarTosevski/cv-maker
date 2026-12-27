@@ -492,5 +492,26 @@
     "reasons": "Reasons",
     "job": "The job",
     "settings": "Settings"
+  },
+  "Stronger": {
+    "start": "Make this stronger",
+    "startNamed": "Make this stronger: {text}",
+    "working": "Working on it…",
+    "intro": "Answer what you know, in a few words. Leave the rest empty and it won't be in the line.",
+    "followUp": "Thank you. One last thing, if you know it:",
+    "needOne": "Answer at least one question.",
+    "privacy": "The line and your answers are sent to Claude, an AI service from Anthropic.",
+    "continue": "Continue",
+    "cancel": "Cancel",
+    "suggestion": "Here is a stronger line, made only from what you told us. Change anything you like.",
+    "newLine": "New line",
+    "checkFirst": "This may say more than you told us. Change it if it isn't true.",
+    "answersStay": "Your answers are kept beside the line either way, so your next CVs can use them.",
+    "use": "Use this line",
+    "keep": "Keep my old line",
+    "nothing": "We have nothing better to suggest for this line.",
+    "close": "Close",
+    "failed": "That didn't work. Your answers so far are not lost.",
+    "retry": "Try again"
   }
 }

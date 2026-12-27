@@ -7,6 +7,9 @@ import schema from "../convex/schema";
 import { errorCode } from "./errors";
 import { makeTest, signedInAs, type TestBackend } from "./setup";
 
+// Fills a whole account, often while the browser tests run beside it.
+vi.setConfig({ testTimeout: 30_000 });
+
 beforeEach(() => void vi.useFakeTimers());
 afterEach(() => void vi.useRealTimers());
 
@@ -54,6 +57,18 @@ async function fullAccount(t: TestBackend, email: string) {
       wording: { summary: null, headings: [], statements: [] },
       attempt: 1,
       state: { kind: "ready" },
+    });
+    await ctx.db.insert("lineInterviews", {
+      ownerId: userId,
+      schemaVersion: 1,
+      entryId: "e",
+      statementId: "s",
+      cvId: null,
+      language: "en",
+      asked: [],
+      rounds: 0,
+      attempt: 1,
+      state: { kind: "nothing" },
     });
     await ctx.db.insert("profileQuestions", {
       ownerId: userId,

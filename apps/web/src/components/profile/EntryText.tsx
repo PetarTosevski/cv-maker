@@ -1,15 +1,19 @@
 import type { EntryDraft } from "@cv/protocol";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
 import { describeEntry } from "@/lib/profile/describe-entry";
 
 /** One entry as text: what, where, when, and what was done there. */
 export function EntryText({
   draft: { details, statements },
   answers,
+  action,
 }: {
   draft: EntryDraft;
   /** What the user added about each statement when asked. */
   answers?: ReadonlyMap<string, string[]>;
+  /** What can be done with a statement, by its place in the list. */
+  action?: (index: number) => ReactNode;
 }) {
   const t = useTranslations("Profile");
   const tField = useTranslations("Field");
@@ -24,7 +28,7 @@ export function EntryText({
       {facts.length > 0 && <p className="text-ink-quiet">{facts.join(" · ")}</p>}
       {statements.length > 0 && (
         <ul className="mt-2 list-disc space-y-1 pl-5">
-          {statements.map((text) => (
+          {statements.map((text, index) => (
             <li key={text}>
               {text}
               {answers?.get(text)?.map((answer) => (
@@ -32,6 +36,7 @@ export function EntryText({
                   {tQuestions("added", { answer })}
                 </span>
               ))}
+              {action?.(index)}
             </li>
           ))}
         </ul>

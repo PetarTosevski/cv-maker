@@ -9,6 +9,7 @@ export const OWNED_TABLES = [
   "profileContacts",
   "profilePhotos",
   "profileQuestions",
+  "lineInterviews",
   "cvImports",
   "targets",
   "tailoredCvs",

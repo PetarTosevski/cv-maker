@@ -1,9 +1,10 @@
 import { CONTACT, type CvWriter, type WritingDraft, type WritingTask } from "@cv/core";
-import type { CvLanguage, WritingStyle } from "@cv/protocol";
+import type { CvLanguage } from "@cv/protocol";
 import { z } from "zod";
 import type { Claude } from "./ask.ts";
 import { describeEntries } from "./describe-entries.ts";
 import { Refs } from "./refs.ts";
+import { STYLE } from "./writing-style.ts";
 
 const LANGUAGE: Record<CvLanguage, string> = { en: "British English", mk: "Macedonian (Cyrillic)" };
 
@@ -25,15 +26,6 @@ Statements: write each one as a CV line in the CV's language.
 Headings: for each entry and for the contact, give title, place and location in the CV's language. Translate job titles, degrees and names of skills and languages with their usual equivalents. Keep brand and product names, and titles of publications, as they are. Write names of people, companies and towns in the CV's alphabet. Leave empty what the source doesn't have.
 
 Summary: two or three sentences for the top of the CV, about what in the experience fits this job best, without "I" and without numbers. Leave it empty if it isn't asked for.`;
-
-const PLAIN =
-  "When it has neither, write plainly what was done. Never invent a number or a result to complete the pattern.";
-
-const STYLE: Record<WritingStyle, string> = {
-  auto: `Style: when the source gives a result with a number, lead with what was achieved, then the number, then how. When it gives a result without one, write what was done and what came of it. ${PLAIN}`,
-  xyz: `Style: XYZ. For every source with a number, use this order: what was achieved, measured by the number, by doing what. For example "Cut calls to the office by 50% by writing a page of common questions". A source without a number can't be XYZ: write what was done and what came of it. ${PLAIN}`,
-  car: `Style: CAR. In one sentence give the context if the source has it, then the action, then the result. For example "With two shops short of stock, reorganised the storeroom, so orders went out the same day". Leave out the part the source doesn't have. ${PLAIN}`,
-};
 
 const Answer = z.object({
   summary: z.string(),

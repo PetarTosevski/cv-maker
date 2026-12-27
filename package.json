@@ -22,6 +22,7 @@
     "test:live:jobs": "node scripts/live/jobs.mjs",
     "test:live:tailored": "node scripts/live/tailored.mjs",
     "test:live:questions": "node scripts/live/questions.mjs",
+    "test:live:stronger": "node scripts/live/stronger.mjs",
     "test:live:find": "node scripts/live/find.mjs",
     "knip": "knip",
     "format": "prettier --write .",

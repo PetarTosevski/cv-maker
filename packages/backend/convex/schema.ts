@@ -11,6 +11,7 @@ import {
   ImportProposal,
   Match,
   Overrides,
+  LineQuestion,
   ProfileQuestion,
   ProfileSnapshot,
   Sources,
@@ -20,6 +21,7 @@ import {
   Wording,
   WritingStyle,
 } from "@cv/protocol";
+import { interviewState } from "./lib/interviewState";
 
 export default defineSchema({
   ...authTables,
@@ -150,6 +152,22 @@ export default defineSchema({
       v.object({ kind: v.literal("failed"), code: v.string() }),
       v.object({ kind: v.literal("ready") }),
     ),
+  }).index("by_owner", ["ownerId"]),
+
+  /** The line being made stronger, one per account. */
+  lineInterviews: defineTable({
+    ownerId: v.id("users"),
+    schemaVersion: v.literal(1),
+    entryId: v.string(),
+    statementId: v.string(),
+    /** The CV whose wording is made stronger. Null for the profile itself. */
+    cvId: v.union(v.id("tailoredCvs"), v.null()),
+    language: zodToConvex(CvLanguage),
+    /** Every question so far, answered or not. */
+    asked: v.array(zodToConvex(LineQuestion)),
+    rounds: v.number(),
+    attempt: v.number(),
+    state: interviewState,
   }).index("by_owner", ["ownerId"]),
 
   /** Local test backend only: sign-in codes stored instead of emailed. */

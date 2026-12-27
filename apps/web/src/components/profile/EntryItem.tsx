@@ -6,6 +6,7 @@ import { useMutation } from "convex/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { DeleteButton } from "@/components/DeleteButton";
+import { Stronger } from "@/components/stronger/Stronger";
 import { TextButton } from "@/components/TextButton";
 import { describeEntry } from "@/lib/profile/describe-entry";
 import { EntryForm } from "./EntryForm";
@@ -38,7 +39,23 @@ export function EntryItem({ saved }: { saved: SavedEntry }) {
   }
   return (
     <li className="flex flex-wrap items-start justify-between gap-x-6 py-1">
-      <EntryText draft={draft} answers={answers} />
+      <EntryText
+        draft={draft}
+        answers={answers}
+        action={(index) => {
+          const statement = statements[index];
+          return (
+            statement && (
+              <Stronger
+                entryId={saved.id}
+                statementId={statement.id}
+                cvId={null}
+                text={statement.text}
+              />
+            )
+          );
+        }}
+      />
       <div className="flex gap-5">
         <TextButton aria-label={t("editNamed", { name })} onClick={() => setEditing(true)}>
           {t("edit")}

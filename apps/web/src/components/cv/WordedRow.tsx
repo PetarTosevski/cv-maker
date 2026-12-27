@@ -4,6 +4,7 @@ import type { Id } from "@cv/backend/data-model";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { ErrorMessage } from "@/components/ErrorMessage";
+import { Stronger } from "@/components/stronger/Stronger";
 import { TextButton } from "@/components/TextButton";
 import { useReword } from "@/lib/cv/use-reword";
 import type { WordedPart } from "@cv/core";
@@ -12,10 +13,13 @@ import { WordingForm } from "./WordingForm";
 /** One text of the CV next to the user's own words, to change or put back. */
 export function WordedRow({
   cvId,
+  row,
   part,
   open,
 }: {
   cvId: Id<"tailoredCvs">;
+  /** The entry the text belongs to. */
+  row: string;
   part: WordedPart;
   /** Whether to start with the form. */
   open: boolean;
@@ -29,10 +33,15 @@ export function WordedRow({
   const { own } = part;
   const { text, status, added } = part.worded;
 
+  const stronger = part.part.kind === "statement" && (
+    <Stronger entryId={row} statementId={part.part.id} cvId={cvId} text={text} />
+  );
+
   if (editing) {
     return (
       <li>
-        <WordingForm part={part} reword={reword} onClose={() => setEditing(false)} />
+        <WordingForm key={text} part={part} reword={reword} onClose={() => setEditing(false)} />
+        {stronger}
       </li>
     );
   }
@@ -62,6 +71,7 @@ export function WordedRow({
           </TextButton>
         )}
       </div>
+      {stronger}
     </li>
   );
 }
