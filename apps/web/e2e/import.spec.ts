@@ -41,6 +41,6 @@ test("imports a CV after the user has checked and corrected it", async ({ page }
 test("explains a scanned CV in Macedonian", async ({ page }) => {
   await signInAsNewUser(page);
   await page.goto("/mk/profile");
-  await page.getByLabel("Изберете PDF или Word датотека").setInputFiles(sample("scan.pdf"));
+  await page.getByLabel("Избери PDF или Word датотека").setInputFiles(sample("scan.pdf"));
   await expect(page.getByText("изгледа како скениран документ")).toBeVisible({ timeout: 20_000 });
 });
