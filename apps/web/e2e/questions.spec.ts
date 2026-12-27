@@ -32,7 +32,7 @@ test("tells their story, answers a question, and picks the XYZ style", async ({ 
   await page.getByRole("button", { name: "Make CV" }).click();
   const cv = page.getByRole("region", { name: "Your CV" });
   await expect(cv.getByRole("heading", { name: "Marketing Specialist" })).toBeVisible();
-  await page.getByLabel("Writing style").selectOption("Google XYZ: result, number, how");
+  await page.getByLabel("Writing style").selectOption("Results first (Google XYZ)");
   await expect(page.getByText("1 line has no number")).toBeVisible();
   await expect(cv.getByRole("heading", { name: "Marketing Specialist" })).toBeVisible();
 });
