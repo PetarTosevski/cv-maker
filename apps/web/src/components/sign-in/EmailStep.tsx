@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { useState, type SubmitEvent } from "react";
 import { Annotated, Note } from "@/components/Annotated";
 import { ErrorMessage } from "@/components/ErrorMessage";
+import { PrivacyLink } from "@/components/PrivacyLink";
 import { SubmitButton } from "@/components/SubmitButton";
 import { TextField } from "@/components/TextField";
 import { signInErrorKey, type SignInErrorKey } from "@/lib/sign-in-error";
@@ -37,7 +38,14 @@ export function EmailStep({ onSent }: { onSent: (email: string) => void }) {
   }
 
   return (
-    <Annotated note={<Note title={t("whyCode")}>{t("whyCodeText")}</Note>}>
+    <Annotated
+      note={
+        <>
+          <Note title={t("whyCode")}>{t("whyCodeText")}</Note>
+          <PrivacyLink />
+        </>
+      }
+    >
       <form
         onSubmit={send}
         noValidate

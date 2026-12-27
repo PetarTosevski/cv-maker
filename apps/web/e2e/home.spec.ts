@@ -35,9 +35,17 @@ for (const [address, title] of [
   });
 }
 
-for (const locale of ["en", "mk"]) {
-  test(`has no accessibility violations (${locale})`, async ({ page }) => {
-    await page.goto(`/${locale}`);
+test("explains what happens to the data before anyone signs in", async ({ page }) => {
+  await page.goto("/en/sign-in");
+  await page.getByRole("link", { name: "How we handle your data" }).click();
+  await expect(page).toHaveURL(/\/en\/privacy$/);
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Privacy");
+  await expect(page.getByRole("heading", { name: "What the AI gets" })).toBeVisible();
+});
+
+for (const address of ["/en", "/mk", "/en/privacy", "/mk/privacy"]) {
+  test(`has no accessibility violations (${address})`, async ({ page }) => {
+    await page.goto(address);
     const { violations } = await new AxeBuilder({ page }).analyze();
     expect(violations).toEqual([]);
   });

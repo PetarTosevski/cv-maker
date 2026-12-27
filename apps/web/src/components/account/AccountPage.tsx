@@ -4,6 +4,7 @@ import { api } from "@cv/backend/api";
 import { useQuery } from "convex/react";
 import { useTranslations } from "next-intl";
 import { Annotated } from "@/components/Annotated";
+import { PrivacyLink } from "@/components/PrivacyLink";
 import { DeleteAccount } from "./DeleteAccount";
 import { ExportData } from "./ExportData";
 
@@ -17,7 +18,7 @@ export function AccountPage() {
       {me.email !== null && (
         <p className="text-ink-quiet">{t("signedInAs", { email: me.email })}</p>
       )}
-      <Annotated>
+      <Annotated note={<PrivacyLink />}>
         <ExportData />
       </Annotated>
       <Annotated>

@@ -2,6 +2,7 @@ import { getTranslations } from "next-intl/server";
 import { Note } from "@/components/Annotated";
 import { buttonClass } from "@/components/Button";
 import { PageFrame } from "@/components/PageFrame";
+import { PrivacyLink } from "@/components/PrivacyLink";
 import { Example } from "@/components/start/Example";
 import { Link } from "@/i18n/navigation";
 
@@ -48,7 +49,9 @@ export default async function HomePage() {
             ))}
           </ul>
         </div>
-        <Note title={t("dataTitle")}>{t("dataText")}</Note>
+        <Note title={t("dataTitle")}>
+          {t("dataText")} <PrivacyLink />
+        </Note>
       </div>
       <div className="mt-10">{start}</div>
     </PageFrame>

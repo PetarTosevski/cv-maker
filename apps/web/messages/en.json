@@ -513,5 +513,33 @@
     "close": "Close",
     "failed": "That didn't work. Your answers so far are not lost.",
     "retry": "Try again"
+  },
+  "Privacy": {
+    "title": "Privacy",
+    "link": "How we handle your data",
+    "draft": "This is a draft. CV Maker isn't open to the public yet, and a lawyer still has to review this page.",
+    "keepTitle": "What we keep",
+    "keepAccount": "Your email address, to sign you in.",
+    "keepProfile": "Your profile: contact details, work history, education, skills and your answers to our questions. If you add them, also your birth date and photo.",
+    "keepJobs": "The jobs you add and the CVs made for them.",
+    "keepFile": "We delete an uploaded CV file as soon as it's read. What we found in it waits for you to check it, for a week at most.",
+    "aiTitle": "What the AI gets",
+    "aiWho": "Claude, an AI service from Anthropic in the United States, reads and writes the texts. It gets your work history, your answers, the jobs you add, and your name, professional title, city and country.",
+    "aiUpload": "When you upload a CV, it gets all the text in it. If your birth date or phone number is written there, it gets that too.",
+    "aiNever": "It never gets your photo, or the birth date you type into your profile.",
+    "aiKeeps": "Anthropic normally deletes the texts within 30 days. It may keep them longer if the law requires it or if they break its rules of use. By default it doesn't train its AI on them.",
+    "othersTitle": "Who else gets something",
+    "othersConvex": "Convex stores the app's data for us.",
+    "othersResend": "Resend sends the emails with your sign-in code, so it gets your email address.",
+    "othersAdzuna": "Adzuna gets the position and place you search for, but not who you are.",
+    "othersNobody": "We don't sell your data, show you ads or send your CV to employers.",
+    "timeTitle": "How long we keep it",
+    "timeText": "Until you delete it. You can delete single items at any time, or your whole account with everything in it.",
+    "rightsTitle": "What you can do",
+    "rightsSee": "See and correct everything in your profile.",
+    "rightsAccount": "Download all your data or delete your account, on the page “Account”.",
+    "rightsComplain": "Complain to the data protection authority in your country.",
+    "cookiesTitle": "Cookies",
+    "cookiesText": "We only use cookies that the app needs: to keep you signed in and to remember your language. None of them track you."
   }
 }
