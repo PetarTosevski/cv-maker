@@ -23,6 +23,17 @@ test.describe("with a Macedonian browser", () => {
   });
 });
 
+for (const [address, title] of [
+  ["/en/nowhere", "We couldn't find this page"],
+  ["/mk/nowhere/at-all", "Не ја најдовме оваа страница"],
+] as const) {
+  test(`explains an unknown address (${address})`, async ({ page }) => {
+    const response = await page.goto(address);
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(title);
+  });
+}
+
 for (const locale of ["en", "mk"]) {
   test(`has no accessibility violations (${locale})`, async ({ page }) => {
     await page.goto(`/${locale}`);

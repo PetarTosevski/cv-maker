@@ -123,6 +123,22 @@ export default tseslint.config(
     rules: { ...next.configs.recommended.rules, ...next.configs["core-web-vitals"].rules },
     settings: { next: { rootDir: "apps/web" } },
   },
+  {
+    files: ["apps/web/src/**/*.tsx"],
+    rules: {
+      "no-restricted-syntax": [
+        "error",
+        ...[
+          "JSXText[value=/\\p{L}/u]",
+          "JSXElement > JSXExpressionContainer > Literal[value=/\\p{L}/u]",
+          "JSXAttribute[name.name=/^(alt|title|placeholder|label|hint|text|aria-label|aria-description)$/] Literal[value=/\\p{L}/u]:not(CallExpression > Literal, CallExpression > ConditionalExpression > Literal, BinaryExpression > Literal)",
+        ].map((selector) => ({
+          selector,
+          message: "UI text belongs in messages/, in both languages.",
+        })),
+      ],
+    },
+  },
   { files: ["apps/web/src/**/*.{ts,tsx}"], ...reactHooks.configs.flat["recommended-latest"] },
   { files: ["apps/web/e2e/**/*.ts"], ...playwright.configs["flat/recommended"] },
   {

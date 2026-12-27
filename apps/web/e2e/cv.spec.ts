@@ -69,6 +69,9 @@ test("makes a CV for a job, explains it, and lets the user overrule it", async (
 
   const wording = page.getByRole("region", { name: "The wording" });
   await wording.getByRole("button", { name: /^Edit: Looking for work/ }).click();
+  await wording.getByLabel("Introduction").fill(" ");
+  await wording.getByRole("button", { name: "Save" }).click();
+  await expect(wording.getByText("Fill this in.")).toBeVisible();
   await wording.getByLabel("Introduction").fill("Marketer who knows shops.");
   await wording.getByRole("button", { name: "Save" }).click();
   await expect(cv.getByText("Marketer who knows shops.")).toBeVisible();

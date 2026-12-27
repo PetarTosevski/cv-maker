@@ -25,25 +25,35 @@ export function WordedRow({
   const tProblem = useTranslations("Problem");
   const reword = useMutation(api.cvs.reword);
   const [editing, setEditing] = useState(false);
+  const [empty, setEmpty] = useState(false);
   const { busy, error, save } = useSave(() => setEditing(false), { reuse: true });
   const { text, status, added } = worded;
   const change = (to: Parameters<typeof reword>[0]["change"]) =>
     save(() => reword({ id: cvId, part, change: to }));
 
+  function startEditing() {
+    setEmpty(false);
+    setEditing(true);
+  }
+
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
-    const typed = new FormData(event.currentTarget).get("text");
+    const form = event.currentTarget;
+    const typed = new FormData(form).get("text");
     const written = typeof typed === "string" ? typed.trim() : "";
+    setEmpty(written === "");
     if (written !== "") void change({ kind: "own", text: written });
+    else (form.elements.namedItem("text") as HTMLElement).focus();
   }
 
   if (editing) {
     return (
       <li className="border-b border-line pb-4">
-        <form onSubmit={submit} className="max-w-prose">
+        <form onSubmit={submit} noValidate className="max-w-prose">
           <TextArea
             label={part.kind === "summary" ? t("summary") : t("line")}
             hint={own === undefined ? undefined : t("yourWords", { text: own })}
+            problem={empty ? tProblem("REQUIRED") : undefined}
             name="text"
             rows={3}
             defaultValue={text}
@@ -86,7 +96,7 @@ export function WordedRow({
             {own === undefined ? t("removeSummary") : t("original")}
           </TextButton>
         )}
-        <TextButton aria-label={t("editNamed", { text })} onClick={() => setEditing(true)}>
+        <TextButton aria-label={t("editNamed", { text })} onClick={startEditing}>
           {tProfile("edit")}
         </TextButton>
       </div>

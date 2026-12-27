@@ -17,6 +17,11 @@
     "intro": "Start from your current CV or describe your experience. Add the jobs you want, and get a CV for each one, with the reason for every choice.",
     "status": "The app is being built. You can already make a CV for each job, read why it looks the way it does, and download it."
   },
+  "NotFound": {
+    "title": "We couldn't find this page",
+    "intro": "The address may be mistyped, or the page may have moved.",
+    "home": "Go to the start page"
+  },
   "Error": {
     "title": "Something went wrong",
     "retry": "Try again"

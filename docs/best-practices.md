@@ -34,7 +34,7 @@ Vault, notetaker). "Enforced by" says what catches a violation.
 ## Code, errors and tests
 
 17. **Expected failures throw `CvError` with a code.** Tests and UI check the code, never the text. Bugs are not wrapped. · Review.
-18. **All UI text is in `messages/`**, in both languages. · Tests and types.
+18. **All UI text is in `messages/`**, in both languages. · Lint, tests and types.
 19. **No real network or sleeps in unit tests**; use fakes at the ports. · Review.
 20. **Accessible as built:** real buttons and links, labels, visible focus, 44 px targets. · Browser tests.
 
