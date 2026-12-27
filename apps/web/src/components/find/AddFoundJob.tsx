@@ -5,10 +5,10 @@ import type { FoundJob, SearchCountry, TargetInput } from "@cv/protocol";
 import { useMutation } from "convex/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type SubmitEvent } from "react";
+import { Button } from "@/components/Button";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { SubmitButton } from "@/components/SubmitButton";
 import { TextArea } from "@/components/TextField";
-import { TextButton } from "@/components/TextButton";
 import { SettingsFields } from "@/components/jobs/SettingsFields";
 import { readNewJobs, readSettings, type JobProblem } from "@/lib/jobs/read-form";
 import { useSave } from "@/lib/use-save";
@@ -62,9 +62,10 @@ export function AddFoundJob({
       />
       <SettingsFields country={country} cvLanguage={locale === "mk" ? "mk" : "en"} />
       <ErrorMessage text={error && tProblem(error)} />
-      <div className="flex flex-wrap items-baseline gap-x-6">
+      <div className="flex flex-wrap gap-x-3">
         <SubmitButton busy={busy}>{t("add")}</SubmitButton>
-        <TextButton
+        <Button
+          className="mt-5"
           disabled={busy}
           onClick={(event) => {
             const { form } = event.currentTarget;
@@ -72,12 +73,12 @@ export function AddFoundJob({
           }}
         >
           {t("onlyTitle")}
-        </TextButton>
-        <TextButton disabled={busy} onClick={onCancel}>
+        </Button>
+        <Button className="mt-5" disabled={busy} onClick={onCancel}>
           {tProfile("cancel")}
-        </TextButton>
+        </Button>
       </div>
-      <p className="mt-1 text-sm text-muted">{t("onlyTitleHint")}</p>
+      <p className="mt-1 text-sm text-ink-quiet">{t("onlyTitleHint")}</p>
     </form>
   );
 }

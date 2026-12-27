@@ -5,8 +5,8 @@ import type { FoundJob, SearchPlace } from "@cv/protocol";
 import { useAction } from "convex/react";
 import { useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
+import { Button } from "@/components/Button";
 import { ErrorMessage } from "@/components/ErrorMessage";
-import { TextButton } from "@/components/TextButton";
 import { useSave } from "@/lib/use-save";
 import { FoundJobItem } from "./FoundJobItem";
 
@@ -41,11 +41,11 @@ export function PlaceResults({ what, place }: { what: string; place: SearchPlace
   });
 
   return (
-    <section aria-labelledby={id} className="mt-10">
-      <h2 id={id} className="text-xl font-semibold">
+    <section aria-labelledby={id} className="mt-10 max-w-[45rem]">
+      <h2 id={id} className="type-heading">
         {t("in", { place: name })}
       </h2>
-      {found && <p className="text-muted">{t("total", { total: found.total })}</p>}
+      {found && <p className="text-ink-quiet">{t("total", { total: found.total })}</p>}
       {found && found.jobs.length > 0 && (
         <ul className="mt-3">
           {found.jobs.map((job) => (
@@ -60,12 +60,9 @@ export function PlaceResults({ what, place }: { what: string; place: SearchPlace
       )}
       <ErrorMessage text={error && tProblem(error)} />
       {found && !busy && found.jobs.length < found.total && found.page < 20 && (
-        <TextButton
-          aria-label={t("moreIn", { place: name })}
-          onClick={() => void load(found.page + 1)}
-        >
+        <Button aria-label={t("moreIn", { place: name })} onClick={() => void load(found.page + 1)}>
           {t("more")}
-        </TextButton>
+        </Button>
       )}
     </section>
   );

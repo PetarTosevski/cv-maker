@@ -1,6 +1,6 @@
 import type { ProfileSnapshot, Wording } from "@cv/protocol";
 import { expect, it } from "vitest";
-import { wordedParts } from "./worded-parts";
+import { wordedParts } from "./worded-parts.ts";
 
 it("lists only the texts that are shown, next to the user's own words", () => {
   const sources = [{ kind: "typed" as const }];

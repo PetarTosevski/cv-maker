@@ -1,7 +1,7 @@
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/Button";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { SubmitButton } from "@/components/SubmitButton";
-import { TextButton } from "@/components/TextButton";
 import type { ProblemKey } from "@/lib/save-error";
 
 /** Save, cancel, and why the last save failed. */
@@ -19,9 +19,11 @@ export function FormActions({
   return (
     <>
       <ErrorMessage text={error && tProblem(error)} />
-      <div className="flex items-baseline gap-6">
+      <div className="flex gap-3">
         <SubmitButton busy={busy}>{busy ? t("saving") : t("save")}</SubmitButton>
-        <TextButton onClick={onCancel}>{t("cancel")}</TextButton>
+        <Button onClick={onCancel} className="mt-5">
+          {t("cancel")}
+        </Button>
       </div>
     </>
   );

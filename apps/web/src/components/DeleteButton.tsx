@@ -3,7 +3,9 @@
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useSave } from "@/lib/use-save";
+import { Button } from "./Button";
 import { ErrorMessage } from "./ErrorMessage";
+import { Message } from "./Message";
 import { TextButton } from "./TextButton";
 
 /** Asks once before deleting, in place. */
@@ -28,13 +30,17 @@ export function DeleteButton({
     );
   }
   return (
-    <div role="group" aria-label={t("deleteNamed", { name })} className="flex flex-wrap gap-x-5">
-      <span className="inline-flex min-h-11 items-center">{t("confirmDelete")}</span>
-      <TextButton autoFocus disabled={busy} onClick={() => save(onDelete)}>
-        {t("delete")}
-      </TextButton>
-      <TextButton onClick={() => setAsking(false)}>{t("cancel")}</TextButton>
-      <ErrorMessage text={error && tProblem(error)} />
+    <div role="group" aria-label={t("deleteNamed", { name })} className="basis-full py-2">
+      <Message kind="problem">
+        <p>{t("confirmDelete", { name })}</p>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <Button look="confirmDanger" autoFocus disabled={busy} onClick={() => save(onDelete)}>
+            {t("delete")}
+          </Button>
+          <Button onClick={() => setAsking(false)}>{t("keepIt")}</Button>
+        </div>
+        <ErrorMessage text={error && tProblem(error)} />
+      </Message>
     </div>
   );
 }

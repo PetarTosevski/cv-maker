@@ -5,8 +5,9 @@ import { useAuthActions } from "@convex-dev/auth/react";
 import { useMutation } from "convex/react";
 import { useTranslations } from "next-intl";
 import { useState, type SubmitEvent } from "react";
+import { Button } from "@/components/Button";
 import { ErrorMessage } from "@/components/ErrorMessage";
-import { TextButton } from "@/components/TextButton";
+import { Sheet } from "@/components/Sheet";
 import { TextField } from "@/components/TextField";
 import { useSave } from "@/lib/use-save";
 
@@ -30,10 +31,7 @@ export function DeleteAccount({ email }: { email: string }) {
   }
 
   return (
-    <section aria-labelledby="delete" className="mt-10 max-w-prose border-t border-line pt-5">
-      <h2 id="delete" className="text-xl font-semibold">
-        {t("deleteTitle")}
-      </h2>
+    <Sheet id="delete" title={t("deleteTitle")}>
       <p className="mt-2">{t("deleteIntro")}</p>
       {asking ? (
         <form onSubmit={submit} noValidate>
@@ -47,28 +45,20 @@ export function DeleteAccount({ email }: { email: string }) {
             required
           />
           <ErrorMessage text={error && tProblem(error)} />
-          <div className="mt-5 flex items-baseline gap-6">
-            <button
-              type="submit"
-              disabled={busy}
-              className="min-h-11 rounded bg-danger px-5 font-medium text-white disabled:opacity-70"
-            >
+          <div className="mt-5 flex gap-3">
+            <Button type="submit" look="confirmDanger" disabled={busy}>
               {busy ? t("deleting") : t("delete")}
-            </button>
-            <TextButton disabled={busy} onClick={() => setAsking(false)}>
+            </Button>
+            <Button disabled={busy} onClick={() => setAsking(false)}>
               {t("cancel")}
-            </TextButton>
+            </Button>
           </div>
         </form>
       ) : (
-        <button
-          type="button"
-          onClick={() => setAsking(true)}
-          className="mt-3 min-h-11 rounded border border-danger px-5 font-medium text-danger"
-        >
+        <Button look="danger" onClick={() => setAsking(true)} className="mt-4">
           {t("deleteStart")}
-        </button>
+        </Button>
       )}
-    </section>
+    </Sheet>
   );
 }

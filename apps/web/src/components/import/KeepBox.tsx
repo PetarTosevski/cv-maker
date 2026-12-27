@@ -15,7 +15,7 @@ export function KeepBox({
         aria-label={label}
         checked={checked}
         onChange={(event) => onChange(event.target.checked)}
-        className="size-5"
+        className="size-6 accent-pencil"
       />
     </label>
   );

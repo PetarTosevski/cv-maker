@@ -4,6 +4,7 @@ import { useAuthActions } from "@convex-dev/auth/react";
 import { normalizeEmail } from "@cv/protocol";
 import { useTranslations } from "next-intl";
 import { useState, type SubmitEvent } from "react";
+import { Annotated, Note } from "@/components/Annotated";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { SubmitButton } from "@/components/SubmitButton";
 import { TextField } from "@/components/TextField";
@@ -36,12 +37,19 @@ export function EmailStep({ onSent }: { onSent: (email: string) => void }) {
   }
 
   return (
-    <form onSubmit={send} noValidate>
-      <h1 className="text-3xl font-semibold">{t("title")}</h1>
-      <p className="mt-3 text-muted">{t("intro")}</p>
-      <TextField label={t("email")} name="email" type="email" autoComplete="email" required />
-      <ErrorMessage text={error && tError(error)} />
-      <SubmitButton busy={busy}>{busy ? t("sending") : t("send")}</SubmitButton>
-    </form>
+    <Annotated note={<Note title={t("whyCode")}>{t("whyCodeText")}</Note>}>
+      <form
+        onSubmit={send}
+        noValidate
+        className="max-w-xl border border-rule-soft bg-paper p-4 sm:p-8"
+      >
+        <p className="text-sm font-semibold text-ink-quiet">{t("step", { number: 1 })}</p>
+        <h1 className="type-title mt-2">{t("title")}</h1>
+        <p className="mt-3">{t("intro")}</p>
+        <TextField label={t("email")} name="email" type="email" autoComplete="email" required />
+        <ErrorMessage text={error && tError(error)} />
+        <SubmitButton busy={busy}>{busy ? t("sending") : t("send")}</SubmitButton>
+      </form>
+    </Annotated>
   );
 }

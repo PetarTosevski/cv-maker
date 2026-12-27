@@ -4,22 +4,20 @@ import { api } from "@cv/backend/api";
 import { useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { useTranslations } from "next-intl";
+import type { ReactNode } from "react";
+import { Icon } from "@/components/Icon";
+import { Message } from "@/components/Message";
+import { LINK } from "@/components/TextButton";
+import type { Job } from "@/components/jobs/JobsPage";
 import { Link } from "@/i18n/navigation";
-import { wordedParts } from "@/lib/cv/worded-parts";
-import { CheckList } from "./CheckList";
-import { CoverageLists } from "./CoverageLists";
-import { CvPreview } from "./CvPreview";
-import { DecisionList } from "./DecisionList";
+import { wordedParts } from "@cv/core";
+import { CvWorkspace } from "./CvWorkspace";
 import { DownloadBar } from "./DownloadBar";
-import { ExtrasChoice } from "./ExtrasChoice";
-import { LayoutChoice } from "./LayoutChoice";
 import { MakeButton } from "./MakeButton";
-import { StyleChoice } from "./StyleChoice";
-import { WordingList } from "./WordingList";
 
-type Cv = NonNullable<FunctionReturnType<typeof api.cvs.get>>;
+export type Cv = NonNullable<FunctionReturnType<typeof api.cvs.get>>;
 
-/** The CV for one job: the CV itself, then what needs a look, then the reasons. */
+/** The CV for one job, or how far it is. */
 export function CvPage({ targetId }: { targetId: string }) {
   const t = useTranslations("Cv");
   const tApp = useTranslations("App");
@@ -29,83 +27,123 @@ export function CvPage({ targetId }: { targetId: string }) {
   const job = jobs.find(({ id }) => id === targetId);
 
   return (
-    <>
-      <Link
-        href="/jobs"
-        className="inline-flex min-h-11 items-center text-accent underline-offset-4 hover:underline"
-      >
+    <div className="mx-auto max-w-[87rem]">
+      <Link href="/jobs" className={LINK}>
+        <Icon name="left" className="mr-1 size-4" />
         {t("back")}
       </Link>
-      {job === undefined ? (
-        <p className="mt-4">{t("missing")}</p>
-      ) : (
-        <>
-          <h1 className="text-3xl font-semibold text-balance">
-            {t("title", { job: job.state.kind === "ready" ? job.state.brief.title : job.label })}
-          </h1>
-          {cv === null ? (
-            <>
-              <p className="mt-4">{t("none")}</p>
-              <p className="mt-2 max-w-prose text-sm text-muted">{t("privacy")}</p>
-              <MakeButton targetId={job.id} label={t("make")} />
-            </>
-          ) : (
-            <CvBody cv={cv} job={job.id} />
-          )}
-        </>
+      {job === undefined ? <p className="mt-4">{t("missing")}</p> : <CvOfJob job={job} cv={cv} />}
+    </div>
+  );
+}
+
+function CvOfJob({ job, cv }: { job: Job; cv: Cv | null }) {
+  const t = useTranslations("Cv");
+  const tError = useTranslations("CvError");
+  if (cv === null) {
+    return (
+      <>
+        <Title job={job} />
+        <Waiting>
+          <Message kind="note">
+            <p>{t("none")}</p>
+            <p className="mt-2 text-sm text-ink-quiet">{t("privacy")}</p>
+            <MakeButton targetId={job.id} label={t("make")} />
+          </Message>
+        </Waiting>
+      </>
+    );
+  }
+  const { state, cv: content } = cv;
+  if (state.kind === "working") {
+    return (
+      <>
+        <Title job={job} />
+        <Waiting>
+          <Message kind="working" role="status">
+            {t("working")}
+          </Message>
+        </Waiting>
+      </>
+    );
+  }
+  if (state.kind === "failed" || content === null) {
+    const outage = state.kind === "failed" && state.code === "AI_NOT_AVAILABLE";
+    return (
+      <>
+        <Title job={job} />
+        <Waiting>
+          <Message kind="problem" role="alert">
+            <p>{tError(outage ? "AI_NOT_AVAILABLE" : "TAILOR_FAILED")}</p>
+            <MakeButton targetId={job.id} label={t("retry")} />
+          </Message>
+        </Waiting>
+      </>
+    );
+  }
+  const parts = wordedParts(content.wording, cv.snapshot, content.document);
+  return (
+    <>
+      <Title job={job}>
+        <DownloadBar
+          document={content.document}
+          job={cv.brief.title}
+          language={cv.cvLanguage}
+          maxPages={content.plan.maxPages}
+          unsettled={parts.filter(({ worded }) => worded.status === "check").length}
+        />
+      </Title>
+      {cv.outdated && (
+        <div className="mt-4">
+          <Message kind="check">
+            <p>{t("outdated")}</p>
+            <MakeButton targetId={job.id} label={t("again")} />
+          </Message>
+        </div>
       )}
+      <CvWorkspace cv={cv} content={content} parts={parts} />
     </>
   );
 }
 
-function CvBody({ cv, job }: { cv: Cv; job: Parameters<typeof MakeButton>[0]["targetId"] }) {
+function Title({ job, children }: { job: Job; children?: ReactNode }) {
   const t = useTranslations("Cv");
-  const tError = useTranslations("CvError");
-  const { state } = cv;
-  if (state.kind === "working") {
-    return (
-      <p role="status" className="mt-4">
-        {t("working")}
-      </p>
-    );
-  }
-  if (state.kind === "failed" || cv.cv === null) {
-    const outage = state.kind === "failed" && state.code === "AI_NOT_AVAILABLE";
-    return (
-      <>
-        <p role="alert" className="mt-4 max-w-prose text-danger">
-          {tError(outage ? "AI_NOT_AVAILABLE" : "TAILOR_FAILED")}
-        </p>
-        <MakeButton targetId={job} label={t("retry")} />
-      </>
-    );
-  }
-  const { document, plan, wording } = cv.cv;
-  const parts = wordedParts(wording, cv.snapshot, document);
-  const doubts = parts.filter(({ worded }) => worded.status === "check");
+  const tJobs = useTranslations("Jobs");
+  const tCountry = useTranslations("Country");
+  const tLanguage = useTranslations("Language");
+  const brief = job.state.kind === "ready" ? job.state.brief : null;
+  const applying = tJobs("applying", {
+    country: tCountry(job.country),
+    language: tLanguage(job.cvLanguage),
+  });
   return (
-    <>
-      {cv.outdated && (
-        <div className="mt-4 rounded border border-line bg-white p-4">
-          <p>{t("outdated")}</p>
-          <MakeButton targetId={job} label={t("again")} />
-        </div>
-      )}
-      <CheckList cvId={cv.id} parts={doubts} />
-      <LayoutChoice cvId={cv.id} layout={cv.layout} />
-      <StyleChoice cvId={cv.id} style={cv.style} plan={plan} snapshot={cv.snapshot} />
-      <ExtrasChoice cvId={cv.id} country={cv.country} extras={cv.extras} snapshot={cv.snapshot} />
-      <CvPreview document={document} />
-      <DownloadBar
-        document={document}
-        job={cv.brief.title}
-        language={cv.cvLanguage}
-        maxPages={plan.maxPages}
-        unsettled={doubts.length}
-      />
-      <CoverageLists brief={cv.brief} unmetIds={plan.unmetIds} partlyIds={plan.partlyIds} />
-      <DecisionList cvId={cv.id} snapshot={cv.snapshot} brief={cv.brief} plan={plan} />
-      <WordingList cvId={cv.id} parts={parts} />
-    </>
+    <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+      <div>
+        <h1 className="type-title">{t("title", { job: brief?.title ?? job.label })}</h1>
+        <p className="text-lg text-ink-quiet">
+          {[brief?.employer, applying].filter(Boolean).join(" · ")}
+        </p>
+      </div>
+      {children}
+    </div>
+  );
+}
+
+/** What is going on, beside the empty sheet the CV will appear on. */
+function Waiting({ children }: { children: ReactNode }) {
+  return (
+    <div className="mt-6 grid gap-8 lg:grid-cols-[22.75rem_minmax(0,37.5rem)]">
+      <div>{children}</div>
+      <div
+        aria-hidden="true"
+        className="space-y-5 bg-paper p-12 shadow-sheet max-lg:hidden lg:min-h-[53rem]"
+      >
+        {["w-2/5 h-7", "w-3/5 h-3", "w-full h-3", "w-4/5 h-3", "w-1/4 h-4", "w-full h-3"].map(
+          (size, index) => (
+            <div key={index} className={`bg-desk ${size}`} />
+          ),
+        )}
+      </div>
+    </div>
   );
 }

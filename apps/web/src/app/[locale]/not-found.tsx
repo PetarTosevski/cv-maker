@@ -1,18 +1,16 @@
 import { getTranslations } from "next-intl/server";
+import { PageFrame } from "@/components/PageFrame";
+import { LINK } from "@/components/TextButton";
 import { Link } from "@/i18n/navigation";
 
 export default async function NotFoundPage() {
   const t = await getTranslations("NotFound");
   return (
-    <>
-      <h1 className="text-3xl font-semibold">{t("title")}</h1>
-      <p className="mt-3 max-w-prose text-muted">{t("intro")}</p>
-      <Link
-        href="/"
-        className="mt-5 inline-flex min-h-11 items-center text-accent underline underline-offset-4"
-      >
+    <PageFrame title={t("title")}>
+      <p className="mt-3 max-w-prose text-ink-quiet">{t("intro")}</p>
+      <Link href="/" className={`${LINK} mt-5`}>
         {t("home")}
       </Link>
-    </>
+    </PageFrame>
   );
 }

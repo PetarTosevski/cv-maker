@@ -1,64 +1,59 @@
 "use client";
 
 import { api } from "@cv/backend/api";
-import { useMutation, useQuery } from "convex/react";
+import { useMutation } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { useTranslations } from "next-intl";
-import { TextButton } from "@/components/TextButton";
+import { Annotated, Note } from "@/components/Annotated";
+import { Button } from "@/components/Button";
+import { Message } from "@/components/Message";
+import { Sheet } from "@/components/Sheet";
 import { importErrorKey } from "@/lib/import/import-error";
-import { ImportReview } from "./ImportReview";
 import { StoryForm } from "./StoryForm";
 import { UploadButton } from "./UploadButton";
 
-export type Profile = FunctionReturnType<typeof api.profile.get>;
+type Current = FunctionReturnType<typeof api.imports.current>;
 
-/** Where the user's import is: not started, being read, failed, or ready to check. */
-export function ImportPanel({ profile }: { profile: Profile }) {
+/** Where the user's import is: not started, being read or failed. Checking it is `ImportReview`. */
+export function ImportPanel({ current, filled }: { current: Current; filled: boolean }) {
   const t = useTranslations("Import");
+  const tProfile = useTranslations("Profile");
   const tError = useTranslations("ImportError");
-  const current = useQuery(api.imports.current, {});
   const discard = useMutation(api.imports.discard);
+  const state = current?.state;
 
-  if (current === undefined) return null;
-  if (current?.state.kind === "ready") {
-    return (
-      <ImportReview
-        key={current.id}
-        id={current.id}
-        proposal={current.state.proposal}
-        profile={profile}
-      />
-    );
-  }
   return (
-    <section aria-labelledby="import" className="mt-8 max-w-prose">
-      <h2 id="import" className="text-xl font-semibold">
-        {t("title")}
-      </h2>
-      {current?.state.kind === "reading" ? (
-        <p role="status" className="mt-2">
-          {t("reading")}
-        </p>
-      ) : current?.state.kind === "failed" ? (
+    <Annotated
+      note={
         <>
-          <p role="alert" className="mt-2 text-danger">
-            {tError(importErrorKey(current.state.code))}
-          </p>
-          <div className="mt-3 flex flex-wrap items-center gap-x-6">
-            <UploadButton label={t("another")} />
-            <TextButton onClick={() => void discard({ id: current.id })}>{t("dismiss")}</TextButton>
-          </div>
+          {!filled && <Note title={tProfile("noCvTitle")}>{tProfile("noCvText")}</Note>}
+          <Note title={t("fileTitle")}>{t("privacy")}</Note>
         </>
-      ) : (
-        <>
-          <p className="mt-2">{t("intro")}</p>
-          <p className="mt-2 text-sm text-muted">{t("privacy")}</p>
-          <div className="mt-3">
-            <UploadButton label={t("choose")} />
-          </div>
-          <StoryForm />
-        </>
-      )}
-    </section>
+      }
+    >
+      <Sheet id="import" title={t("title")}>
+        <div className="mt-2">
+          {state?.kind === "reading" ? (
+            <Message kind="working" role="status">
+              {t("reading")}
+            </Message>
+          ) : current && state?.kind === "failed" ? (
+            <Message kind="problem" role="alert">
+              <p>{tError(importErrorKey(state.code))}</p>
+              <div className="mt-3 flex flex-wrap gap-3">
+                <UploadButton label={t("another")} />
+                <Button onClick={() => void discard({ id: current.id })}>{t("dismiss")}</Button>
+              </div>
+            </Message>
+          ) : (
+            <>
+              <p className="mb-3">{t("intro")}</p>
+              <UploadButton label={t("choose")} look={filled ? "secondary" : "primary"} />
+              <StoryForm />
+            </>
+          )}
+        </div>
+      </Sheet>
+    </Annotated>
   );
 }

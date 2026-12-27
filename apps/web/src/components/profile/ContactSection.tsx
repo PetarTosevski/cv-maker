@@ -3,11 +3,11 @@
 import type { ContactDraft } from "@cv/protocol";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { TextButton } from "@/components/TextButton";
+import { Button } from "@/components/Button";
+import { Sheet } from "@/components/Sheet";
 import { ContactForm } from "./ContactForm";
 import { ContactText } from "./ContactText";
 import { PhotoField } from "./PhotoField";
-import { Section } from "./Section";
 
 export function ContactSection({
   contact,
@@ -21,13 +21,14 @@ export function ContactSection({
   const label = contact === null ? t("add") : t("edit");
 
   return (
-    <Section
+    <Sheet
+      id="contact"
       title={t("contact")}
       action={
         !editing && (
-          <TextButton aria-label={`${label}: ${t("contact")}`} onClick={() => setEditing(true)}>
+          <Button aria-label={`${label}: ${t("contact")}`} onClick={() => setEditing(true)}>
             {label}
-          </TextButton>
+          </Button>
         )
       }
     >
@@ -37,11 +38,11 @@ export function ContactSection({
           onClose={() => setEditing(false)}
         />
       ) : contact === null ? (
-        <p className="py-2 text-muted">{t("noContact")}</p>
+        <p className="py-2 text-ink-quiet">{t("noContact")}</p>
       ) : (
         <ContactText contact={contact} />
       )}
       <PhotoField />
-    </Section>
+    </Sheet>
   );
 }

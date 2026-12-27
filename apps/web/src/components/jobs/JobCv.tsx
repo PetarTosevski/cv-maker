@@ -2,33 +2,49 @@
 
 import type { Id } from "@cv/backend/data-model";
 import { useTranslations } from "next-intl";
+import { buttonClass } from "@/components/Button";
+import { Icon } from "@/components/Icon";
 import { Link } from "@/i18n/navigation";
-
-export type CvState = "working" | "failed" | "ready";
+import type { CvState } from "./JobsPage";
 
 /** The way from a job to its CV. */
 export function JobCv({
   targetId,
   name,
-  state,
+  cv,
 }: {
   targetId: Id<"targets">;
   name: string;
-  state: CvState | undefined;
+  cv: CvState | undefined;
 }) {
   const t = useTranslations("Cv");
-  const exists = state !== undefined;
+  const tJobs = useTranslations("Jobs");
+  const exists = cv !== undefined;
+  const state = cv?.state.kind;
   return (
-    <div className="mt-4 flex flex-wrap items-center gap-x-4">
+    <div className="mt-5 flex flex-wrap gap-y-2 border-t border-rule-soft pt-4 items-center gap-x-4">
       <Link
         href={`/jobs/${targetId}`}
         aria-label={t(exists ? "openNamed" : "makeNamed", { name })}
-        className="inline-flex min-h-11 items-center rounded border border-accent px-4 font-medium text-accent"
+        className={buttonClass("primary")}
       >
         {t(exists ? "open" : "make")}
       </Link>
+      {state === "ready" && (
+        <span className="inline-flex items-center gap-2 font-semibold text-done">
+          <Icon name="full" />
+          {tJobs("cvMade")}
+        </span>
+      )}
+      {state === "ready" && cv !== undefined && cv.unsettled > 0 && (
+        <span className="inline-flex items-center gap-2 font-semibold text-check">
+          <Icon name="question" />
+          {tJobs("toCheck", { count: cv.unsettled })}
+        </span>
+      )}
+      {cv === undefined && <span className="text-ink-quiet">{tJobs("noCv")}</span>}
       {state === "working" && (
-        <span role="status" className="text-muted">
+        <span role="status" className="text-ink-quiet">
           {t("workingShort")}
         </span>
       )}

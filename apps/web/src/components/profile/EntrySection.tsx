@@ -5,10 +5,10 @@ import { compareEntries } from "@cv/core";
 import type { Entry, EntryKind } from "@cv/protocol";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { TextButton } from "@/components/TextButton";
+import { Button } from "@/components/Button";
+import { Sheet } from "@/components/Sheet";
 import { EntryItem } from "./EntryItem";
 import { NewEntryForm } from "./NewEntryForm";
-import { Section } from "./Section";
 
 export interface SavedEntry {
   id: Id<"profileEntries">;
@@ -22,22 +22,24 @@ export function EntrySection({ kind, entries }: { kind: EntryKind; entries: Save
   const sorted = entries.toSorted((a, b) => compareEntries(a.entry.details, b.entry.details));
 
   return (
-    <Section
+    <Sheet
+      id={kind}
       title={tKind(kind)}
       action={
         !adding && (
-          <TextButton aria-label={`${t("add")}: ${tKind(kind)}`} onClick={() => setAdding(true)}>
+          <Button aria-label={`${t("add")}: ${tKind(kind)}`} onClick={() => setAdding(true)}>
             {t("add")}
-          </TextButton>
+          </Button>
         )
       }
     >
       {adding && <NewEntryForm kind={kind} onClose={() => setAdding(false)} />}
-      <ul>
+      {sorted.length === 0 && !adding && <p className="mt-2 text-ink-quiet">{t("empty")}</p>}
+      <ul className="divide-y divide-rule-soft">
         {sorted.map((saved) => (
           <EntryItem key={saved.id} saved={saved} />
         ))}
       </ul>
-    </Section>
+    </Sheet>
   );
 }

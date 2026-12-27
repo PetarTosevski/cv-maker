@@ -43,14 +43,14 @@ export function ProposedEntry({
         checked={keep}
         onChange={(checked) => onChange({ keep: checked })}
       />
-      <div className={`min-w-0 flex-1 ${keep ? "" : "text-muted line-through"}`}>
+      <div className={`min-w-0 flex-1 ${keep ? "" : "text-ink-quiet line-through"}`}>
         <EntryText draft={draft} />
       </div>
       <div className="flex flex-col items-end">
         <TextButton aria-label={tProfile("editNamed", { name })} onClick={() => setEditing(true)}>
           {tProfile("edit")}
         </TextButton>
-        {already && <span className="text-sm text-muted">{t("already")}</span>}
+        {already && <span className="text-sm text-ink-quiet">{t("already")}</span>}
       </div>
     </li>
   );

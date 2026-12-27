@@ -5,7 +5,7 @@ import { useMutation } from "convex/react";
 import { useTranslations } from "next-intl";
 import { useState, type ChangeEvent } from "react";
 import { ErrorMessage } from "@/components/ErrorMessage";
-import { TextButton } from "@/components/TextButton";
+import { Button, buttonClass } from "@/components/Button";
 import { shrinkPhoto } from "@/lib/photo/shrink-photo";
 import { usePhotoUrl } from "@/lib/photo/use-photo";
 import { useSave } from "@/lib/use-save";
@@ -31,17 +31,19 @@ export function PhotoField() {
   }
 
   return (
-    <div className="mt-4 flex gap-5">
+    <div className="mt-4 flex gap-5 border-t border-rule-soft pt-4">
       {url !== null && (
         // Made in the browser from the user's own data: nothing for Next.js to optimise.
         // eslint-disable-next-line @next/next/no-img-element
-        <img src={url} alt={t("alt")} className="h-30 w-24 rounded object-cover" />
+        <img src={url} alt={t("alt")} className="h-30 w-24 object-cover" />
       )}
       <div>
-        <h3 className="font-medium">{t("title")}</h3>
-        <p className="max-w-prose text-sm text-muted">{t("intro")}</p>
-        <div className="flex flex-wrap items-center gap-x-5">
-          <label className="inline-flex min-h-11 cursor-pointer items-center rounded text-accent underline-offset-4 outline-accent hover:underline has-focus-visible:outline-2 has-disabled:opacity-70">
+        <h3 className="font-semibold">{t("title")}</h3>
+        <p className="max-w-prose text-sm text-ink-quiet">{t("intro")}</p>
+        <div className="flex flex-wrap items-center gap-3 pt-2">
+          <label
+            className={`${buttonClass()} cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-pencil`}
+          >
             {t(url === null ? "choose" : "change")}
             <input
               type="file"
@@ -52,9 +54,9 @@ export function PhotoField() {
             />
           </label>
           {url !== null && (
-            <TextButton disabled={busy} onClick={() => save(() => removePhoto({}))}>
+            <Button disabled={busy} onClick={() => save(() => removePhoto({}))}>
               {t("remove")}
-            </TextButton>
+            </Button>
           )}
         </div>
         <ErrorMessage text={unreadable ? tProblem("PHOTO_INVALID") : error && tProblem(error)} />

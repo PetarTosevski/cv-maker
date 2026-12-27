@@ -13,12 +13,12 @@ export async function signInWith(page: Page, email: string): Promise<void> {
   await page.goto("/en/sign-in");
   await page.getByLabel("Email").fill(email);
   await page.getByRole("button", { name: "Send code" }).click();
-  await page.getByLabel("Code").fill(await codeOnceSent(page, email));
+  await page.getByLabel("6-digit code").fill(await codeOnceSent(page, email));
   await page.getByRole("main").getByRole("button", { name: "Sign in" }).click();
   await expect(page).toHaveURL(/\/en\/profile$/);
 }
 
 async function codeOnceSent(page: Page, email: string): Promise<string> {
-  await expect(page.getByRole("heading", { name: "Check your email" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Enter the 6-digit code" })).toBeVisible();
   return signInCode(email);
 }

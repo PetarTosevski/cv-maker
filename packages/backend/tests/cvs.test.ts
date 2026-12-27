@@ -216,6 +216,9 @@ it("nobody can see or change another user's CV, and it goes with its job", async
   const { id } = await read();
   const { as: bo } = await signedInAs(t);
   expect(await bo.query(api.cvs.get, { targetId })).toBeNull();
+  expect(await ana.query(api.cvs.states, {})).toEqual([
+    { targetId, state: { kind: "ready" }, unsettled: 1 },
+  ]);
   expect(await bo.query(api.cvs.states, {})).toEqual([]);
   await expect(bo.mutation(api.cvs.make, { targetId })).rejects.toSatisfy(
     refusedWith("TARGET_NOT_FOUND"),

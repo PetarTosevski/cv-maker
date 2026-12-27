@@ -3,6 +3,7 @@
 import { api } from "@cv/backend/api";
 import { useQuery } from "convex/react";
 import { useTranslations } from "next-intl";
+import { Annotated } from "@/components/Annotated";
 import { DeleteAccount } from "./DeleteAccount";
 import { ExportData } from "./ExportData";
 
@@ -13,9 +14,15 @@ export function AccountPage() {
   if (me === undefined) return <p role="status">{tApp("loading")}</p>;
   return (
     <>
-      {me.email !== null && <p className="text-muted">{t("signedInAs", { email: me.email })}</p>}
-      <ExportData />
-      <DeleteAccount email={me.email ?? ""} />
+      {me.email !== null && (
+        <p className="text-ink-quiet">{t("signedInAs", { email: me.email })}</p>
+      )}
+      <Annotated>
+        <ExportData />
+      </Annotated>
+      <Annotated>
+        <DeleteAccount email={me.email ?? ""} />
+      </Annotated>
     </>
   );
 }

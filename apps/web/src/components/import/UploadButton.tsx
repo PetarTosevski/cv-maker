@@ -4,13 +4,20 @@ import { api } from "@cv/backend/api";
 import { useAction } from "convex/react";
 import { useTranslations } from "next-intl";
 import { useState, type ChangeEvent } from "react";
+import { buttonClass } from "@/components/Button";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { uploadErrorKey, type ImportErrorKey } from "@/lib/import/import-error";
 
 const MAX_BYTES = 4 * 1024 * 1024;
 
 /** Uploads a CV as soon as one is chosen. */
-export function UploadButton({ label }: { label: string }) {
+export function UploadButton({
+  label,
+  look = "primary",
+}: {
+  label: string;
+  look?: "primary" | "secondary";
+}) {
   const t = useTranslations("Import");
   const tError = useTranslations("ImportError");
   const upload = useAction(api.imports.upload);
@@ -40,7 +47,9 @@ export function UploadButton({ label }: { label: string }) {
 
   return (
     <div>
-      <label className="inline-flex min-h-11 cursor-pointer items-center rounded bg-accent px-5 font-medium text-white outline-offset-3 outline-accent has-focus-visible:outline-2 has-disabled:opacity-70">
+      <label
+        className={`${buttonClass(look)} cursor-pointer has-focus-visible:outline-3 has-focus-visible:outline-offset-2 has-focus-visible:outline-pencil`}
+      >
         {busy ? t("uploading") : label}
         <input
           type="file"

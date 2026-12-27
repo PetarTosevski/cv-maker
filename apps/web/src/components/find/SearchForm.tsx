@@ -3,9 +3,9 @@
 import { MAX_PLACES, SearchCountry } from "@cv/protocol";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type SubmitEvent } from "react";
+import { Button } from "@/components/Button";
 import { SelectField } from "@/components/SelectField";
 import { SubmitButton } from "@/components/SubmitButton";
-import { TextButton } from "@/components/TextButton";
 import { TextField } from "@/components/TextField";
 import { readSearch, type Search } from "@/lib/find/read-search";
 
@@ -35,7 +35,7 @@ export function SearchForm({ onSearch }: { onSearch: (search: Search) => void })
       onSubmit={submit}
       noValidate
       aria-label={t("title")}
-      className="mt-6 rounded border border-line bg-white p-5"
+      className="border border-rule-soft bg-paper p-4 pt-0 sm:p-6 sm:pt-1"
     >
       <div className="max-w-md">
         <TextField
@@ -61,18 +61,18 @@ export function SearchForm({ onSearch }: { onSearch: (search: Search) => void })
               <TextField label={t("where")} name="where" maxLength={100} autoComplete="off" />
             </div>
             {rows.length > 1 && (
-              <TextButton onClick={() => setRows((now) => now.filter((other) => other !== row))}>
+              <Button onClick={() => setRows((now) => now.filter((other) => other !== row))}>
                 {t("removePlace", { number: index + 1 })}
-              </TextButton>
+              </Button>
             )}
           </div>
         </fieldset>
       ))}
       {rows.length < MAX_PLACES && (
-        <div className="mt-3">
-          <TextButton onClick={() => setRows((now) => [...now, Math.max(...now) + 1])}>
+        <div className="mt-4">
+          <Button onClick={() => setRows((now) => [...now, Math.max(...now) + 1])}>
             {t("addPlace")}
-          </TextButton>
+          </Button>
         </div>
       )}
       <SubmitButton busy={false}>{t("search")}</SubmitButton>

@@ -29,7 +29,7 @@ export function StoryForm() {
   }
 
   return (
-    <form onSubmit={submit} noValidate className="mt-8">
+    <form onSubmit={submit} noValidate className="mt-5 border-t border-rule-soft pt-5">
       <h3 className="font-semibold">{t("tellTitle")}</h3>
       <TextArea
         label={t("tellLabel")}

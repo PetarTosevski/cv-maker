@@ -1,6 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { sampleCvText, samplePosting } from "@cv/core/fakes";
 import { expect, test } from "@playwright/test";
+import { openPart } from "./menu";
 import { signInAsNewUser } from "./sign-in";
 
 // Accounts at example.com get scripted answers, so this test never calls the AI.
@@ -32,7 +33,10 @@ test("tells their story, answers a question, and picks the XYZ style", async ({ 
   await page.getByRole("button", { name: "Make CV" }).click();
   const cv = page.getByRole("region", { name: "Your CV" });
   await expect(cv.getByRole("heading", { name: "Marketing Specialist" })).toBeVisible();
-  await page.getByLabel("Writing style").selectOption("Results first (Google XYZ)");
+  await openPart(page, "Settings");
+  await page.getByRole("radio", { name: "Results first (Google XYZ)" }).check();
   await expect(page.getByText("1 line has no number")).toBeVisible();
+  await page.getByRole("button", { name: "Write the lines again" }).click();
+  await expect(page.getByRole("button", { name: "Write the lines again" })).toBeHidden();
   await expect(cv.getByRole("heading", { name: "Marketing Specialist" })).toBeVisible();
 });

@@ -1,18 +1,74 @@
 @import "tailwindcss";
+/* Served from our own address, so no visitor is sent to a font service. Both cover Macedonian. */
+@import "@fontsource-variable/source-sans-3/wght.css";
+@import "@fontsource-variable/source-serif-4/opsz.css";
 
-/* The one place for colours and type. System fonts all cover Macedonian Cyrillic. */
+/* The one place for colours and type: "margin notes" on a desk, the CV as paper. */
 @theme {
-  --color-paper: #fbfaf7;
-  --color-ink: #1d2433;
-  --color-muted: #566074;
-  --color-line: #d9dbe1;
-  --color-field: #7b8496;
-  --color-accent: #1f4f8f;
-  --color-danger: #a3261f;
-  --font-sans: system-ui, "Segoe UI", Roboto, "Noto Sans", sans-serif;
+  --color-desk: #e4ebf1;
+  --color-paper: #ffffff;
+  --color-panel: #f4f7fa;
+  --color-ink: #18232e;
+  --color-ink-quiet: #435261;
+  --color-pencil: #1b4b8f;
+  --color-pencil-dark: #0f2f5e;
+  --color-pencil-tint: #e3ecf8;
+  --color-rule: #8496a7;
+  --color-rule-soft: #b9c6d2;
+  --color-field: #5b6b7a;
+  --color-check: #8a3509;
+  --color-check-tint: #ffe0c7;
+  --color-problem: #a3231f;
+  --color-problem-tint: #fbe4e2;
+  --color-done: #1f6b3a;
+  --color-done-tint: #dff1e4;
+
+  --font-sans: "Source Sans 3 Variable", "Segoe UI", sans-serif;
+  --font-serif: "Source Serif 4 Variable", Georgia, serif;
+  --font-cv: Arial, "Liberation Sans", sans-serif;
+
+  /* Nothing is smaller than this. */
+  --text-sm: 0.9375rem;
+  --text-sm--line-height: 1.3125rem;
+
+  /* Room for the CV with a column on each side. */
+  --breakpoint-wide: 87.5rem;
+  --shadow-sheet: 0 1px 2px rgb(24 35 46 / 0.25), 0 10px 28px rgb(24 35 46 / 0.12);
+}
+
+/* Page titles and questions. */
+@utility type-title {
+  font-family: var(--font-serif);
+  font-size: 1.625rem;
+  line-height: 2.0625rem;
+  font-weight: 600;
+  text-wrap: balance;
+  @media (width >= 40rem) {
+    font-size: 2rem;
+    line-height: 2.5rem;
+  }
+}
+
+/* Titles of parts of a page. */
+@utility type-heading {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  line-height: 1.6875rem;
+  font-weight: 600;
+  @media (width >= 40rem) {
+    font-size: 1.375rem;
+    line-height: 1.875rem;
+  }
+}
+
+/* Reasons and notes in the margin. */
+@utility type-note {
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.4375rem;
 }
 
 :focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
+  outline: 3px solid var(--color-pencil);
+  outline-offset: 2px;
 }

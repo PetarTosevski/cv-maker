@@ -1,6 +1,8 @@
 import { useId, type ComponentProps } from "react";
+import { Icon } from "./Icon";
 
-const BOX = "mt-2 min-h-11 w-full rounded border border-field bg-white px-3";
+const BOX =
+  "mt-2 min-h-11 w-full rounded border border-field bg-paper px-3 aria-invalid:border-2 aria-invalid:border-problem disabled:bg-panel";
 
 interface Labelled {
   label: string;
@@ -13,7 +15,7 @@ export function TextField({ label, hint, problem, ...input }: Labelled & Compone
   const { id, described, notes } = useNotes(hint, problem);
   return (
     <div className="mt-5">
-      <label htmlFor={id} className="block font-medium">
+      <label htmlFor={id} className="block font-semibold">
         {label}
       </label>
       <input id={id} className={BOX} {...described} {...input} />
@@ -31,7 +33,7 @@ export function TextArea({
   const { id, described, notes } = useNotes(hint, problem);
   return (
     <div className="mt-5">
-      <label htmlFor={id} className="block font-medium">
+      <label htmlFor={id} className="block font-semibold">
         {label}
       </label>
       <textarea id={id} className={`${BOX} py-2`} {...described} {...input} />
@@ -50,7 +52,11 @@ function useNotes(hint: string | undefined, problem: string | undefined) {
       "aria-describedby": text === undefined ? undefined : `${id}-note`,
     },
     notes: text !== undefined && (
-      <p id={`${id}-note`} className={`mt-1 text-sm ${problem ? "text-danger" : "text-muted"}`}>
+      <p
+        id={`${id}-note`}
+        className={`mt-1 flex gap-2 text-sm ${problem ? "font-semibold text-problem" : "text-ink-quiet"}`}
+      >
+        {problem && <Icon name="warning" />}
         {text}
       </p>
     ),

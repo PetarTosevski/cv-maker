@@ -54,3 +54,5 @@ Imports point one way: `protocol` <- `core` <- adapters <- hosts.
 | 2026-12-26 | Taking data out | One JSON file with everything kept about the user, made in the browser |
 | 2026-12-26 | Job search | Adzuna, up to five places at once. It covers 10 of our 22 countries (not Macedonia) and gives only the first lines of an ad, so the user pastes the full text. Results are never stored; estimated salaries are not shown |
 | 2026-12-26 | Adzuna terms | Personal job search is allowed. Before going public: listings behind a sign-in need a commercial licence, or the search has to work without signing in. Every ad needs a visible Adzuna link. Also create a new key, since the first one was shared in a chat |
+| 2026-12-27 | Look | The owner's design "Margin notes": the CV in the middle, reasons and checks beside it. Three columns from 1400px, CV plus tabs on a laptop, tabs at the bottom of a phone. Colours and text styles are named in `globals.css` |
+| 2026-12-27 | Fonts | Source Sans 3 and Source Serif 4, served by the app itself, so no visitor is reported to a font service |

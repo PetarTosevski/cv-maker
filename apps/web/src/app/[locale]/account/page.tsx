@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations } from "next-intl/server";
 import { AccountPage } from "@/components/account/AccountPage";
+import { PageFrame } from "@/components/PageFrame";
 import { SignedInArea } from "@/components/SignedInArea";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -10,11 +11,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function AccountRoute() {
   const t = await getTranslations("Account");
   return (
-    <>
-      <h1 className="mb-3 text-3xl font-semibold">{t("title")}</h1>
+    <PageFrame title={t("title")}>
       <SignedInArea>
         <AccountPage />
       </SignedInArea>
-    </>
+    </PageFrame>
   );
 }

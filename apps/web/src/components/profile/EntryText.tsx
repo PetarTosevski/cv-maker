@@ -20,15 +20,15 @@ export function EntryText({
 
   return (
     <div className="min-w-0 max-w-prose flex-1 basis-64 py-2 break-words">
-      <h3 className="font-medium">{name}</h3>
-      {facts.length > 0 && <p className="text-muted">{facts.join(" · ")}</p>}
+      <h3 className="font-semibold">{name}</h3>
+      {facts.length > 0 && <p className="text-ink-quiet">{facts.join(" · ")}</p>}
       {statements.length > 0 && (
         <ul className="mt-2 list-disc space-y-1 pl-5">
           {statements.map((text) => (
             <li key={text}>
               {text}
               {answers?.get(text)?.map((answer) => (
-                <span key={answer} className="block text-sm text-muted">
+                <span key={answer} className="block text-sm text-ink-quiet">
                   {tQuestions("added", { answer })}
                 </span>
               ))}

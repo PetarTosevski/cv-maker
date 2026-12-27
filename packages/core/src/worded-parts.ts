@@ -1,6 +1,7 @@
 /** The texts of a CV the user can settle or change, in the order they are read. */
-import { headingOf, type CvDocument } from "@cv/core";
 import type { ProfileSnapshot, WordedText, Wording } from "@cv/protocol";
+import type { CvDocument } from "./cv-document.ts";
+import { headingOf } from "./heading.ts";
 
 type Part =
   | { kind: "summary" }

@@ -1,15 +1,13 @@
 import AxeBuilder from "@axe-core/playwright";
 import { samplePosting } from "@cv/core/fakes";
 import { expect, test } from "@playwright/test";
+import { chooseInMenu } from "./menu";
 import { signInAsNewUser } from "./sign-in";
 
 // Accounts at example.com get scripted answers, so these tests never call the AI.
 test("adds a posting and several titles, corrects one and deletes one", async ({ page }) => {
   await signInAsNewUser(page);
-  await page
-    .getByRole("navigation", { name: "Main menu" })
-    .getByRole("link", { name: "Jobs", exact: true })
-    .click();
+  await chooseInMenu(page, "Jobs");
   await expect(page).toHaveURL(/\/en\/jobs$/);
   const jobs = page.getByRole("heading", { level: 2 });
 
@@ -28,7 +26,7 @@ test("adds a posting and several titles, corrects one and deletes one", async ({
   await page.getByLabel("Country you're applying in").selectOption("Macedonia");
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await expect(jobs).toHaveCount(4);
-  await expect(page.getByText("Experience in a similar job (usual for this job)")).toHaveCount(2);
+  await expect(page.getByText("usual for this job", { exact: true })).toHaveCount(4);
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
 

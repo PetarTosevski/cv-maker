@@ -6,7 +6,10 @@ import { api } from "@cv/backend/api";
 import { useQuery } from "convex/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { Button } from "@/components/Button";
 import { ErrorMessage } from "@/components/ErrorMessage";
+import { Icon } from "@/components/Icon";
+import { Message } from "@/components/Message";
 import { createCvFile, type FileKind } from "@/lib/cv/download";
 import { saveFile } from "@/lib/save-file";
 
@@ -46,34 +49,40 @@ export function DownloadBar({
     setBusy(false);
   }
 
-  if (unsettled > 0) return <p className="mt-6">{t("settleFirst", { count: unsettled })}</p>;
+  const locked = unsettled > 0;
   return (
-    <div className="mt-6">
-      <div className="flex flex-wrap gap-4">
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => void download("pdf")}
-          className="min-h-11 rounded bg-accent px-5 font-medium text-white disabled:opacity-70"
+    <div className="lg:text-right">
+      <div className="flex flex-wrap items-center gap-3 lg:justify-end">
+        <p
+          className={`flex items-center gap-2 font-semibold ${locked ? "text-check" : "text-done"}`}
         >
-          {t("pdf")}
-        </button>
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => void download("docx")}
-          className="min-h-11 rounded border border-accent px-5 font-medium text-accent disabled:opacity-70"
-        >
-          {t("docx")}
-        </button>
-      </div>
-      <p role="status" className="mt-2 max-w-prose text-sm text-muted">
-        {busy ? t("creating") : t("downloadHint")}
-      </p>
-      {pages !== null && maxPages !== null && pages > maxPages && (
-        <p role="alert" className="mt-2 max-w-prose">
-          {t("tooLong", { pages, max: maxPages })}
+          <Icon name={locked ? "question" : "full"} />
+          {locked ? t("settleFirst", { count: unsettled }) : t("ready")}
         </p>
+        {(["pdf", "docx"] as const).map((kind) => (
+          <Button
+            key={kind}
+            look={kind === "pdf" ? "primary" : "secondary"}
+            disabled={busy || locked}
+            onClick={() => void download(kind)}
+            className={locked ? "border-dashed" : ""}
+          >
+            {locked && <Icon name="lock" />}
+            {t(kind)}
+          </Button>
+        ))}
+      </div>
+      {!locked && (
+        <p role="status" className="mt-1 text-sm text-ink-quiet">
+          {busy ? t("creating") : t("downloadHint")}
+        </p>
+      )}
+      {pages !== null && maxPages !== null && pages > maxPages && (
+        <div className="mt-2 text-left">
+          <Message kind="check" role="alert">
+            {t("tooLong", { pages, max: maxPages })}
+          </Message>
+        </div>
       )}
       <ErrorMessage text={failed ? t("downloadFailed") : null} />
     </div>

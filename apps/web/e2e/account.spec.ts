@@ -1,6 +1,7 @@
 import { readFile } from "node:fs/promises";
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { chooseInMenu } from "./menu";
 import { signInAsNewUser, signInWith } from "./sign-in";
 
 test("downloads all data, then deletes the account for good", async ({ page }) => {
@@ -11,7 +12,7 @@ test("downloads all data, then deletes the account for good", async ({ page }) =
   await page.getByRole("button", { name: "Save" }).click();
   await expect(page.getByRole("heading", { name: "Juggling" })).toBeVisible();
 
-  await page.getByRole("link", { name: "Account" }).click();
+  await chooseInMenu(page, "Account");
   const [download] = await Promise.all([
     page.waitForEvent("download"),
     page.getByRole("button", { name: "Download my data" }).click(),

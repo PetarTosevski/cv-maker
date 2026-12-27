@@ -1,5 +1,5 @@
 /** The CVs tailored to the signed-in user's jobs. */
-import { keepSettled, mergeWording, missingWriting, type CvErrorCode } from "@cv/core";
+import { keepSettled, mergeWording, missingWriting, wordedParts, type CvErrorCode } from "@cv/core";
 import {
   CvExtras,
   CvLayout,
@@ -48,18 +48,29 @@ const state = v.union(
   v.object({ kind: v.literal("ready") }),
 );
 
-/** Which jobs have a CV, and how far each one is. */
+/** Which jobs have a CV, how far each one is, and how many lines the user still has to check. */
 export const states = userQuery({
   args: {},
-  returns: v.array(v.object({ targetId: v.id("targets"), state })),
+  returns: v.array(v.object({ targetId: v.id("targets"), state, unsettled: v.number() })),
   handler: async (ctx) => {
     const rows = await ctx.db
       .query("tailoredCvs")
       .withIndex("by_owner", (q) => q.eq("ownerId", ctx.userId))
       .take(100);
-    return rows.map(({ targetId, state: now }) => ({ targetId, state: now }));
+    return rows.map((row) => ({
+      targetId: row.targetId,
+      state: row.state,
+      unsettled: unsettledIn(row),
+    }));
   },
 });
+
+function unsettledIn(row: Doc<"tailoredCvs">): number {
+  const plan = planOf(row);
+  if (plan === null || row.wording === null) return 0;
+  const parts = wordedParts(row.wording, row.snapshot, documentOf(row, plan, row.wording));
+  return parts.filter(({ worded }) => worded.status === "check").length;
+}
 
 const cvItem = v.object({
   id: v.string(),

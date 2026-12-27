@@ -1,19 +1,16 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { Button } from "@/components/Button";
 
 export default function ErrorPage({ reset }: { reset: () => void }) {
   const t = useTranslations("Error");
   return (
-    <div role="alert">
-      <h1 className="text-2xl font-semibold">{t("title")}</h1>
-      <button
-        type="button"
-        onClick={reset}
-        className="mt-5 min-h-11 rounded bg-accent px-5 text-white"
-      >
+    <div role="alert" className="mx-auto max-w-[68rem]">
+      <h1 className="type-title">{t("title")}</h1>
+      <Button look="primary" onClick={reset} className="mt-5">
         {t("retry")}
-      </button>
+      </Button>
     </div>
   );
 }

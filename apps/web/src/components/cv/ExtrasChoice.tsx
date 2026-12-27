@@ -58,14 +58,14 @@ export function ExtrasChoice({
           onChange={(event) => {
             void choose({ ...chosen, [name]: event.target.checked });
           }}
-          className="size-5"
+          className="size-6 accent-pencil"
         />
         {t(name)}
       </label>
-      <p id={`${name}-hint`} className="ml-8 max-w-prose text-sm text-muted">
+      <p id={`${name}-hint`} className="ml-9 max-w-prose text-sm text-ink-quiet">
         {hint}{" "}
         {missing !== null && (
-          <Link href="/profile" className="text-accent underline underline-offset-4">
+          <Link href="/profile" className="text-pencil underline">
             {t(missing)}
           </Link>
         )}
@@ -74,10 +74,12 @@ export function ExtrasChoice({
   );
 
   return (
-    <fieldset className="mt-8">
-      <legend className="font-medium">{t("title", { country: tCountry(country) })}</legend>
+    <fieldset>
+      <legend className="font-serif text-xl font-semibold">
+        {t("title", { country: tCountry(country) })}
+      </legend>
       {rules.photo === "never" && rules.birthDate === "never" && (
-        <p className="mt-1 max-w-prose text-sm text-muted">{t("none")}</p>
+        <p className="mt-1 max-w-prose text-sm text-ink-quiet">{t("none")}</p>
       )}
       {rules.photo !== "never" && choice("photo", t(rules.photo), photo ? null : "addPhoto")}
       {rules.birthDate !== "never" &&

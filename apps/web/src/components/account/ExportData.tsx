@@ -3,7 +3,9 @@
 import { useConvex } from "convex/react";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { Button } from "@/components/Button";
 import { ErrorMessage } from "@/components/ErrorMessage";
+import { Sheet } from "@/components/Sheet";
 import { exportData } from "@/lib/account/export-data";
 import { saveFile } from "@/lib/save-file";
 
@@ -26,20 +28,12 @@ export function ExportData() {
   }
 
   return (
-    <section aria-labelledby="export" className="mt-8 max-w-prose">
-      <h2 id="export" className="text-xl font-semibold">
-        {t("exportTitle")}
-      </h2>
+    <Sheet id="export" title={t("exportTitle")}>
       <p className="mt-2">{t("exportIntro")}</p>
-      <button
-        type="button"
-        disabled={busy}
-        onClick={() => void download()}
-        className="mt-3 min-h-11 rounded border border-accent px-5 font-medium text-accent disabled:opacity-70"
-      >
+      <Button disabled={busy} onClick={() => void download()} className="mt-4">
         {busy ? t("exporting") : t("export")}
-      </button>
+      </Button>
       <ErrorMessage text={failed ? t("exportFailed") : null} />
-    </section>
+    </Sheet>
   );
 }

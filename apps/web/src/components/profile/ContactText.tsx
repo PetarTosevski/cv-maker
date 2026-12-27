@@ -5,9 +5,9 @@ export function ContactText({ contact }: { contact: ContactDraft }) {
   const { fullName, headline, email, phone, location, link } = contact;
   return (
     <div className="min-w-0 py-2 break-words">
-      <p className="font-medium">{fullName}</p>
+      <p className="font-semibold">{fullName}</p>
       {headline !== undefined && <p>{headline}</p>}
-      <p className="text-muted">{[email, phone, location, link].filter(Boolean).join(" · ")}</p>
+      <p className="text-ink-quiet">{[email, phone, location, link].filter(Boolean).join(" · ")}</p>
     </div>
   );
 }

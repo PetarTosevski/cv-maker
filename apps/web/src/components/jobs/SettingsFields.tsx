@@ -18,24 +18,21 @@ export function SettingsFields({
     tCountry(a).localeCompare(tCountry(b), locale),
   );
   return (
-    <>
-      <div className="flex flex-wrap gap-x-8">
-        <SelectField label={t("country")} name="country" defaultValue={country}>
-          {countries.map((code) => (
-            <option key={code} value={code}>
-              {tCountry(code)}
-            </option>
-          ))}
-        </SelectField>
-        <SelectField label={t("cvLanguage")} name="cvLanguage" defaultValue={cvLanguage}>
-          {CvLanguage.options.map((code) => (
-            <option key={code} value={code}>
-              {tLanguage(code)}
-            </option>
-          ))}
-        </SelectField>
-      </div>
-      <p className="mt-2 max-w-prose text-sm text-muted">{t("languageNote")}</p>
-    </>
+    <div className="flex flex-wrap gap-x-8">
+      <SelectField label={t("country")} name="country" defaultValue={country}>
+        {countries.map((code) => (
+          <option key={code} value={code}>
+            {tCountry(code)}
+          </option>
+        ))}
+      </SelectField>
+      <SelectField label={t("cvLanguage")} name="cvLanguage" defaultValue={cvLanguage}>
+        {CvLanguage.options.map((code) => (
+          <option key={code} value={code}>
+            {tLanguage(code)}
+          </option>
+        ))}
+      </SelectField>
+    </div>
   );
 }

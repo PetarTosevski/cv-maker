@@ -5,9 +5,9 @@ import type { ProfileQuestion } from "@cv/protocol";
 import { useMutation } from "convex/react";
 import { useTranslations } from "next-intl";
 import { useState, type SubmitEvent } from "react";
+import { Button } from "@/components/Button";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { SubmitButton } from "@/components/SubmitButton";
-import { TextButton } from "@/components/TextButton";
 import { TextField } from "@/components/TextField";
 import { useSave } from "@/lib/use-save";
 
@@ -35,7 +35,7 @@ export function QuestionForm({
   }
 
   return (
-    <li className="border-b border-line pb-5">
+    <li className="border-b border-rule-soft pb-5">
       <form onSubmit={submit} noValidate>
         <TextField
           label={question}
@@ -46,15 +46,16 @@ export function QuestionForm({
           autoComplete="off"
         />
         <ErrorMessage text={error && tProblem(error)} />
-        <div className="flex items-baseline gap-6">
+        <div className="flex gap-3">
           <SubmitButton busy={busy}>{busy ? t("saving") : t("save")}</SubmitButton>
-          <TextButton
+          <Button
+            className="mt-5"
             aria-label={t("skipNamed", { question })}
             disabled={busy}
             onClick={() => save(() => skip({ questionId: id }))}
           >
             {t("skip")}
-          </TextButton>
+          </Button>
         </div>
       </form>
     </li>

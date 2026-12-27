@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { Annotated, Note } from "@/components/Annotated";
 import type { Search } from "@/lib/find/read-search";
 import { PlaceResults } from "./PlaceResults";
 import { SearchForm } from "./SearchForm";
@@ -11,11 +12,14 @@ export function FindJobs() {
   const [search, setSearch] = useState<Search & { number: number }>();
   return (
     <>
-      <p className="max-w-prose">{t("intro")}</p>
-      <p className="mt-2 max-w-prose text-sm text-muted">{t("notCovered")}</p>
-      <SearchForm
-        onSearch={(next) => setSearch((before) => ({ ...next, number: (before?.number ?? 0) + 1 }))}
-      />
+      <p className="max-w-prose text-lg">{t("intro")}</p>
+      <Annotated note={<Note>{t("notCovered")}</Note>}>
+        <SearchForm
+          onSearch={(next) =>
+            setSearch((before) => ({ ...next, number: (before?.number ?? 0) + 1 }))
+          }
+        />
+      </Annotated>
       {search?.places.map((place) => (
         <PlaceResults
           // A new search starts each place anew.

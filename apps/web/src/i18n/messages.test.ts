@@ -57,6 +57,6 @@ it.each([
 
 it("Macedonian shows the number for 21, which has the same plural form as 1", () => {
   const t = createTranslator({ locale: "mk", messages: mk, namespace: "Cv" });
-  expect(t("settleFirst", { count: 1 })).toContain("за редот под");
-  expect(t("settleFirst", { count: 21 })).toContain("за 21 ред под");
+  expect(t("settleFirst", { count: 1 })).toContain("Решете 1 ред за");
+  expect(t("settleFirst", { count: 21 })).toContain("Решете 21 ред за");
 });

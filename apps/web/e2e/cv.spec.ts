@@ -4,6 +4,7 @@ import AxeBuilder from "@axe-core/playwright";
 import { samplePosting } from "@cv/core/fakes";
 import { readCvFile } from "@cv/cv-import";
 import { expect, test, type Page } from "@playwright/test";
+import { openPart } from "./menu";
 import { signInAsNewUser } from "./sign-in";
 
 const sample = fileURLToPath(
@@ -43,44 +44,49 @@ test("makes a CV for a job, explains it, and lets the user overrule it", async (
   await expect(cv.getByRole("heading", { name: "Marketing Specialist" })).toBeVisible();
   await expect(cv.getByText("Macedonian (native), English (C1)")).toBeVisible();
 
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+
+  // What may claim too much comes first, and locks the downloads.
+  const doubts = page.getByRole("region", { name: "Please check these" });
+  await expect(doubts.getByRole("heading", { name: "Is “Led” true?" })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Download PDF" })).toBeDisabled();
+  await expect(page.getByText("Settle 1 line to unlock downloads")).toBeVisible();
+  await doubts.getByRole("button", { name: /^Use my words/ }).click();
+  await expect(doubts).toBeHidden();
+  await expect(cv.getByText("Planned four product launches")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Download PDF" })).toBeEnabled();
+
+  await openPart(page, "Reasons");
   const why = page.getByRole("region", { name: "What's in it and why" });
   await expect(
     why.getByText(/best proof of: 3\+ years of digital marketing/).first(),
   ).toBeVisible();
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations).toEqual([]);
-
-  const doubts = page.getByRole("region", { name: "Please check these" });
-  await expect(doubts.getByText("May be more than you said: “Led”")).toBeVisible();
-  await expect(page.getByRole("button", { name: "Download PDF" })).toBeHidden();
-  await expect(page.getByText("First settle the line")).toBeVisible();
-  await doubts.getByRole("button", { name: /^Use my words/ }).click();
-  await expect(doubts).toBeHidden();
-  await expect(cv.getByText("Planned four product launches")).toBeVisible();
-
   const shop = why.getByRole("combobox", {
     name: "What to do with Shop Assistant, Bukva Bookshop",
   });
-  await shop.selectOption("Leave out");
+  await shop.selectOption("Left out");
   await expect(cv.getByRole("heading", { name: "Shop Assistant" })).toBeHidden();
-  await expect(why.getByText("Left out. You chose this.")).toBeVisible();
-  await shop.selectOption("Keep");
+  await expect(why.getByText("You chose this.")).toBeVisible();
+  await shop.selectOption("Kept");
   await expect(cv.getByText("Served customers")).toBeVisible();
 
-  const wording = page.getByRole("region", { name: "The wording" });
-  await wording.getByRole("button", { name: /^Edit: Looking for work/ }).click();
-  await wording.getByLabel("Introduction").fill(" ");
-  await wording.getByRole("button", { name: "Save" }).click();
-  await expect(wording.getByText("Fill this in.")).toBeVisible();
-  await wording.getByLabel("Introduction").fill("Marketer who knows shops.");
-  await wording.getByRole("button", { name: "Save" }).click();
+  // Picking a line in the CV opens its wording.
+  await openPart(page, "The job");
+  await cv.getByRole("button", { name: /^Looking for work/ }).click();
+  await why.getByRole("textbox", { name: "Introduction" }).fill(" ");
+  await why.getByRole("button", { name: "Save" }).click();
+  await expect(why.getByText("Fill this in.")).toBeVisible();
+  await why.getByRole("textbox", { name: "Introduction" }).fill("Marketer who knows shops.");
+  await why.getByRole("button", { name: "Save" }).click();
   await expect(cv.getByText("Marketer who knows shops.")).toBeVisible();
 
-  await page.getByLabel("Kind of CV").selectOption("Hybrid: skills first");
+  await openPart(page, "Settings");
+  await page.getByRole("radio", { name: "Hybrid" }).check();
   await expect(cv.getByRole("heading", { level: 3 }).nth(1)).toHaveText("Skills");
-  await page.getByLabel("Kind of CV").selectOption("Europass style");
+  await page.getByRole("radio", { name: "Europass style" }).check();
   await expect(cv.getByText("Email: elena.markova@example.com")).toBeVisible();
-  await page.getByLabel("Kind of CV").selectOption("Hybrid: skills first");
+  await page.getByRole("radio", { name: "Hybrid" }).check();
   await expect(cv.getByText("Email: elena.markova@example.com")).toBeHidden();
   for (const kind of ["PDF", "Word"]) {
     const text = await downloadedText(page, `Download ${kind}`);
@@ -89,7 +95,16 @@ test("makes a CV for a job, explains it, and lets the user overrule it", async (
     expect(text).toContain("Planned four product launches with the sales team");
   }
 
+  // On a wide screen everything stands side by side.
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await expect(why).toBeVisible();
+  await expect(page.getByRole("region", { name: "What the job asks for" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Settings" })).toBeVisible();
+  const wide = await new AxeBuilder({ page }).analyze();
+  expect(wide.violations).toEqual([]);
+
   await page.goto("/mk/jobs");
+  await expect(page.getByText("CV е направено")).toBeVisible();
   await page.getByRole("link", { name: "Отвори CV за Digital Marketing Manager" }).click();
-  await expect(page.getByRole("heading", { name: "Што има во него и зошто" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "Вашето CV" })).toBeVisible();
 });

@@ -18,6 +18,8 @@
     "@cv/core": "workspace:*",
     "@cv/cv-render": "workspace:*",
     "@cv/protocol": "workspace:*",
+    "@fontsource-variable/source-sans-3": "5.3.2",
+    "@fontsource-variable/source-serif-4": "5.3.2",
     "convex": "1.51.2",
     "next": "16.5.1",
     "next-intl": "4.17.1",

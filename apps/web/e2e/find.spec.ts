@@ -1,13 +1,14 @@
 import AxeBuilder from "@axe-core/playwright";
 import { samplePosting } from "@cv/core/fakes";
 import { expect, test } from "@playwright/test";
+import { chooseInMenu } from "./menu";
 import { signInAsNewUser } from "./sign-in";
 
 // Accounts at example.com get scripted results, so this test never calls the job search service.
 test("finds jobs in two places and adds one with its ad", async ({ page }) => {
   test.slow();
   await signInAsNewUser(page);
-  await page.getByRole("link", { name: "Find jobs" }).click();
+  await chooseInMenu(page, "Find jobs");
   await page.getByRole("button", { name: "Search" }).click();
   await expect(page.getByLabel("Position")).toHaveAccessibleDescription("Fill this in.");
 
@@ -32,7 +33,7 @@ test("finds jobs in two places and adds one with its ad", async ({ page }) => {
   await leeds.getByRole("button", { name: "Add to my jobs" }).click();
   await expect(leeds.getByText("Added to your jobs.")).toBeVisible();
 
-  await page.getByRole("link", { name: "Jobs", exact: true }).click();
+  await chooseInMenu(page, "Jobs");
   await expect(page.getByText("3+ years of digital marketing experience")).toBeVisible();
   await expect(page.getByRole("link", { name: "Open the ad (new tab)" })).toHaveAttribute(
     "href",

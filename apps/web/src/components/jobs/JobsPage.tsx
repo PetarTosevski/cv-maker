@@ -4,10 +4,15 @@ import { api } from "@cv/backend/api";
 import { useQuery } from "convex/react";
 import type { FunctionReturnType } from "convex/server";
 import { useTranslations } from "next-intl";
+import { Annotated } from "@/components/Annotated";
+import { buttonClass } from "@/components/Button";
+import { Message } from "@/components/Message";
+import { Link } from "@/i18n/navigation";
 import { AddJobsForm } from "./AddJobsForm";
 import { JobItem } from "./JobItem";
 import { MakeAllButton } from "./MakeAllButton";
 
+export type CvState = FunctionReturnType<typeof api.cvs.states>[number];
 export type Job = FunctionReturnType<typeof api.targets.list>[number];
 
 export function JobsPage() {
@@ -16,25 +21,32 @@ export function JobsPage() {
   const jobs = useQuery(api.targets.list, {});
   const states = useQuery(api.cvs.states, {});
   if (jobs === undefined || states === undefined) return <p role="status">{tApp("loading")}</p>;
-  const cvs = new Map(states.map(({ targetId, state }) => [targetId, state.kind]));
+  const cvs = new Map(states.map((cv) => [cv.targetId, cv]));
   return (
     <>
-      <p className="max-w-prose">{t("intro")}</p>
-      <AddJobsForm />
+      <p className="max-w-prose text-lg">{t("intro")}</p>
       {jobs.length === 0 ? (
-        <p className="mt-10 border-t border-line pt-5 text-muted">{t("empty")}</p>
+        <Annotated>
+          <Message kind="note">
+            <p>{t("empty")}</p>
+            <Link href="/find" className={`${buttonClass()} mt-3`}>
+              {tApp("find")}
+            </Link>
+          </Message>
+        </Annotated>
       ) : (
         <>
           <MakeAllButton
             jobs={jobs.filter((job) => job.state.kind === "ready" && !cvs.has(job.id))}
           />
-          <ul className="mt-10">
+          <ul>
             {jobs.map((job) => (
               <JobItem key={job.id} job={job} cv={cvs.get(job.id)} />
             ))}
           </ul>
         </>
       )}
+      <AddJobsForm />
     </>
   );
 }

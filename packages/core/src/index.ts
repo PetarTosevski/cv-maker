@@ -14,5 +14,6 @@ export * from "./profile-questions.ts";
 export * from "./same-entry.ts";
 export * from "./statement-facts.ts";
 export * from "./target-brief.ts";
+export * from "./worded-parts.ts";
 export * from "./wording-ports.ts";
 export * from "./writing-task.ts";

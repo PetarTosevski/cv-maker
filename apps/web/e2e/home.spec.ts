@@ -7,6 +7,7 @@ test("switches between English and Macedonian", async ({ page }) => {
     "A CV for each job you apply for",
   );
 
+  await page.getByRole("button", { name: "Language: English" }).click();
   await page.getByRole("link", { name: "Македонски" }).click();
   await expect(page).toHaveURL(/\/mk$/);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(

@@ -3,6 +3,7 @@ import { fileURLToPath } from "node:url";
 import AxeBuilder from "@axe-core/playwright";
 import { readCvFile } from "@cv/cv-import";
 import { expect, test } from "@playwright/test";
+import { openPart } from "./menu";
 import { signInAsNewUser } from "./sign-in";
 
 const picture = fileURLToPath(
@@ -41,6 +42,7 @@ test("adds personal details where the country allows them, and only when asked",
   const { violations } = await new AxeBuilder({ page }).analyze();
   expect(violations).toEqual([]);
 
+  await openPart(page, "Settings");
   await page.getByRole("checkbox", { name: "Show my photo" }).check();
   await expect(cv.getByRole("img", { name: "Your photo" })).toBeVisible();
   await page.getByRole("checkbox", { name: "Show my date of birth" }).check();

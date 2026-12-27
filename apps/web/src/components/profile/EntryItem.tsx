@@ -37,7 +37,7 @@ export function EntryItem({ saved }: { saved: SavedEntry }) {
     );
   }
   return (
-    <li className="flex flex-wrap items-start justify-between gap-x-6 py-2">
+    <li className="flex flex-wrap items-start justify-between gap-x-6 py-1">
       <EntryText draft={draft} answers={answers} />
       <div className="flex gap-5">
         <TextButton aria-label={t("editNamed", { name })} onClick={() => setEditing(true)}>

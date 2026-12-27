@@ -4,7 +4,11 @@ import { api } from "@cv/backend/api";
 import type { Entry } from "@cv/protocol";
 import { useMutation, useQuery } from "convex/react";
 import { useLocale, useTranslations } from "next-intl";
+import { Annotated, Note } from "@/components/Annotated";
+import { Button } from "@/components/Button";
 import { ErrorMessage } from "@/components/ErrorMessage";
+import { Message } from "@/components/Message";
+import { Sheet } from "@/components/Sheet";
 import { useSave } from "@/lib/use-save";
 import { QuestionForm } from "./QuestionForm";
 
@@ -26,47 +30,40 @@ export function QuestionsPanel({ entries }: { entries: { entry: Entry }[] }) {
   );
 
   return (
-    <section aria-labelledby="questions" className="mt-10 border-t border-line pt-4">
-      <h2 id="questions" className="text-xl font-semibold">
-        {t("title")}
-      </h2>
-      <p className="mt-2 max-w-prose">{t("intro")}</p>
-      {state?.kind === "failed" && (
-        <p role="alert" className="mt-2 text-danger">
-          {t("failed")}
-        </p>
-      )}
-      {questions.length > 0 && (
-        <ul className="mt-4 max-w-xl">
-          {questions.map((question) => (
-            <QuestionForm
-              key={question.id}
-              question={question}
-              line={lines.get(question.statementId) ?? ""}
-            />
-          ))}
-        </ul>
-      )}
-      {state?.kind === "working" ? (
-        <p role="status" className="mt-3">
-          {t("working")}
-        </p>
-      ) : questions.length > 0 ? null : canAsk ? (
-        <>
-          <p className="mt-2 max-w-prose text-sm text-muted">{t("privacy")}</p>
-          <button
-            type="button"
+    <Annotated note={<Note>{t("privacy")}</Note>}>
+      <Sheet id="questions" title={t("title")}>
+        <p className="mt-2 max-w-prose">{t("intro")}</p>
+        <ErrorMessage text={state?.kind === "failed" ? t("failed") : null} />
+        {questions.length > 0 && (
+          <ul className="mt-4 max-w-xl">
+            {questions.map((question) => (
+              <QuestionForm
+                key={question.id}
+                question={question}
+                line={lines.get(question.statementId) ?? ""}
+              />
+            ))}
+          </ul>
+        )}
+        {state?.kind === "working" ? (
+          <div className="mt-3">
+            <Message kind="working" role="status">
+              {t("working")}
+            </Message>
+          </div>
+        ) : questions.length > 0 ? null : canAsk ? (
+          <Button
             disabled={busy}
             onClick={() => save(() => start({ language: locale }))}
-            className="mt-3 min-h-11 rounded border border-accent px-5 font-medium text-accent disabled:opacity-70"
+            className="mt-3"
           >
             {t(state?.kind === "ready" ? "more" : "start")}
-          </button>
-        </>
-      ) : (
-        <p className="mt-2 text-muted">{t("done")}</p>
-      )}
-      <ErrorMessage text={error && tProblem(error)} />
-    </section>
+          </Button>
+        ) : (
+          <p className="mt-2 text-ink-quiet">{t("done")}</p>
+        )}
+        <ErrorMessage text={error && tProblem(error)} />
+      </Sheet>
+    </Annotated>
   );
 }

@@ -5,6 +5,7 @@ import type { TargetInput } from "@cv/protocol";
 import { useMutation } from "convex/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type SubmitEvent } from "react";
+import { Annotated, Note } from "@/components/Annotated";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { SubmitButton } from "@/components/SubmitButton";
 import { TextArea } from "@/components/TextField";
@@ -44,60 +45,68 @@ export function AddJobsForm() {
   }
 
   return (
-    <form
-      onSubmit={submit}
-      noValidate
-      aria-label={t("add")}
-      className="mt-8 rounded border border-line bg-white p-5"
+    <Annotated
+      note={
+        <>
+          <Note>{t("languageNote")}</Note>
+          <Note>{t("privacy")}</Note>
+        </>
+      }
     >
-      <h2 className="text-xl font-semibold">{t("add")}</h2>
-      <fieldset className="mt-3">
-        <legend className="font-medium">{t("kind")}</legend>
-        <div className="flex flex-wrap gap-x-6">
-          {(["posting", "title"] as const).map((option) => (
-            <label key={option} className="flex min-h-11 items-center gap-2">
-              <input
-                type="radio"
-                name="kind"
-                value={option}
-                checked={kind === option}
-                onChange={() => {
-                  setKind(option);
-                  setProblem(undefined);
-                }}
-                className="size-5"
-              />
-              {t(option === "posting" ? "posting" : "titles")}
-            </label>
-          ))}
-        </div>
-      </fieldset>
-      {kind === "posting" ? (
-        <TextArea
-          key="posting"
-          label={t("postingLabel")}
-          hint={t("postingHint")}
-          problem={problem && tProblem(problem)}
-          name="posting"
-          rows={8}
+      <form
+        onSubmit={submit}
+        noValidate
+        aria-label={t("add")}
+        className="border border-rule-soft bg-paper p-4 sm:p-6"
+      >
+        <h2 className="type-heading">{t("add")}</h2>
+        <fieldset className="mt-3">
+          <legend className="font-semibold">{t("kind")}</legend>
+          <div className="flex flex-wrap gap-x-6">
+            {(["posting", "title"] as const).map((option) => (
+              <label key={option} className="flex min-h-11 items-center gap-2">
+                <input
+                  type="radio"
+                  name="kind"
+                  value={option}
+                  checked={kind === option}
+                  onChange={() => {
+                    setKind(option);
+                    setProblem(undefined);
+                  }}
+                  className="size-6 accent-pencil"
+                />
+                {t(option === "posting" ? "posting" : "titles")}
+              </label>
+            ))}
+          </div>
+        </fieldset>
+        {kind === "posting" ? (
+          <TextArea
+            key="posting"
+            label={t("postingLabel")}
+            hint={t("postingHint")}
+            problem={problem && tProblem(problem)}
+            name="posting"
+            rows={8}
+          />
+        ) : (
+          <TextArea
+            key="titles"
+            label={t("titlesLabel")}
+            hint={t("titlesHint")}
+            problem={problem && tProblem(problem)}
+            name="titles"
+            rows={4}
+          />
+        )}
+        <SettingsFields
+          country={locale === "mk" ? "MK" : "GB"}
+          cvLanguage={locale === "mk" ? "mk" : "en"}
         />
-      ) : (
-        <TextArea
-          key="titles"
-          label={t("titlesLabel")}
-          hint={t("titlesHint")}
-          problem={problem && tProblem(problem)}
-          name="titles"
-          rows={4}
-        />
-      )}
-      <SettingsFields
-        country={locale === "mk" ? "MK" : "GB"}
-        cvLanguage={locale === "mk" ? "mk" : "en"}
-      />
-      <p className="mt-5 text-sm text-muted">{t("privacy")}</p>
-      <ErrorMessage text={error && tProblem(error)} />
-      <SubmitButton busy={busy}>{busy ? t("adding") : t("submit")}</SubmitButton>
-    </form>
+        <ErrorMessage text={error && tProblem(error)} />
+        <SubmitButton busy={busy}>{busy ? t("adding") : t("submit")}</SubmitButton>
+      </form>
+    </Annotated>
   );
 }
