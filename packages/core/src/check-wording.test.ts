@@ -107,3 +107,10 @@ it("never translates the title of a publication", () => {
     place: { text: "Современост", status: "original" },
   });
 });
+
+it("counts the line under the user's name as a source for the summary", () => {
+  const contact = { fullName: "Ана", headline: "Technical analyst" };
+  const [claim] = claimsOf(draft, { ...task, contact });
+  expect(claim?.id).toBe("summary");
+  expect(claim?.source.startsWith("Technical analyst\n")).toBe(true);
+});

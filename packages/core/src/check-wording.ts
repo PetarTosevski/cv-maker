@@ -117,7 +117,9 @@ function needsTranslation(
 
 /** Everything the summary may draw on. */
 function allFacts(task: WritingTask): string {
-  return task.entries
+  // The line under the user's name is their own description of themselves.
+  const headline = task.contact?.headline;
+  const entries = task.entries
     .map(({ entry }) => {
       const { details, statements } = entry;
       const dates = "start" in details ? [details.start, details.end] : [];
@@ -126,4 +128,5 @@ function allFacts(task: WritingTask): string {
       return [facts, ...statements.map((statement) => `- ${factsOf(statement)}`)].join("\n");
     })
     .join("\n");
+  return headline ? `${headline}\n${entries}` : entries;
 }
