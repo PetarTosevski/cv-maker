@@ -12,6 +12,7 @@
     "build": "pnpm --filter @cv/web build",
     "backend:dev": "pnpm --filter @cv/backend dev",
     "backend:setup": "node scripts/backend-setup.mjs",
+    "deploy:prod": "node scripts/deploy.mjs",
     "typegen": "pnpm --filter @cv/web typegen",
     "lint": "eslint .",
     "typecheck": "pnpm -r --parallel run typecheck",

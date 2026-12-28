@@ -79,5 +79,6 @@ pnpm check           # format, lint, types, tests, unused code (in parallel)
 pnpm e2e             # production build + browser tests
 pnpm verify          # check + e2e together, sharing one build
 pnpm test:coverage
+pnpm deploy:prod     # backend to Convex, then web to Vercel; refuses unless CI passed on the pushed commit (`--check` only asks)
 pnpm test:live:cvs   # real Claude API on made-up CVs (test:live:jobs, test:live:tailored, test:live:questions, test:live:stronger for the others; test:live:find is free); costs money, so ask first; needs `pnpm dev` running
 ```

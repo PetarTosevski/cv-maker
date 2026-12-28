@@ -32,6 +32,7 @@ export default tseslint.config(
       ".beads/**",
       ".claude/**",
       ".omc/**",
+      ".vercel/**",
     ],
   },
   js.configs.recommended,

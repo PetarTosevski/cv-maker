@@ -31,3 +31,6 @@ playwright-report/
 
 # Real CVs are personal data and never belong in git
 /private/
+
+# Link to the Vercel project and local build output
+.vercel/
