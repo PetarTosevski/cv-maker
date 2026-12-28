@@ -49,7 +49,11 @@ function publicArgs(ids: Ids): Record<string, Record<string, unknown>> {
     "targets:list": {},
     "targets:add": { requestId: "r1", ...settings, inputs: [{ kind: "title", title: "Buyer" }] },
     "targets:retry": { id: ids.target },
-    "targets:edit": { id: ids.target, ...settings, edit: { title: "Buyer", must: [], nice: [] } },
+    "targets:edit": {
+      id: ids.target,
+      ...settings,
+      edit: { title: "Buyer", must: [], nice: [], duty: [], trait: [] },
+    },
     "targets:remove": { id: ids.target },
     "cvs:states": {},
     "cvs:get": { targetId: "x" },

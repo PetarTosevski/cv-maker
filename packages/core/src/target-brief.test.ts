@@ -15,7 +15,7 @@ const posting = { kind: "posting", text: samplePosting } as const;
 const brief = () => checkTargetReading(samplePostingReading, posting, new SequentialIds());
 
 it("marks a requirement the posting never states as assumed", () => {
-  const invented = { text: "A degree", mustHave: true, passage: "A degree is required" };
+  const invented = { text: "A degree", kind: "must" as const, passage: "A degree is required" };
   const reading = { ...samplePostingReading, requirements: [invented] };
   const { requirements } = checkTargetReading(reading, posting, new SequentialIds());
   expect(requirements).toEqual([
@@ -47,6 +47,8 @@ it("keeps where untouched lines came from; new ones are the user's", () => {
       title: before.title,
       must: ["Google Analytics", "A van"],
       nice: ["Excellent written English"],
+      duty: ["Lead the online marketing"],
+      trait: [],
     },
     { next: () => "new" },
   );
@@ -57,6 +59,7 @@ it("keeps where untouched lines came from; new ones are the user's", () => {
     ["Google Analytics", "must", "posting"],
     ["A van", "must", "user"],
     ["Excellent written English", "nice", "posting"],
+    ["Lead the online marketing", "duty", "user"],
   ]);
   expect(edited.requirements[0]?.id).toBe(before.requirements[1]?.id);
 });

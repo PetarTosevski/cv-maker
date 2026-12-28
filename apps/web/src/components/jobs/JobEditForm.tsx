@@ -1,7 +1,7 @@
 "use client";
 
 import { api } from "@cv/backend/api";
-import type { TargetBrief } from "@cv/protocol";
+import type { Importance, TargetBrief } from "@cv/protocol";
 import { useMutation } from "convex/react";
 import { useTranslations } from "next-intl";
 import { useState, type SubmitEvent } from "react";
@@ -30,7 +30,7 @@ export function JobEditForm({
     const problem = problems[name];
     return problem && tProblem(problem);
   };
-  const linesOf = (importance: "must" | "nice") =>
+  const linesOf = (importance: Importance) =>
     brief.requirements
       .filter((item) => item.importance === importance)
       .map(({ text }) => text)
@@ -81,6 +81,22 @@ export function JobEditForm({
         rows={4}
         defaultValue={linesOf("nice")}
         problem={show("nice")}
+      />
+      <TextArea
+        label={t("duty")}
+        hint={t("onePerLine")}
+        name="duty"
+        rows={4}
+        defaultValue={linesOf("duty")}
+        problem={show("duty")}
+      />
+      <TextArea
+        label={t("trait")}
+        hint={t("traitNote")}
+        name="trait"
+        rows={3}
+        defaultValue={linesOf("trait")}
+        problem={show("trait")}
       />
       <SettingsFields country={job.country} cvLanguage={job.cvLanguage} />
       <FormActions busy={busy} error={error} onCancel={onClose} />

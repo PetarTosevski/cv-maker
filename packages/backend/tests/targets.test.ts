@@ -40,7 +40,13 @@ it("saves the user's corrections", async () => {
     id,
     country: "MK",
     cvLanguage: "mk",
-    edit: { title: "Marketing lead", must: ["Google Analytics", "Driving licence"], nice: [] },
+    edit: {
+      title: "Marketing lead",
+      must: ["Google Analytics", "Driving licence"],
+      nice: [],
+      duty: [],
+      trait: [],
+    },
   });
   const saved = (await as.query(api.targets.list, {}))[0]!;
   expect(saved).toMatchObject({ country: "MK", cvLanguage: "mk" });
@@ -89,7 +95,7 @@ it("nobody can see, change or remove another user's position", async () => {
   await ready(t, id);
   expect(await bo.query(api.targets.list, {})).toEqual([]);
   const notFound = refusedWith("TARGET_NOT_FOUND");
-  const edit = { title: "Hacked", must: [], nice: [] };
+  const edit = { title: "Hacked", must: [], nice: [], duty: [], trait: [] };
   await expect(bo.mutation(api.targets.edit, { id, ...uk, edit })).rejects.toSatisfy(notFound);
   await expect(bo.mutation(api.targets.retry, { id })).rejects.toSatisfy(notFound);
   await expect(bo.mutation(api.targets.remove, { id })).rejects.toSatisfy(notFound);

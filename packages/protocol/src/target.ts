@@ -37,12 +37,19 @@ export type TargetCountry = z.infer<typeof TargetCountry>;
 export const MAX_POSTING = 20_000;
 export const MAX_REQUIREMENTS = 40;
 
+/**
+ * must: needed to be considered. nice: only an advantage. duty: something the
+ * job involves, which experience can show but the posting doesn't demand.
+ * trait: a personal quality no CV can prove, so it is listed and never matched.
+ */
+export const Importance = z.enum(["must", "nice", "duty", "trait"]);
+export type Importance = z.infer<typeof Importance>;
+
 /** One thing the employer asks for. */
 export const Requirement = z.object({
   id: z.string().min(1),
   text: line(300),
-  /** Needed to be considered, or only an advantage. */
-  importance: z.enum(["must", "nice"]),
+  importance: Importance,
   /**
    * Said by the posting, assumed because it is usual for the job, or written by
    * the user. An assumption is never shown as something the employer said.
@@ -65,6 +72,8 @@ export const TargetEdit = z.object({
   employer: line(200).optional(),
   must: z.array(line(300)).max(MAX_REQUIREMENTS, "TOO_MANY" satisfies FieldProblem),
   nice: z.array(line(300)).max(MAX_REQUIREMENTS, "TOO_MANY" satisfies FieldProblem),
+  duty: z.array(line(300)).max(MAX_REQUIREMENTS, "TOO_MANY" satisfies FieldProblem),
+  trait: z.array(line(300)).max(MAX_REQUIREMENTS, "TOO_MANY" satisfies FieldProblem),
 });
 export type TargetEdit = z.infer<typeof TargetEdit>;
 
@@ -82,7 +91,9 @@ export const TargetReading = z.object({
   requirements: z.array(
     z.object({
       text: z.string().describe("One requirement, short, in the language of the posting"),
-      mustHave: z.boolean().describe("false if it is described as an advantage or a plus"),
+      kind: Importance.describe(
+        "must: required. nice: an advantage or a plus. duty: what the job involves. trait: a personal quality",
+      ),
       passage: z
         .string()
         .describe("The words of the posting that say so, copied exactly, or empty"),

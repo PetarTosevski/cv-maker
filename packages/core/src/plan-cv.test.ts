@@ -1,4 +1,4 @@
-import { CvPlan, type Entry, type Match, type Requirement } from "@cv/protocol";
+import { CvPlan, type Entry, type Importance, type Match, type Requirement } from "@cv/protocol";
 import { describe, expect, it } from "vitest";
 import { planCv, type PlanInput } from "./index.ts";
 
@@ -22,7 +22,7 @@ const other = (id: string, details: Entry["details"]) => ({
   id,
   entry: { details, sources, statements: [] },
 });
-const requirement = (id: string, importance: "must" | "nice" = "must"): Requirement => ({
+const requirement = (id: string, importance: Importance = "must"): Requirement => ({
   id,
   text: id,
   importance,
@@ -55,6 +55,21 @@ function plan(entries: PlanInput["entries"], matches: string[], more: Partial<Pl
   const item = (id: string) => result.items.find(({ entryId }) => entryId === id)!;
   return { ...result, item };
 }
+
+it("never looks for a personal quality, and counts a duty like an extra", () => {
+  const shop = job("shop", "2022-01", null, ["Sold a lot", "Trained staff", "Was humble"]);
+  const requirements = [
+    requirement("sales"),
+    requirement("training", "duty"),
+    requirement("demos", "duty"),
+    requirement("humble", "trait"),
+  ];
+  const matches = ["training<shop.1", "sales<shop.0", "humble<shop.2"];
+  const { item, unmetIds } = plan([shop], matches, { requirements });
+  expect(item("shop").statementIds).toEqual(["shop.0", "shop.1", "shop.2"]);
+  expect(item("shop").reason).toEqual({ kind: "PROVES", requirementIds: ["sales", "training"] });
+  expect(unmetIds).toEqual(["demos"]);
+});
 
 describe("jobs", () => {
   it("keeps the best proof in full, with the most relevant statement first", () => {

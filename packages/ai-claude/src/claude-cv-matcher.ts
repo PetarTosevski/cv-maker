@@ -15,6 +15,8 @@ The experience is a list of entries (E...) with statements (S...). The job is a 
 - For a number of years, look at the dates of the entries.
 - The two lists may be in different languages.`;
 
+const LABEL = { must: "must", nice: "nice to have", duty: "duty of the job", trait: "" };
+
 const Answer = z.object({
   matches: z.array(
     z.object({
@@ -35,10 +37,8 @@ export class ClaudeCvMatcher implements CvMatcher {
   async match(entries: ProfileEntries, requirements: Requirement[]): Promise<Match[]> {
     const refs = new Refs();
     const wanted = requirements
-      .map(
-        (r) =>
-          `${refs.ref("R", r.id)} (${r.importance === "must" ? "must" : "nice to have"}) ${r.text}`,
-      )
+      .filter((r) => r.importance !== "trait")
+      .map((r) => `${refs.ref("R", r.id)} (${LABEL[r.importance]}) ${r.text}`)
       .join("\n");
     const experience = describeEntries(entries, refs);
     const { matches } = await this.claude.ask({

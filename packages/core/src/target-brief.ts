@@ -1,5 +1,6 @@
 /** What a position asks for: checked when the AI reads it, kept true when the user edits it. */
 import {
+  Importance,
   MAX_REQUIREMENTS,
   type Requirement,
   type TargetBrief,
@@ -25,7 +26,7 @@ export function checkTargetReading(
 
   const seen = new Set<string>();
   const requirements: Requirement[] = [];
-  for (const { text, mustHave, passage } of reading.requirements) {
+  for (const { text, kind, passage } of reading.requirements) {
     const short = text.trim().slice(0, 300);
     if (short === "" || seen.has(plain(short)) || requirements.length === MAX_REQUIREMENTS)
       continue;
@@ -33,7 +34,7 @@ export function checkTargetReading(
     requirements.push({
       id: ids.next(),
       text: short,
-      importance: mustHave ? "must" : "nice",
+      importance: kind,
       basis: inPosting(passage) ? "posting" : "assumed",
     });
   }
@@ -65,7 +66,9 @@ export function editTargetBrief(
       const before = known.get(text);
       return [{ id: before?.id ?? ids.next(), text, importance, basis: before?.basis ?? "user" }];
     });
-  const requirements = [...read(edit.must, "must"), ...read(edit.nice, "nice")];
+  const requirements = Importance.options.flatMap((importance) =>
+    read(edit[importance], importance),
+  );
   return {
     title: edit.title,
     ...(edit.employer === undefined ? {} : { employer: edit.employer }),

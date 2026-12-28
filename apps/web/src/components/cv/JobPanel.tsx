@@ -24,7 +24,8 @@ export function JobPanel({ brief, plan }: { brief: TargetBrief; plan: CvPlan }) 
       <ul className="mt-3">
         {STATES.flatMap(({ state, icon }) =>
           brief.requirements
-            .filter(({ id }) => stateOf(id) === state)
+            // A personal quality is not something a CV shows or fails to show.
+            .filter(({ id, importance }) => importance !== "trait" && stateOf(id) === state)
             .map(({ id, text, importance }) => (
               <li key={id} className="flex gap-2 border-t border-rule py-2">
                 <Icon name={icon} className="mt-0.5 text-pencil" />

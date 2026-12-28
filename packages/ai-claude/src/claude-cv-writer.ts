@@ -56,7 +56,11 @@ export class ClaudeCvWriter implements CvWriter {
     style,
   }: WritingTask): Promise<WritingDraft> {
     const refs = new Refs();
-    const asks = brief.requirements.map(({ text }) => `- ${text}`).join("\n");
+    // Personal qualities are left out: the writer must not claim them for the person.
+    const asks = brief.requirements
+      .filter(({ importance }) => importance !== "trait")
+      .map(({ text }) => `- ${text}`)
+      .join("\n");
     const top =
       contact &&
       `CONTACT title: ${contact.fullName}; place: ${contact.headline ?? ""}; location: ${contact.location ?? ""}\n`;

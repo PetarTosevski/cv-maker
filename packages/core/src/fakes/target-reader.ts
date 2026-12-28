@@ -12,8 +12,8 @@ export class ScriptedTargetReader implements TargetReader {
       title,
       employer: "",
       requirements: [
-        { text: "Experience in a similar job", mustHave: true, passage: "" },
-        { text: "Good communication", mustHave: false, passage: "" },
+        { text: "Experience in a similar job", kind: "must", passage: "" },
+        { text: "Good communication", kind: "nice", passage: "" },
       ],
     });
   }
@@ -42,24 +42,24 @@ export const samplePostingReading: TargetReading = {
   requirements: [
     {
       text: "3+ years of digital marketing experience",
-      mustHave: true,
+      kind: "must",
       passage: "At least 3 years of experience in digital marketing",
     },
     {
       text: "Google Analytics",
-      mustHave: true,
+      kind: "must",
       passage: "Confident use of Google Analytics",
     },
     {
       text: "Excellent written English",
-      mustHave: true,
+      kind: "must",
       passage: "Excellent written English",
     },
     {
       text: "Experience in food or drink",
-      mustHave: false,
+      kind: "nice",
       passage: "have worked in food or drink",
     },
-    { text: "A second language", mustHave: false, passage: "speak a second language" },
+    { text: "A second language", kind: "nice", passage: "speak a second language" },
   ],
 };

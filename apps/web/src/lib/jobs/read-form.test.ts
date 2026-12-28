@@ -33,7 +33,7 @@ it("reads corrections, leaving out an empty employer", () => {
   const values = { title: "Buyer", employer: " ", must: "• Negotiation\nEnglish", nice: "" };
   expect(readJobEdit(form(values))).toEqual({
     ok: true,
-    value: { title: "Buyer", must: ["Negotiation", "English"], nice: [] },
+    value: { title: "Buyer", must: ["Negotiation", "English"], nice: [], duty: [], trait: [] },
   });
   expect(readJobEdit(form({ ...values, title: "" }))).toMatchObject({
     problems: { title: "REQUIRED" },

@@ -44,6 +44,8 @@ export function readJobEdit(form: FormData): Result<TargetEdit> {
     employer: typeof employer === "string" && employer.trim() !== "" ? employer : undefined,
     must: readLines(form, "must"),
     nice: readLines(form, "nice"),
+    duty: readLines(form, "duty"),
+    trait: readLines(form, "trait"),
   });
   if (result.success) return { ok: true, value: result.data };
   const problems: Partial<Record<string, JobProblem>> = {};

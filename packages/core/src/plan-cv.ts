@@ -243,7 +243,10 @@ class Evidence {
   private readonly requirementIds: string[];
 
   constructor(entries: Item[], requirements: Requirement[], matches: Match[]) {
-    this.requirementIds = requirements.map(({ id }) => id);
+    // A personal quality is not something a CV shows or fails to show.
+    this.requirementIds = requirements
+      .filter(({ importance }) => importance !== "trait")
+      .map(({ id }) => id);
     this.must = new Set(
       requirements.filter(({ importance }) => importance === "must").map(({ id }) => id),
     );
