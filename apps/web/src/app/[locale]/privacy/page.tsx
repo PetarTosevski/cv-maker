@@ -14,7 +14,7 @@ const PARTS = [
   { title: "aiTitle", points: ["aiWho", "aiUpload", "aiNever", "aiKeeps"] },
   {
     title: "othersTitle",
-    points: ["othersConvex", "othersResend", "othersAdzuna", "othersNobody"],
+    points: ["othersConvex", "othersVercel", "othersResend", "othersAdzuna", "othersNobody"],
   },
   { title: "timeTitle", points: ["timeText"] },
   { title: "rightsTitle", points: ["rightsSee", "rightsAccount", "rightsComplain"] },
