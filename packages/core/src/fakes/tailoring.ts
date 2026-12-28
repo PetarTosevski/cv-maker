@@ -33,12 +33,19 @@ export class ScriptedCvMatcher implements CvMatcher {
   }
 }
 
-/** Keeps the user's words, except that it turns "Planned" into the stronger "Led". */
+/**
+ * Keeps the user's words, except that it turns "Planned" into the stronger
+ * "Led". What an entry says about its employer or project becomes its line.
+ */
 export class ScriptedCvWriter implements CvWriter {
   write({ entries, brief }: WritingTask): Promise<WritingDraft> {
     return Promise.resolve({
       summary: `Looking for work as ${brief.title}.`,
-      headings: [],
+      headings: entries.flatMap(({ id, entry: { details } }) =>
+        "context" in details && details.context !== undefined
+          ? [{ id, title: "", place: "", location: "", context: details.context }]
+          : [],
+      ),
       statements: entries.flatMap(({ entry }) =>
         entry.statements.map(({ id, text }) => ({ id, text: text.replace(/^Planned/, "Led") })),
       ),

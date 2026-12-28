@@ -17,3 +17,22 @@ it("starts with everything new ticked and duplicates unticked", () => {
   ]);
   expect(keptEntries(changeItem(items, 1, { keep: false }))).toEqual([]);
 });
+
+it("passes on how the CV words a language level that still has to be picked", () => {
+  const language = (name: string): Entry => ({
+    details: { kind: "language", name },
+    sources: [{ kind: "typed" }],
+    statements: [],
+  });
+  const entries = [language("German"), language("French")];
+  const proposal = {
+    contact: null,
+    entries,
+    levelWords: [{ index: 1, words: "fluent" }],
+    leftOut: [],
+  };
+  expect(startReview(proposal, []).map(({ levelWords }) => levelWords)).toEqual([
+    undefined,
+    "fluent",
+  ]);
+});
