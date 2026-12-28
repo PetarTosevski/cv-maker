@@ -33,6 +33,7 @@ export default tseslint.config(
       ".claude/**",
       ".omc/**",
       ".vercel/**",
+      "private/**",
     ],
   },
   js.configs.recommended,
