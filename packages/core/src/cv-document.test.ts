@@ -172,9 +172,10 @@ it("shows personal details only when switched on and allowed in the country", ()
   expect(cv("GB").contact).not.toContainEqual(birthDate);
 });
 
-it("every layout has a place for every kind of entry", () => {
+it("every layout has a place for every kind of entry, except what the summary speaks for", () => {
+  const printed = EntryKind.options.filter((kind) => kind !== "about");
   for (const { sections } of Object.values(CV_LAYOUTS)) {
-    expect([...sections].sort()).toEqual([...EntryKind.options].sort());
+    expect([...sections].sort()).toEqual([...printed].sort());
   }
 });
 
@@ -244,4 +245,32 @@ it("names known sites in the contact line and shows where a project can be seen"
   expect(document.sections.find(({ kind }) => kind === "project")?.items[0]?.place).toBe(
     "shop.example.com",
   );
+});
+
+it("never prints what the user says about themselves", () => {
+  const about = {
+    id: "about",
+    entry: {
+      details: { kind: "about" as const },
+      sources: [{ kind: "typed" as const }],
+      statements: [{ id: "a1", text: "Likes numbers", sources: [{ kind: "typed" as const }] }],
+    },
+  };
+  const plan = {
+    ...parts.plan,
+    items: [
+      ...parts.plan.items,
+      {
+        entryId: "about",
+        decision: "keep" as const,
+        reason: { kind: "ALWAYS" as const },
+        statementIds: ["a1"],
+        leftOut: [],
+      },
+    ],
+  };
+  const snapshot2 = { ...snapshot, entries: [...snapshot.entries, about] };
+  const document = buildCv({ ...parts, plan, snapshot: snapshot2 });
+  expect(JSON.stringify(document)).not.toContain("Likes numbers");
+  expect(document.sections.map(({ kind }) => kind)).not.toContain("about");
 });

@@ -91,6 +91,7 @@
     "saving": "Saving…",
     "cancel": "Cancel",
     "present": "present",
+    "about": "About you",
     "keepIt": "Keep it",
     "empty": "Nothing here yet.",
     "onPage": "On this page",
@@ -100,6 +101,7 @@
     "noCvText": "That is fine. Use the box and write what you have done, including work without a contract, study and helping out."
   },
   "EntryKind": {
+    "about": "About you",
     "job": "Work experience",
     "education": "Education",
     "project": "Projects",
@@ -130,6 +132,8 @@
     "date": "Date",
     "statements": "What you did and achieved",
     "statementsHint": "One per line. Include numbers you're sure of.",
+    "aboutStatements": "What you say about yourself",
+    "aboutHint": "One sentence per line. No CV prints this as it stands: it counts as evidence for a job, and the introduction of each CV is written from it.",
     "dateHint": "For example 03/2021 or 2021",
     "fullName": "Full name",
     "headline": "Professional title",

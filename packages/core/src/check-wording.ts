@@ -120,8 +120,9 @@ function headingsIn(task: WritingTask): NamedHeading[] {
   const entries = task.entries.map(({ id, entry }) => ({
     id,
     heading: headingOf(entry),
-    // A publication is found by its title, so that is never translated.
-    fixed: entry.details.kind === "publication",
+    // A publication is found by its title, so that is never translated. What
+    // the user says about themselves has no heading of its own to translate.
+    fixed: entry.details.kind === "publication" || entry.details.kind === "about",
   }));
   if (task.contact === null) return entries;
   const { fullName, headline, location } = task.contact;

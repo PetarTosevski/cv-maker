@@ -18,7 +18,10 @@ export function EntryText({
   const t = useTranslations("Profile");
   const tField = useTranslations("Field");
   const tQuestions = useTranslations("Questions");
-  const { name, place, dates } = describeEntry(details, t("present"));
+  const { name, place, dates } = describeEntry(details, {
+    present: t("present"),
+    about: t("about"),
+  });
   const level = details.kind === "language" ? details.level : undefined;
   const setting =
     details.kind === "job" || details.kind === "project"

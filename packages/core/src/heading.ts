@@ -14,6 +14,9 @@ export function heading(title: string, place?: string, location?: string): Headi
 /** The heading of an entry in the profile's own words. */
 export function headingOf({ details }: Entry): Heading {
   switch (details.kind) {
+    case "about":
+      // Never printed. It only needs a name where every entry has one.
+      return heading("About");
     case "job":
       return heading(details.title, details.employer, details.location);
     case "education":

@@ -3,7 +3,8 @@ import type { CvLanguage, EntryKind } from "@cv/protocol";
 
 export interface CvLabels {
   summary: string;
-  sections: Record<EntryKind, string>;
+  /** `about` has no section: the summary speaks for it. */
+  sections: Record<Exclude<EntryKind, "about">, string>;
   present: string;
   native: string;
   contact: { email: string; phone: string; location: string; link: string; birthDate: string };

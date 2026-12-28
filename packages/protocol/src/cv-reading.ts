@@ -28,6 +28,9 @@ export const CvReading = z.object({
     link: z.string().describe("A personal website or profile link"),
     link2: z.string().describe("A second one, if there is one"),
   }),
+  about: z
+    .array(z.string())
+    .describe("Each sentence of the paragraph where the person describes themselves"),
   jobs: z.array(
     z.object({
       title: z.string(),

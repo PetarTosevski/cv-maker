@@ -24,7 +24,13 @@ export function fitPages(
     plan = plan.map((item) => (item.entryId === entryId ? edit(item) : item));
   };
   // What the user chose is theirs, even if it makes the CV longer.
-  const oldestFirst = [...items].reverse().filter(({ reason }) => reason.kind !== "USER");
+  // Nor is there anything to gain from cutting what is never printed.
+  const oldestFirst = [...items]
+    .reverse()
+    .filter(
+      ({ entryId, reason }) =>
+        reason.kind !== "USER" && byId.get(entryId)?.details.kind !== "about",
+    );
 
   for (const { entryId, statementIds } of oldestFirst) {
     for (const statementId of [...statementIds].reverse()) {

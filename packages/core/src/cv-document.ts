@@ -22,7 +22,7 @@ export interface CvItem {
 }
 
 export interface CvSection {
-  kind: EntryKind;
+  kind: Exclude<EntryKind, "about">;
   title: string;
   /** Skills and languages are short enough to share lines. */
   inline: boolean;

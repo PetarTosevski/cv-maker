@@ -71,6 +71,33 @@ it("never looks for a personal quality, and counts a duty like an extra", () => 
   expect(unmetIds).toEqual(["demos"]);
 });
 
+it("counts what people say about themselves as evidence, but never as the best proof", () => {
+  const about = {
+    id: "about",
+    entry: {
+      details: { kind: "about" as const },
+      sources,
+      statements: ["Good with stock", "Speaks English"].map((text, n) => ({
+        id: `about.${n}`,
+        text,
+        sources,
+      })),
+    },
+  };
+  const shop = job("shop", "2022-01", null, ["Counted stock"]);
+  const { item, unmetIds } = plan(
+    [about, shop],
+    ["stock<about.0", "stock<shop.0", "english<about.1"],
+  );
+  expect(item("about")).toMatchObject({
+    decision: "keep",
+    reason: { kind: "ALWAYS" },
+    statementIds: ["about.0", "about.1"],
+  });
+  expect(item("shop").reason).toEqual({ kind: "PROVES", requirementIds: ["stock"] });
+  expect(unmetIds).toEqual(["sales"]);
+});
+
 describe("jobs", () => {
   it("keeps the best proof in full, with the most relevant statement first", () => {
     const shop = job("shop", "2022-01", null, ["Cleaned", "Sold a lot", "Counted stock"]);

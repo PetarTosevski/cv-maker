@@ -9,9 +9,14 @@ export interface EntrySummary {
 }
 
 /** The few words that identify an entry in a list. */
-export function describeEntry(details: EntryDetails, present: string): EntrySummary {
+export function describeEntry(
+  details: EntryDetails,
+  { present, about }: { present: string; about: string },
+): EntrySummary {
   const filled = (...texts: (string | undefined)[]) => texts.filter((text) => text !== undefined);
   switch (details.kind) {
+    case "about":
+      return { name: about, place: [], dates: "" };
     case "job":
       return {
         name: details.title,

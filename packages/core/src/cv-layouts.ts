@@ -2,8 +2,11 @@
 import type { CvLayout, EntryKind } from "@cv/protocol";
 
 export interface LayoutRules {
-  /** The sections in order. Every kind is listed, so nothing can go missing. */
-  sections: readonly EntryKind[];
+  /**
+   * The sections in order. Every kind is listed, so nothing can go missing,
+   * except `about`, which the summary speaks for.
+   */
+  sections: readonly Exclude<EntryKind, "about">[];
   /** Fewer pages than the country allows, if this kind of CV is always short. */
   maxPages?: number;
   /** Lists everything in full, however long it gets. */

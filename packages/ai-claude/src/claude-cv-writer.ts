@@ -27,7 +27,9 @@ Headings: for each entry and for the contact, give title, place and location in 
 
 Context: an entry may have a context, which says who the employer or client is or what the project is. For such an entry, give one line of at most 20 words in the CV's language that tells a reader this, choosing what matters for the job. Use only what the context says, and keep it a description: never something the person did. Don't name a company the context doesn't name. Leave it empty for entries without a context. An entry's tools are only there to help you understand it.
 
-Summary: two or three sentences for the top of the CV, about what in the experience fits this job best, without "I" and without numbers. Leave it empty if it isn't asked for.`;
+An entry of the kind "about" is what the person says about themselves in general. Give it no heading and write no lines for its statements: it is there for the summary.
+
+Summary: two or three sentences for the top of the CV, about what in the experience fits this job best, without "I" and without numbers. Where the person's own description of themselves fits the job, build on it. Leave it empty if it isn't asked for.`;
 
 const Answer = z.object({
   summary: z.string(),

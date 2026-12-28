@@ -59,8 +59,8 @@ export function EntryForm({
       ))}
       {statements && (
         <TextArea
-          label={tField("statements")}
-          hint={tField("statementsHint")}
+          label={tField(kind === "about" ? "aboutStatements" : "statements")}
+          hint={tField(kind === "about" ? "aboutHint" : "statementsHint")}
           problem={problems.statements && tProblem(problems.statements)}
           name="statements"
           rows={6}

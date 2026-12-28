@@ -29,6 +29,7 @@ export interface EntryFormSpec {
 }
 
 export const ENTRY_FORMS: Record<EntryKind, EntryFormSpec> = {
+  about: { fields: [], statements: true },
   job: {
     fields: [
       { name: "title", type: "text", required: true },

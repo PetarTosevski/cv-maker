@@ -10,7 +10,8 @@ export function compareEntries(a: EntryDetails, b: EntryDetails): number {
 function sortKeys(details: EntryDetails): [end: string, start: string] {
   if (details.kind === "certification" || details.kind === "publication")
     return [details.date ?? "", ""];
-  if (details.kind === "skill" || details.kind === "language") return ["", ""];
+  if (details.kind === "skill" || details.kind === "language" || details.kind === "about")
+    return ["", ""];
   const start = details.start ?? "";
   return [details.current ? "9999" : (details.end ?? start), start];
 }

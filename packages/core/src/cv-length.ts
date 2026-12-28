@@ -17,10 +17,14 @@ function linesOf(text: string): number {
 }
 
 export function estimatePages(shown: Shown[]): number {
-  let lines = TOP + SECTION * new Set(shown.map(({ entry }) => entry.details.kind)).size;
+  const kinds = new Set(shown.map(({ entry }) => entry.details.kind));
+  kinds.delete("about");
+  let lines = TOP + SECTION * kinds.size;
   let inline = 0;
   for (const { entry, statementIds } of shown) {
     const { details } = entry;
+    // What the user says about themselves is never printed.
+    if (details.kind === "about") continue;
     // Skills and languages share lines, separated by commas.
     if (details.kind === "skill" || details.kind === "language") inline += details.name.length + 6;
     else lines += details.kind === "certification" ? 1 : 2;

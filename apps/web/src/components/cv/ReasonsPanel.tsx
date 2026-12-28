@@ -53,9 +53,12 @@ export function ReasonsPanel({
   const tProfile = useTranslations("Profile");
   const entries = new Map(snapshot.entries.map(({ id, entry }) => [id, entry]));
   const reason = useReason(entries, brief);
-  const count = (decision: Decision) =>
-    plan.items.filter((item) => item.decision === decision).length;
-  const folds = plan.items.length > LONG;
+  // What the user says about themselves is never printed, so there is nothing to decide about it.
+  const decided = plan.items.filter(
+    ({ entryId }) => entries.get(entryId)?.details.kind !== "about",
+  );
+  const count = (decision: Decision) => decided.filter((item) => item.decision === decision).length;
+  const folds = decided.length > LONG;
   // Picking something opens its row anew.
   const keyOf = (row: string) => (selected?.row === row ? `${row} ${selected.part ?? ""}` : row);
   const top = [
@@ -92,9 +95,7 @@ export function ReasonsPanel({
         </ul>
       </div>
       {ENTRY_KINDS.map((kind) => {
-        const items = plan.items.filter(
-          ({ entryId }) => entries.get(entryId)?.details.kind === kind,
-        );
+        const items = decided.filter(({ entryId }) => entries.get(entryId)?.details.kind === kind);
         if (items.length === 0) return null;
         return (
           <div key={kind} className="mt-4">

@@ -23,7 +23,7 @@ export function EntryItem({ saved }: { saved: SavedEntry }) {
   const answers = new Map(
     statements.map((item) => [item.text, answersOf(item).map(({ answer }) => answer)]),
   );
-  const { name } = describeEntry(details, t("present"));
+  const { name } = describeEntry(details, { present: t("present"), about: t("about") });
 
   if (editing) {
     return (

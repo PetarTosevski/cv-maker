@@ -90,6 +90,15 @@ export function checkReading(
     entries.push({ details: parsed.data, sources: [cv.source(...names)], statements });
   };
 
+  const about: Statement[] = [];
+  for (const sentence of new Set(reading.about.flatMap((text) => said(text) ?? []))) {
+    if (about.length === MAX_STATEMENTS || sentence.length > 1_000) leftOut.push(sentence);
+    else about.push({ id: ids.next(), text: sentence, sources: [cv.source(sentence)] });
+  }
+  const [first] = about;
+  if (first)
+    entries.push({ details: { kind: "about" }, sources: first.sources, statements: about });
+
   for (const job of reading.jobs) {
     const { title, employer, location, statements } = job;
     add(

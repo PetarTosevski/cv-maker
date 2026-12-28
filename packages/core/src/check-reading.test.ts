@@ -158,3 +158,15 @@ Tools: Canva, Google Analytics`;
   expect(entries[0]?.statements.map((s) => s.text)).toEqual(["Planned four product launches"]);
   expect(leftOut).toContain("A world leader");
 });
+
+it("keeps what the person says about themselves, sentence by sentence", () => {
+  const text = "Profile\nMarketer who likes numbers. Comfortable with change.\nExperience";
+  const about = ["Marketer who likes numbers.", "A natural leader.", "Comfortable with change."];
+  const { entries, leftOut } = check({ about }, text);
+  expect(entries[0]?.details).toEqual({ kind: "about" });
+  expect(entries[0]?.statements.map((s) => s.text)).toEqual([
+    "Marketer who likes numbers.",
+    "Comfortable with change.",
+  ]);
+  expect(leftOut).toContain("A natural leader.");
+});

@@ -18,6 +18,8 @@ const MAX_QUESTIONS = 10;
 /** The lines worth asking about: no number yet, not asked before and not skipped. */
 export function linesToAsk(entries: ProfileEntries, skipped: readonly string[]): ProfileEntries {
   return entries.flatMap(({ id, entry }) => {
+    // What people say about themselves in general has no number to ask for.
+    if (entry.details.kind === "about") return [];
     const statements = entry.statements.filter(
       (statement) =>
         !hasNumber(statement) &&

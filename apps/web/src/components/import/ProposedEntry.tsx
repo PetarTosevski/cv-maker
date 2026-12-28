@@ -19,7 +19,10 @@ export function ProposedEntry({
   const t = useTranslations("Import");
   const tProfile = useTranslations("Profile");
   const [editing, setEditing] = useState(false);
-  const { name } = describeEntry(draft.details, tProfile("present"));
+  const { name } = describeEntry(draft.details, {
+    present: tProfile("present"),
+    about: tProfile("about"),
+  });
   const hasLevel = draft.details.kind === "language" && draft.details.level !== undefined;
 
   if (editing) {

@@ -10,6 +10,8 @@ function identity(details: EntryDetails): string {
   const parts = (...texts: (string | undefined)[]) =>
     [details.kind, ...texts.map((text) => plain(text ?? ""))].join("|");
   switch (details.kind) {
+    case "about":
+      return parts();
     case "job":
       return parts(details.title, details.employer, details.start?.slice(0, 4));
     case "education":

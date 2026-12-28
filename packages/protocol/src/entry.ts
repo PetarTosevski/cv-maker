@@ -31,6 +31,11 @@ const orderProblem = { path: ["end"], message: "END_BEFORE_START" satisfies Fiel
 export const LanguageLevel = z.enum(["A1", "A2", "B1", "B2", "C1", "C2", "native"]);
 
 export const EntryDetails = z.discriminatedUnion("kind", [
+  /**
+   * What the user says about themselves in general, one sentence per statement.
+   * No CV prints it: it is evidence for a job, and the summary is written from it.
+   */
+  z.object({ kind: z.literal("about") }),
   z
     .object({
       kind: z.literal("job"),
@@ -83,6 +88,7 @@ export const EntryDetails = z.discriminatedUnion("kind", [
 ]);
 export type EntryDetails = z.infer<typeof EntryDetails>;
 export const EntryKind = z.enum([
+  "about",
   "job",
   "education",
   "project",

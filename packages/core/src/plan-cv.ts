@@ -52,6 +52,10 @@ export function planCv(input: PlanInput): CvPlan {
   const items = new Map<string, PlanItem>();
   for (const item of sorted) {
     const decision = chosen.get(item.id);
+    if (item.entry.details.kind === "about") {
+      items.set(item.id, inFull(item, evidence, { kind: "ALWAYS" }));
+      continue;
+    }
     items.set(
       item.id,
       decision !== undefined
@@ -113,10 +117,10 @@ function decide(item: Item, evidence: Evidence, now: string): PlanItem {
 }
 
 /** Everything, in the user's own order: what a complete CV is for. */
-function inFull(item: Item, evidence: Evidence): PlanItem {
+function inFull(item: Item, evidence: Evidence, always?: Reason): PlanItem {
   const best = evidence.bestFor(item.id).filter((id) => evidence.isStrong(item.id, id));
   const reason: Reason =
-    best.length > 0 ? { kind: "PROVES", requirementIds: best } : { kind: "COMPLETE" };
+    always ?? (best.length > 0 ? { kind: "PROVES", requirementIds: best } : { kind: "COMPLETE" });
   return {
     entryId: item.id,
     decision: "keep",
@@ -261,9 +265,10 @@ class Evidence {
         (statementId === undefined || statementsOf.get(entryId)?.has(statementId)),
     );
     const byAge = [...entries].sort((a, b) => compareEntries(a.entry.details, b.entry.details));
-    // Work shows more than a bare mention in a list of skills.
-    const experience = byAge.filter(({ entry }) => entry.details.kind !== "skill");
-    const order = [...experience, ...byAge.filter(({ entry }) => entry.details.kind === "skill")];
+    // Work shows more than a bare mention in a list of skills, and more than what
+    // people say about themselves in general.
+    const rank = ({ entry }: Item) => ["skill", "about"].indexOf(entry.details.kind);
+    const order = [...byAge].sort((a, b) => rank(a) - rank(b));
     for (const requirementId of this.requirementIds) {
       const strong = order.find(({ id }) => this.isStrong(id, requirementId));
       const any = order.find(({ id }) => this.supportedBy(id).includes(requirementId));

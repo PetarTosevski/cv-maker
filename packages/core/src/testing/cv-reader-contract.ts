@@ -21,7 +21,9 @@ export function describeCvReaderContract(name: string, make: () => CvReader): vo
           ? details.employer
           : details.kind === "education"
             ? details.institution
-            : details.name,
+            : details.kind === "about"
+              ? undefined
+              : details.name,
       );
       expect(found).toEqual(
         expect.arrayContaining([

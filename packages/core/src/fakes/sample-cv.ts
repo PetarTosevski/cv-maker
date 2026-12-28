@@ -16,6 +16,7 @@ export const sampleReading: CvReading = {
     link: "",
     link2: "",
   },
+  about: [],
   jobs: [
     {
       title: "Marketing Specialist",
