@@ -19,7 +19,8 @@ export const CvReading = z.object({
     email: z.string(),
     phone: z.string(),
     location: z.string(),
-    link: z.string().describe("One personal website or profile link"),
+    link: z.string().describe("A personal website or profile link"),
+    link2: z.string().describe("A second one, if there is one"),
   }),
   jobs: z.array(
     z.object({
@@ -45,6 +46,9 @@ export const CvReading = z.object({
     z.object({
       name: z.string(),
       level: z.string().describe("A1, A2, B1, B2, C1, C2 or native if the CV says so, or empty"),
+      levelWords: z
+        .string()
+        .describe("If the CV describes the level in other words, those words exactly, or empty"),
     }),
   ),
   certifications: z.array(

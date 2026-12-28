@@ -14,6 +14,7 @@ export const sampleReading: CvReading = {
     phone: "+389 70 000 001",
     location: "Skopje, North Macedonia",
     link: "",
+    link2: "",
   },
   jobs: [
     {
@@ -53,8 +54,8 @@ export const sampleReading: CvReading = {
   projects: [],
   skills: ["Google Analytics", "Copywriting", "Canva"],
   languages: [
-    { name: "Macedonian", level: "native" },
-    { name: "English", level: "C1" },
+    { name: "Macedonian", level: "native", levelWords: "" },
+    { name: "English", level: "C1", levelWords: "" },
   ],
   certifications: [],
   publications: [],

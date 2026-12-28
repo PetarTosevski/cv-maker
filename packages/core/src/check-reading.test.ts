@@ -82,11 +82,25 @@ it("drops a whole job with an invented employer, and an invented year or place",
 
 it("does not raise a language level the CV never states", () => {
   const { entries, leftOut } = check(
-    { languages: [{ name: "German", level: "C2" }] },
+    { languages: [{ name: "German", level: "C2", levelWords: "" }] },
     "Languages: German (good)",
   );
   expect(entries[0]?.details).toEqual({ kind: "language", name: "German" });
   expect(leftOut).toContain("C2");
+});
+
+it("passes on a level given in other words for the user to pick, without guessing one", () => {
+  const languages = [
+    { name: "German", level: "", levelWords: "good" },
+    { name: "French", level: "", levelWords: "fluent" },
+  ];
+  const result = check({ languages }, "Languages: German (good), French");
+  expect(result.entries.map(({ details }) => details)).toEqual([
+    { kind: "language", name: "German" },
+    { kind: "language", name: "French" },
+  ]);
+  expect(result.levelWords).toEqual([{ index: 0, words: "good" }]);
+  expect(result.leftOut).toContain("fluent");
 });
 
 it("matches short names as whole words", () => {

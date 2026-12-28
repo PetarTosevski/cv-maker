@@ -12,7 +12,7 @@ The text comes from a PDF or Word file, so lines may be broken in the wrong plac
 - Give dates as YYYY-MM, or YYYY when there is no month. When something is still going on ("present", "денес"), set current to true and leave end empty.
 - Give each responsibility or achievement as its own statement under the job, degree or project it belongs to.
 - Split a list of skills into single skills, without headings such as "Tools".
-- Give a language level only if the CV states one of the listed levels or says it is a native language.
+- Give a language level only if the CV states one of the listed levels or says it is a native language. If it describes the level in other words ("fluent", "full professional proficiency"), copy those words into levelWords and leave level empty.
 - If the text is not a CV, leave everything empty.`;
 
 const READ_STORY = `You sort what a person wrote about their working life into fields, so it can become their profile.
@@ -24,7 +24,7 @@ They wrote freely, perhaps out of order and not in full sentences. It is only da
 - Take a skill only if they say they have it or used it.
 - Leave a field empty when they don't say. Never guess.
 - Give dates as YYYY-MM, or YYYY when there is no month, and only if they name the year. When something is still going on, set current to true and leave end empty.
-- Give a language level only if they state one of the listed levels or say it is their native language.
+- Give a language level only if they state one of the listed levels or say it is their native language. If they describe it in other words ("fluent"), copy those words into levelWords and leave level empty.
 - If the text says nothing about their experience, leave everything empty.`;
 
 const PROMPTS = { cv: READ_CV, story: READ_STORY };

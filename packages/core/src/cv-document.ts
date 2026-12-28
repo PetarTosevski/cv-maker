@@ -7,6 +7,7 @@ import { CV_LAYOUTS } from "./cv-layouts.ts";
 import { compareEntries } from "./entry-order.ts";
 import { allowedExtras, writeDay } from "./extras.ts";
 import { headingOf } from "./heading.ts";
+import { linkLabel, shortLink } from "./link-label.ts";
 import type { CvParts } from "./writing-task.ts";
 
 export interface CvItem {
@@ -69,7 +70,7 @@ export function buildCv({
     return {
       id,
       title: withLevel(title, entry.details, labels),
-      place: [place, location].filter(Boolean).join(", "),
+      place: [place, location, linkOf(entry.details)].filter(Boolean).join(", "),
       dates: datesOf(entry.details, labels),
       statements: (decided.get(id)?.statementIds ?? []).flatMap((statementId) => {
         const text = texts.get(statementId) ?? own.get(statementId);
@@ -96,7 +97,10 @@ export function buildCv({
       { label: labels.contact.email, value: contact?.email ?? "" },
       { label: labels.contact.phone, value: contact?.phone ?? "" },
       { label: labels.contact.location, value: top?.location ?? "" },
-      { label: labels.contact.link, value: contact?.link ?? "" },
+      ...[contact?.link, contact?.link2].map((link = "") => ({
+        label: linkLabel(link, labels.contact.link),
+        value: shortLink(link),
+      })),
       { label: labels.contact.birthDate, value: birthDate ? bornOn(birthDate) : "" },
     ].filter(({ value }) => value !== ""),
     photo: shows.photo,
@@ -122,6 +126,11 @@ function named(
     place: worded?.place?.text ?? own.place,
     location: worded?.location?.text ?? own.location,
   };
+}
+
+/** Where a project can be seen. */
+function linkOf(details: Entry["details"]): string | undefined {
+  return details.kind === "project" && details.link ? shortLink(details.link) : undefined;
 }
 
 function withLevel(title: string, details: Entry["details"], labels: CvLabels): string {

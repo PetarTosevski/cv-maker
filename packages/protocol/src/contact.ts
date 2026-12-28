@@ -13,6 +13,8 @@ export const ContactDraft = z.object({
   phone: line(50).optional(),
   location: line(200).optional(),
   link: Link.optional(),
+  /** A second one: many people have both a profile on a job site and their own work to show. */
+  link2: Link.optional(),
   birthDate: FullDate.optional(),
 });
 export type ContactDraft = z.infer<typeof ContactDraft>;

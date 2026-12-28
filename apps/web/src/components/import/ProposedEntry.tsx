@@ -10,7 +10,7 @@ import { describeEntry } from "@/lib/profile/describe-entry";
 import { KeepBox } from "./KeepBox";
 
 export function ProposedEntry({
-  item: { draft, keep, already },
+  item: { draft, keep, already, levelWords },
   onChange,
 }: {
   item: ReviewItem;
@@ -20,6 +20,7 @@ export function ProposedEntry({
   const tProfile = useTranslations("Profile");
   const [editing, setEditing] = useState(false);
   const { name } = describeEntry(draft.details, tProfile("present"));
+  const hasLevel = draft.details.kind === "language" && draft.details.level !== undefined;
 
   if (editing) {
     return (
@@ -45,6 +46,9 @@ export function ProposedEntry({
       />
       <div className={`min-w-0 flex-1 ${keep ? "" : "text-ink-quiet line-through"}`}>
         <EntryText draft={draft} />
+        {levelWords !== undefined && !hasLevel && (
+          <p className="text-sm text-pencil">{t("pickLevel", { words: levelWords })}</p>
+        )}
       </div>
       <div className="flex flex-col items-end">
         <TextButton aria-label={tProfile("editNamed", { name })} onClick={() => setEditing(true)}>

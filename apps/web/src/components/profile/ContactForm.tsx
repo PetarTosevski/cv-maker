@@ -17,6 +17,7 @@ const FIELDS = [
   { name: "phone", autoComplete: "tel" },
   { name: "location", autoComplete: "off" },
   { name: "link", autoComplete: "url" },
+  { name: "link2", autoComplete: "url" },
   { name: "birthDate", autoComplete: "bday", type: "date" },
 ] as const satisfies readonly {
   name: keyof ContactDraft;

@@ -123,8 +123,13 @@ export function checkReading(
     );
   }
   for (const name of new Set(reading.skills)) add({ kind: "skill", name: said(name) }, [name]);
-  for (const { name, level: spoken } of reading.languages) {
-    add({ kind: "language", name: said(name), level: level(spoken) }, [name]);
+  const levelWords: { index: number; words: string }[] = [];
+  for (const { name, level: spoken, levelWords: words } of reading.languages) {
+    const known = level(spoken);
+    const before = entries.length;
+    add({ kind: "language", name: said(name), level: known }, [name]);
+    const described = known === undefined && entries.length > before ? said(words) : undefined;
+    if (described !== undefined) levelWords.push({ index: before, words: described });
   }
   for (const { name, issuer, date } of reading.certifications) {
     add({ kind: "certification", name: said(name), issuer: said(issuer), date: dated(date) }, [
@@ -137,7 +142,7 @@ export function checkReading(
     add({ kind: "publication", ...details, link: webAddress(said(link)) }, [name]);
   }
 
-  const { fullName, headline, email, phone, location, link } = reading.contact;
+  const { fullName, headline, email, phone, location, link, link2 } = reading.contact;
   const contact = ContactDraft.safeParse(
     withoutEmpty({
       fullName: said(fullName),
@@ -146,11 +151,13 @@ export function checkReading(
       phone: said(phone),
       location: said(location),
       link: webAddress(said(link)),
+      link2: webAddress(said(link2)),
     }),
   );
   return {
     contact: contact.success ? { details: contact.data, sources: [cv.source(fullName)] } : null,
     entries,
+    ...(levelWords.length > 0 && { levelWords }),
     leftOut: [...new Set(leftOut.filter((item) => item !== ""))],
   };
 }

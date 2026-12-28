@@ -194,3 +194,44 @@ it("later asks only for what is new, and keeps what the user confirmed", () => {
     "Cleaned",
   ]);
 });
+
+it("names known sites in the contact line and shows where a project can be seen", () => {
+  const contact = {
+    ...snapshot.contact!,
+    link: "https://www.linkedin.com/in/elena",
+    link2: "https://elena.example.com/",
+  };
+  const project = {
+    id: "p1",
+    entry: {
+      details: { kind: "project" as const, name: "Shop site", link: "https://shop.example.com" },
+      sources: [{ kind: "typed" as const }],
+      statements: [],
+    },
+  };
+  const plan = {
+    ...parts.plan,
+    items: [
+      ...parts.plan.items,
+      {
+        entryId: "p1",
+        decision: "keep" as const,
+        reason: { kind: "ROOM" as const },
+        statementIds: [],
+        leftOut: [],
+      },
+    ],
+  };
+  const document = buildCv({
+    ...parts,
+    plan,
+    snapshot: { contact, entries: [...snapshot.entries, project] },
+  });
+  expect(document.contact.slice(-2)).toEqual([
+    { label: "LinkedIn", value: "linkedin.com/in/elena" },
+    { label: "Website", value: "elena.example.com" },
+  ]);
+  expect(document.sections.find(({ kind }) => kind === "project")?.items[0]?.place).toBe(
+    "shop.example.com",
+  );
+});
