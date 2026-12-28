@@ -33,7 +33,9 @@ it("lists only the texts that are shown, next to the user's own words", () => {
     ],
   };
   const statements = [{ id: "a", text: "Trained colleagues" }];
-  const items = [{ id: "e", title: "Shop Assistant", place: "Bukva", dates: "", statements }];
+  const items = [
+    { id: "e", title: "Shop Assistant", place: "Bukva", context: "", dates: "", statements },
+  ];
   const document = {
     name: "Ana",
     headline: "",

@@ -113,6 +113,7 @@ function Section({ section: { title, inline, items } }: { section: CvSection }) 
               </View>
               {item.place !== "" && <Text>{item.place}</Text>}
             </View>
+            {item.context !== "" && <Text>{item.context}</Text>}
             {item.statements.map(({ id, text }) => (
               <View key={id} style={styles.bullet} wrap={false}>
                 <Text style={styles.dot}>•</Text>

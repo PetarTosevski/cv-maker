@@ -29,6 +29,9 @@ export function claimsOf(draft: WritingDraft, task: WritingTask): Claim[] {
       add(id, source, [worded.title, worded.place, worded.location].filter(Boolean).join(" | "));
     }
   }
+  for (const { id, context, written } of contextsIn(draft, task)) {
+    add(contextId(id), context, written);
+  }
   for (const { entry } of task.entries) {
     for (const statement of entry.statements) {
       const text = draft.statements.find((item) => item.id === statement.id)?.text ?? "";
@@ -55,6 +58,14 @@ export function checkWording(
       : { text: written, status: "check", added: extra };
   };
 
+  // The profile's own description is too long to print, so a line that says more
+  // than it, or has a number of its own, is left out instead of being put right.
+  const contexts = new Map<string, { context: WordedText }>();
+  for (const { id, context, written } of contextsIn(draft, task)) {
+    if (added.has(contextId(id)) || newNumbers(written, [context]).length > 0) continue;
+    const status = plain(written) === plain(context) ? "original" : "reworded";
+    contexts.set(id, { context: { text: written, status } });
+  }
   const headings = headingsIn(task).map(({ id, heading, fixed }): WordedHeading => {
     const { title, place, location } = heading;
     const translated =
@@ -68,6 +79,7 @@ export function checkWording(
       ...(location === undefined
         ? {}
         : { location: worded(id, location, translated?.location ?? "") }),
+      ...contexts.get(id),
     };
   });
   const statements = task.entries.flatMap(({ entry }) =>
@@ -84,6 +96,17 @@ export function checkWording(
     headings,
     statements,
   };
+}
+
+const contextId = (entryId: string) => `${entryId}:context`;
+
+/** The entries that describe their employer, client or project, with the line written for it. */
+function contextsIn(draft: WritingDraft, task: WritingTask) {
+  return task.entries.flatMap(({ id, entry: { details } }) => {
+    const context = "context" in details ? details.context : undefined;
+    const written = draft.headings.find((item) => item.id === id)?.context?.trim() ?? "";
+    return context === undefined || written === "" ? [] : [{ id, context, written }];
+  });
 }
 
 interface NamedHeading {

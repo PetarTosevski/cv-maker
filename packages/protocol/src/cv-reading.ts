@@ -11,6 +11,12 @@ const Period = {
   current: z.boolean().describe("true if the CV says it is still going on"),
 };
 const Lines = z.array(z.string()).describe("Each responsibility or achievement, word for word");
+const Setting = {
+  context: z
+    .array(z.string())
+    .describe("Each text that says who the employer or client is, or what the project is"),
+  tools: z.string().describe("The tools listed for it, as written, without their heading"),
+};
 
 export const CvReading = z.object({
   contact: z.object({
@@ -28,6 +34,7 @@ export const CvReading = z.object({
       employer: z.string(),
       location: z.string(),
       ...Period,
+      ...Setting,
       statements: Lines,
     }),
   ),
@@ -40,7 +47,9 @@ export const CvReading = z.object({
       statements: Lines,
     }),
   ),
-  projects: z.array(z.object({ name: z.string(), link: z.string(), ...Period, statements: Lines })),
+  projects: z.array(
+    z.object({ name: z.string(), link: z.string(), ...Period, ...Setting, statements: Lines }),
+  ),
   skills: z.array(z.string()).describe("One skill each"),
   languages: z.array(
     z.object({

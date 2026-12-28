@@ -13,6 +13,16 @@ const period = {
   current: z.boolean().optional(),
 };
 
+/**
+ * What surrounds the work, as opposed to what the user did: who the employer or
+ * client is or what the project is, and the tools used there. They help to
+ * match a job and are never shown as achievements.
+ */
+const setting = {
+  context: line(1_500).optional(),
+  tools: line(500).optional(),
+};
+
 const inOrder = (value: { start?: string | undefined; end?: string | undefined }) =>
   !endsBeforeStart(value.start, value.end);
 const orderProblem = { path: ["end"], message: "END_BEFORE_START" satisfies FieldProblem };
@@ -29,6 +39,7 @@ export const EntryDetails = z.discriminatedUnion("kind", [
       employer: line(NAME).optional(),
       location: line(NAME).optional(),
       ...period,
+      ...setting,
     })
     .refine(inOrder, orderProblem),
   z
@@ -46,6 +57,7 @@ export const EntryDetails = z.discriminatedUnion("kind", [
       name: line(NAME),
       link: Link.optional(),
       ...period,
+      ...setting,
     })
     .refine(inOrder, orderProblem),
   z.object({ kind: z.literal("skill"), name: line(NAME) }),

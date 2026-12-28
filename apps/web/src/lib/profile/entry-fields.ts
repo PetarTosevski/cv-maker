@@ -6,9 +6,15 @@ type FieldName = keyof Messages["Field"];
 
 export interface FieldSpec {
   name: FieldName;
-  type: "text" | "date" | "current" | "level";
+  type: "text" | "long" | "date" | "current" | "level";
   required?: true;
 }
+
+/** What surrounds the work: never shown as something the user did. */
+const SETTING: FieldSpec[] = [
+  { name: "context", type: "long" },
+  { name: "tools", type: "text" },
+];
 
 const PERIOD: FieldSpec[] = [
   { name: "start", type: "date" },
@@ -29,6 +35,7 @@ export const ENTRY_FORMS: Record<EntryKind, EntryFormSpec> = {
       { name: "employer", type: "text" },
       { name: "location", type: "text" },
       ...PERIOD,
+      ...SETTING,
     ],
     statements: true,
   },
@@ -46,6 +53,7 @@ export const ENTRY_FORMS: Record<EntryKind, EntryFormSpec> = {
       { name: "name", type: "text", required: true },
       { name: "link", type: "text" },
       ...PERIOD,
+      ...SETTING,
     ],
     statements: true,
   },

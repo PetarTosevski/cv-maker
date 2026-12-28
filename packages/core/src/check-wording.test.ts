@@ -114,3 +114,31 @@ it("counts the line under the user's name as a source for the summary", () => {
   expect(claim?.id).toBe("summary");
   expect(claim?.source.startsWith("Technical analyst\n")).toBe(true);
 });
+
+it("takes a short line about the employer, and leaves out one that says more", () => {
+  const described: Entry = {
+    ...entry,
+    details: {
+      ...entry.details,
+      kind: "job",
+      title: "Продавач",
+      context: "Книжарница со три продавници",
+    },
+  };
+  const withContext = { ...task, entries: [{ id: "e1", entry: described }] };
+  const line = (context: string) => ({
+    ...draft,
+    headings: [{ id: "e1", title: "Shop Assistant", place: "Bukva", location: "", context }],
+  });
+  const faithful = line("A bookshop with three shops");
+  expect(claimsOf(faithful, withContext).map(({ id }) => id)).toContain("e1:context");
+  expect(checkWording(faithful, withContext, []).headings[0]?.context).toEqual({
+    text: "A bookshop with three shops",
+    status: "reworded",
+  });
+  const flagged = [{ id: "e1:context", added: "largest" }];
+  expect(checkWording(faithful, withContext, flagged).headings[0]).not.toHaveProperty("context");
+  const numbered = checkWording(line("A bookshop with 30 shops"), withContext, []);
+  expect(numbered.headings[0]).not.toHaveProperty("context");
+  expect(checkWording(faithful, task, []).headings[0]).not.toHaveProperty("context");
+});

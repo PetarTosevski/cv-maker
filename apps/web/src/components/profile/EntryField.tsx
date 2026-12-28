@@ -1,7 +1,7 @@
 import { LanguageLevel, type FieldProblem } from "@cv/protocol";
 import { useTranslations } from "next-intl";
 import { SelectField } from "@/components/SelectField";
-import { TextField } from "@/components/TextField";
+import { TextArea, TextField } from "@/components/TextField";
 import { writeDate } from "@/lib/profile/date-text";
 import type { FieldSpec } from "@/lib/profile/entry-fields";
 
@@ -33,6 +33,17 @@ export function EntryField({
           defaultValue={spec.type === "date" && text !== "" ? writeDate(text) : text}
           required={spec.required}
           autoFocus={autoFocus}
+        />
+      );
+    case "long":
+      return (
+        <TextArea
+          label={`${t(spec.name)} (${t("optional")})`}
+          hint={t("contextHint")}
+          problem={problem && tProblem(problem)}
+          name={spec.name}
+          rows={3}
+          defaultValue={text}
         />
       );
     case "current":

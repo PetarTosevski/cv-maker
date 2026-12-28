@@ -24,6 +24,7 @@ export function estimatePages(shown: Shown[]): number {
     // Skills and languages share lines, separated by commas.
     if (details.kind === "skill" || details.kind === "language") inline += details.name.length + 6;
     else lines += details.kind === "certification" ? 1 : 2;
+    if ("context" in details && details.context !== undefined) lines += 1;
     for (const { id, text } of entry.statements)
       if (statementIds.includes(id)) lines += linesOf(text);
   }

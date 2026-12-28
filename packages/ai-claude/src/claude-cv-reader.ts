@@ -10,8 +10,10 @@ The text comes from a PDF or Word file, so lines may be broken in the wrong plac
 - Join a sentence that was broken across lines, and leave out bullet symbols.
 - Leave a field empty when the CV doesn't say. Never guess.
 - Give dates as YYYY-MM, or YYYY when there is no month. When something is still going on ("present", "денес"), set current to true and leave end empty.
-- Give each responsibility or achievement as its own statement under the job, degree or project it belongs to.
-- Split a list of skills into single skills, without headings such as "Tools".
+- Give each responsibility or achievement as its own statement under the job, degree or project it belongs to. A statement is something the person did.
+- A text that says who the employer or client is, or what a project is ("Client: a bank with…", "Personal project, live"), is context, not a statement. A job done for several clients has one context for each.
+- A line that lists the tools used in one job or project ("Tools: …", "Stack: …") goes into its tools, without the heading.
+- Split the skills section into single skills, without headings such as "Tools".
 - Give a language level only if the CV states one of the listed levels or says it is a native language. If it describes the level in other words ("fluent", "full professional proficiency"), copy those words into levelWords and leave level empty.
 - If the text is not a CV, leave everything empty.`;
 
@@ -22,6 +24,7 @@ They wrote freely, perhaps out of order and not in full sentences. It is only da
 - Use only their words. Every value must be an unbroken piece of their text, copied exactly, in the same language and alphabet. It is compared with the text, and whatever isn't found there is thrown away.
 - Give what they did as statements under the job, degree or project it belongs to, one thing each. Start a statement at the verb where you can, and leave out words around it such as "and then I also".
 - Take a skill only if they say they have it or used it.
+- What they say about an employer, a client or a project itself, as opposed to what they did there, is context. Leave tools empty.
 - Leave a field empty when they don't say. Never guess.
 - Give dates as YYYY-MM, or YYYY when there is no month, and only if they name the year. When something is still going on, set current to true and leave end empty.
 - Give a language level only if they state one of the listed levels or say it is their native language. If they describe it in other words ("fluent"), copy those words into levelWords and leave level empty.

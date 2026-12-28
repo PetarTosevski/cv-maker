@@ -20,12 +20,21 @@ export function EntryText({
   const tQuestions = useTranslations("Questions");
   const { name, place, dates } = describeEntry(details, t("present"));
   const level = details.kind === "language" ? details.level : undefined;
+  const setting =
+    details.kind === "job" || details.kind === "project"
+      ? [details.context, details.tools && `${tField("tools")}: ${details.tools}`].filter(Boolean)
+      : [];
   const facts = [...place, level === "native" ? tField("native") : level, dates].filter(Boolean);
 
   return (
     <div className="min-w-0 max-w-prose flex-1 basis-64 py-2 break-words">
       <h3 className="font-semibold">{name}</h3>
       {facts.length > 0 && <p className="text-ink-quiet">{facts.join(" · ")}</p>}
+      {setting.map((text) => (
+        <p key={text} className="mt-1 text-sm whitespace-pre-line text-ink-quiet">
+          {text}
+        </p>
+      ))}
       {statements.length > 0 && (
         <ul className="mt-2 list-disc space-y-1 pl-5">
           {statements.map((text, index) => (

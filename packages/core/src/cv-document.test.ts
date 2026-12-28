@@ -105,6 +105,7 @@ it("puts the CV together in its own language", () => {
             id: "job",
             title: "Shop Assistant",
             place: "Bukva",
+            context: "",
             dates: "03/2017 – 2019",
             statements: [{ id: "s1", text: "Trained two colleagues" }],
           },
@@ -114,7 +115,16 @@ it("puts the CV together in its own language", () => {
         kind: "language",
         title: "Languages",
         inline: true,
-        items: [{ id: "mk", title: "Macedonian (native)", place: "", dates: "", statements: [] }],
+        items: [
+          {
+            id: "mk",
+            title: "Macedonian (native)",
+            place: "",
+            context: "",
+            dates: "",
+            statements: [],
+          },
+        ],
       },
     ],
   });

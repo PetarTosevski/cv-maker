@@ -27,6 +27,8 @@ const job = {
   start: "2021-03",
   end: "",
   current: true,
+  context: [] as string[],
+  tools: "",
   statements: [] as string[],
 };
 
@@ -130,4 +132,29 @@ it("accepts a school without a degree and a job without an employer", () => {
   ]);
   // Only the contact details of the sample, which this text doesn't have.
   expect(leftOut).not.toContain("catering school");
+});
+
+it("keeps what the employer is and the tools apart from what the person did", () => {
+  const text = `Marketing Specialist, Vardar Foods
+Client: a family company that makes ajvar.
+Second client: a tea importer.
+- Planned four product launches
+Tools: Canva, Google Analytics`;
+  const described = {
+    ...job,
+    context: [
+      "Client: a family company that makes ajvar.",
+      "A world leader",
+      "Second client: a tea importer.",
+    ],
+    tools: "Canva, Google Analytics",
+    statements: ["Planned four product launches"],
+  };
+  const { entries, leftOut } = check({ jobs: [described] }, text);
+  expect(entries[0]?.details).toMatchObject({
+    context: "Client: a family company that makes ajvar.\nSecond client: a tea importer.",
+    tools: "Canva, Google Analytics",
+  });
+  expect(entries[0]?.statements.map((s) => s.text)).toEqual(["Planned four product launches"]);
+  expect(leftOut).toContain("A world leader");
 });

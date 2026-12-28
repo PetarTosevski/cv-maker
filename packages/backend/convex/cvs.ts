@@ -76,6 +76,7 @@ const cvItem = v.object({
   id: v.string(),
   title: v.string(),
   place: v.string(),
+  context: v.string(),
   dates: v.string(),
   statements: v.array(v.object({ id: v.string(), text: v.string() })),
 });

@@ -117,7 +117,7 @@ function sectionTitle(text: string): Paragraph {
   });
 }
 
-function itemParagraphs({ title, place, dates, statements }: CvItem): Paragraph[] {
+function itemParagraphs({ title, place, context, dates, statements }: CvItem): Paragraph[] {
   return [
     new Paragraph({
       heading: HeadingLevel.HEADING_2,
@@ -129,6 +129,7 @@ function itemParagraphs({ title, place, dates, statements }: CvItem): Paragraph[
       ],
     }),
     ...(place === "" ? [] : [new Paragraph(place)]),
+    ...(context === "" ? [] : [new Paragraph(context)]),
     ...statements.map(
       ({ text }) => new Paragraph({ text, numbering: { reference: BULLETS, level: 0 } }),
     ),

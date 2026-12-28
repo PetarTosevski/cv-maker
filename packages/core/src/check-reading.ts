@@ -60,6 +60,16 @@ export function checkReading(
     return undefined;
   };
 
+  /** Descriptions of the employer, client or project, and the tools used there. */
+  const setting = (item: { context: string[]; tools: string }) => ({
+    context:
+      item.context
+        .flatMap((text) => said(text) ?? [])
+        .join("\n")
+        .slice(0, 1_500) || undefined,
+    tools: said(item.tools)?.slice(0, 500),
+  });
+
   const entries: Entry[] = [];
   const add = (details: Record<string, unknown>, names: string[], lines: string[] = []) => {
     const parsed = EntryDetails.safeParse(withoutEmpty(details));
@@ -89,6 +99,7 @@ export function checkReading(
         employer: said(employer),
         location: said(location),
         ...period(job),
+        ...setting(job),
       },
       [title, employer],
       statements,
@@ -117,6 +128,7 @@ export function checkReading(
         name: said(item.name),
         link: webAddress(said(item.link)),
         ...period(item),
+        ...setting(item),
       },
       [item.name],
       item.statements,

@@ -24,6 +24,8 @@ export const sampleReading: CvReading = {
       start: "2021-03",
       end: "",
       current: true,
+      context: [],
+      tools: "",
       statements: [
         "Ran the company's social media and grew followers from 2,000 to 9,500",
         "Planned four product launches with the sales team",
@@ -37,6 +39,8 @@ export const sampleReading: CvReading = {
       start: "2017",
       end: "2019",
       current: false,
+      context: [],
+      tools: "",
       statements: ["Served customers and trained two new colleagues"],
     },
   ],

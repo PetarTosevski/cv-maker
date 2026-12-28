@@ -110,6 +110,7 @@ export function CvPreview({
                         <Text row={item.id} part={`${item.id}.place`} text={item.place} />
                       </p>
                     )}
+                    {item.context !== "" && <p>{item.context}</p>}
                     {item.statements.length > 0 && (
                       <ul className="mt-[0.15em] list-disc space-y-[0.15em] pl-[1.3em]">
                         {item.statements.map(({ id, text }) => (

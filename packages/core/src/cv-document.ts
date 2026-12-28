@@ -15,6 +15,8 @@ export interface CvItem {
   title: string;
   /** Employer or school, and where. */
   place: string;
+  /** One line on who the employer or client is, or what the project is. Empty if not known. */
+  context: string;
   dates: string;
   statements: { id: string; text: string }[];
 }
@@ -71,6 +73,8 @@ export function buildCv({
       id,
       title: withLevel(title, entry.details, labels),
       place: [place, location, linkOf(entry.details)].filter(Boolean).join(", "),
+      // A shortened entry is one line, so it has no room to describe its setting.
+      context: decided.get(id)?.decision === "keep" ? (headings.get(id)?.context?.text ?? "") : "",
       dates: datesOf(entry.details, labels),
       statements: (decided.get(id)?.statementIds ?? []).flatMap((statementId) => {
         const text = texts.get(statementId) ?? own.get(statementId);

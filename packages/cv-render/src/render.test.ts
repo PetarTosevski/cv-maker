@@ -35,6 +35,7 @@ const macedonian: CvDocument = {
           id: "a",
           title: "Продавач",
           place: "Книжарница Буква",
+          context: "Клиент: најголемата книжарница во градот.",
           dates: "03/2016 – денес",
           statements: [
             statement("1", "Обучив двајца нови колеги и ги нарачував книгите за 9.500 ден."),
@@ -51,6 +52,7 @@ const macedonian: CvDocument = {
         id: title,
         title,
         place: "",
+        context: "",
         dates: "",
         statements: [],
       })),
@@ -67,6 +69,7 @@ const inOrder = [
   "Продавач",
   "03/2016 – денес",
   "Книжарница Буква",
+  "Клиент: најголемата книжарница во градот.",
   "Обучив двајца нови колеги",
   ALPHABET.slice(0, 31),
   "Вештини",
