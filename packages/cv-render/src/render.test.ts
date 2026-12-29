@@ -2,6 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { CvDocument } from "@cv/core";
 import { readCvFile } from "@cv/cv-import";
+import { extractText, getDocumentProxy } from "unpdf";
 import { describe, expect, it } from "vitest";
 import { fileName, renderDocx, renderLetterDocx, renderLetterPdf, renderPdf } from "./index.ts";
 
@@ -175,4 +176,65 @@ describe("a cover letter", () => {
       "Елена Маркова - Мотивациско писмо - Продавач.pdf",
     );
   });
+});
+
+describe("where a page ends", () => {
+  /** A CV whose second section starts wherever `lines` lines of the first one push it. */
+  const pushedDown = (lines: number): CvDocument => ({
+    ...macedonian,
+    summary: null,
+    sections: [
+      {
+        kind: "job",
+        title: "Work experience",
+        inline: false,
+        items: [
+          {
+            id: "job",
+            title: "Shop assistant",
+            place: "Bukva",
+            context: "",
+            dates: "2016 – 2020",
+            statements: Array.from({ length: lines }, (_, n) =>
+              statement(`s${n}`, `Served customers on day ${n + 1}`),
+            ),
+          },
+        ],
+      },
+      {
+        kind: "project",
+        title: "Projects",
+        inline: false,
+        items: [
+          {
+            id: "shop",
+            title: "Online shop",
+            place: "For a painter",
+            context: "A shop for original artworks.",
+            dates: "2025",
+            statements: [statement("p1", "Built the admin area"), statement("p2", "Took payments")],
+          },
+        ],
+      },
+      {
+        kind: "skill",
+        title: "Skills",
+        inline: true,
+        items: [{ id: "x", title: "Excel", place: "", context: "", dates: "", statements: [] }],
+      },
+    ],
+  });
+
+  it("never leaves a section title without the start of what it is about", async () => {
+    // Every place the second section can start around the end of the first page.
+    for (let lines = 30; lines <= 44; lines++) {
+      const { blob } = await renderPdf(pushedDown(lines), { fonts, language: "en-GB" });
+      const pdf = await getDocumentProxy(new Uint8Array(await blob.arrayBuffer()));
+      const { text } = await extractText(pdf, { mergePages: false });
+      const page = text.find((one) => one.includes("Projects"));
+      expect(page, `${lines} lines`).toContain("Built the admin area");
+      const skills = text.find((one) => one.includes("Skills"));
+      expect(skills, `${lines} lines`).toContain("Excel");
+    }
+  }, 30_000);
 });

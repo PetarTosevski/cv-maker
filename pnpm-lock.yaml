@@ -396,6 +396,9 @@ importers:
       '@types/react':
         specifier: 19.3.3
         version: 19.3.3
+      unpdf:
+        specifier: 3.0.0
+        version: 3.0.0
 
   packages/jobs-adzuna:
     dependencies:

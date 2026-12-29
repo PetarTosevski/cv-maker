@@ -79,7 +79,7 @@ export async function renderPdf(
           {photo !== undefined && <Image style={styles.photo} src={photo} />}
         </View>
         {cv.summary && (
-          <View>
+          <View wrap={false}>
             <Text style={styles.sectionTitle}>{cv.summary.title}</Text>
             <Text>{cv.summary.text}</Text>
           </View>
@@ -94,35 +94,57 @@ export async function renderPdf(
   return { blob, pages };
 }
 
+/**
+ * A title never stands alone at the bottom of a page: it is one block with the
+ * start of what it is about, and a block that doesn't fit moves on whole.
+ */
 function Section({ section: { title, inline, items } }: { section: CvSection }) {
-  return (
-    <View>
-      {/* A title alone at the bottom of a page moves to the next one. */}
-      <Text style={styles.sectionTitle} minPresenceAhead={40}>
-        {title}
-      </Text>
-      {inline ? (
+  const heading = <Text style={styles.sectionTitle}>{title}</Text>;
+  if (inline) {
+    return (
+      <View wrap={false}>
+        {heading}
         <Text>{items.map((item) => item.title).join(", ")}</Text>
-      ) : (
-        items.map((item) => (
-          <View key={item.id} style={styles.item}>
-            <View wrap={false} minPresenceAhead={20}>
-              <View style={styles.row}>
-                <Text style={styles.title}>{item.title}</Text>
-                {item.dates !== "" && <Text style={styles.dates}>{item.dates}</Text>}
-              </View>
-              {item.place !== "" && <Text>{item.place}</Text>}
-            </View>
-            {item.context !== "" && <Text>{item.context}</Text>}
-            {item.statements.map(({ id, text }) => (
-              <View key={id} style={styles.bullet} wrap={false}>
-                <Text style={styles.dot}>•</Text>
-                <Text style={styles.bulletText}>{text}</Text>
-              </View>
-            ))}
-          </View>
-        ))
-      )}
+      </View>
+    );
+  }
+  if (items.length === 0) return heading;
+  // Flat on the page: blocks inside other blocks are not always moved on whole.
+  return items.flatMap((item, index) => {
+    const [first, ...rest] = item.statements;
+    return [
+      <View key={item.id} wrap={false} style={rest.length === 0 ? styles.item : {}}>
+        {index === 0 && heading}
+        <View style={styles.row}>
+          <Text style={styles.title}>{item.title}</Text>
+          {item.dates !== "" && <Text style={styles.dates}>{item.dates}</Text>}
+        </View>
+        {item.place !== "" && <Text>{item.place}</Text>}
+        {item.context !== "" && <Text>{item.context}</Text>}
+        {first && <Bullet text={first.text} inBlock />}
+      </View>,
+      ...rest.map(({ id, text }, n) => (
+        <Bullet key={id} text={text} last={n === rest.length - 1} />
+      )),
+    ];
+  });
+}
+
+/** Kept whole. Inside a block that is already kept whole, saying so again loses the line. */
+function Bullet({
+  text,
+  inBlock = false,
+  last = false,
+}: {
+  text: string;
+  inBlock?: boolean;
+  /** The last line of an entry leaves room before the next one. */
+  last?: boolean;
+}) {
+  return (
+    <View style={last ? [styles.bullet, styles.item] : styles.bullet} wrap={inBlock}>
+      <Text style={styles.dot}>•</Text>
+      <Text style={styles.bulletText}>{text}</Text>
     </View>
   );
 }
