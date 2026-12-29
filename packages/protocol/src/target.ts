@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { line } from "./fields.ts";
+import { FullDate, line } from "./fields.ts";
 import type { FieldProblem } from "./problems.ts";
 
 /** The language a CV is written in. Independent of the app's own language. */
@@ -101,3 +101,23 @@ export const TargetReading = z.object({
   ),
 });
 export type TargetReading = z.infer<typeof TargetReading>;
+
+/** How far an application has come. A job the user only added is "saved". */
+export const ApplicationStatus = z.enum([
+  "saved",
+  "applied",
+  "interview",
+  "offer",
+  "rejected",
+  "withdrawn",
+]);
+export type ApplicationStatus = z.infer<typeof ApplicationStatus>;
+
+/** Where an application stands, and since which day. */
+export const Application = z.object({
+  status: ApplicationStatus,
+  since: FullDate,
+  /** The day the user applied; kept while the application moves on. */
+  appliedOn: FullDate.optional(),
+});
+export type Application = z.infer<typeof Application>;

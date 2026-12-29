@@ -33,6 +33,7 @@ export const exportProfile = userQuery({
         cvLanguage: zodToConvex(CvLanguage),
         input: zodToConvex(TargetInput),
         link: v.union(v.string(), v.null()),
+        application: v.any(),
         brief: v.any(),
       }),
     ),
@@ -60,11 +61,12 @@ export const exportProfile = userQuery({
       questions: (await mine("profileQuestions"))?.questions ?? [],
       lineInterview: (await mine("lineInterviews"))?.asked ?? [],
       unfinishedImport: imported?.state.kind === "ready" ? imported.state.proposal : null,
-      jobs: targets.map(({ country, cvLanguage, input, link, state }) => ({
+      jobs: targets.map(({ country, cvLanguage, input, link, application, state }) => ({
         country,
         cvLanguage,
         input,
         link: link ?? null,
+        application: application ?? null,
         brief: state.kind === "ready" ? state.brief : null,
       })),
     };

@@ -79,3 +79,23 @@ test("adds a job from a link, and says what to do when the page can't be read", 
   );
   await expect(link).toHaveValue("");
 });
+
+test("records where an application stands", async ({ page }) => {
+  await signInAsNewUser(page);
+  await page.goto("/en/jobs");
+  await page.getByRole("textbox", { name: "Job posting" }).fill(samplePosting);
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  const status = page.getByLabel("Application: Digital Marketing Manager");
+  await expect(status).toHaveValue("saved");
+  await expect(page.getByText(/^since /)).toBeHidden();
+
+  await status.selectOption("Applied");
+  await expect(page.getByText(/^since [^·]*\d{4}$/)).toBeVisible();
+  await status.selectOption("Interview");
+  await expect(page.getByText(/^since .+ · applied .+$/)).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+
+  await page.reload();
+  await expect(status).toHaveValue("interview");
+});

@@ -253,8 +253,19 @@
     "openAd": "Отвори го огласот (ново јазиче)",
     "listNote": "Овие списоци доаѓаат од огласот. Изменете ги ако нешто сме прочитале погрешно.",
     "cvMade": "CV е направено",
+    "status": "Пријава",
+    "statusSince": "од {since}",
+    "statusSinceApplied": "од {since} · пријавено на {applied}",
     "noCv": "Сè уште нема CV",
     "toCheck": "{count, plural, one {# ред} other {# реда}} за проверка"
+  },
+  "Status": {
+    "saved": "Сè уште не е пријавено",
+    "applied": "Пријавено",
+    "interview": "Интервју",
+    "offer": "Понуда",
+    "rejected": "Одбиено",
+    "withdrawn": "Повлечено"
   },
   "Country": {
     "AT": "Австрија",

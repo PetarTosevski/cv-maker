@@ -253,8 +253,19 @@
     "openAd": "Open the ad (new tab)",
     "listNote": "These lists come from the ad. Edit them if we read it wrong.",
     "cvMade": "CV made",
+    "status": "Application",
+    "statusSince": "since {since}",
+    "statusSinceApplied": "since {since} · applied {applied}",
     "noCv": "No CV yet",
     "toCheck": "{count, plural, one {# line} other {# lines}} to check"
+  },
+  "Status": {
+    "saved": "Not applied yet",
+    "applied": "Applied",
+    "interview": "Interview",
+    "offer": "Offer",
+    "rejected": "Rejected",
+    "withdrawn": "Withdrawn"
   },
   "Country": {
     "AT": "Austria",

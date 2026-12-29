@@ -13,6 +13,7 @@ import { LINK, TextButton } from "@/components/TextButton";
 import { useSave } from "@/lib/use-save";
 import { JobCv } from "./JobCv";
 import { JobEditForm } from "./JobEditForm";
+import { JobStatus } from "./JobStatus";
 import type { CvState, Job } from "./JobsPage";
 import { RequirementList } from "./RequirementList";
 
@@ -100,6 +101,7 @@ export function JobItem({ job, cv }: { job: Job; cv: CvState | undefined }) {
               </Message>
             </div>
           )}
+          {brief && <JobStatus job={job} name={name} />}
           {brief && <RequirementList requirements={brief.requirements} />}
           {brief && <JobCv targetId={job.id} name={name} cv={cv} />}
         </div>

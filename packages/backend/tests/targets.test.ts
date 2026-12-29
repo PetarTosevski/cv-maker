@@ -162,3 +162,29 @@ it("opens sixty links a day for one account", async () => {
   await expect(add(60)).rejects.toSatisfy(refusedWith("LINK_LIMIT"));
   expect(send).toHaveBeenCalledTimes(60);
 });
+
+it("records where an application stands, only for the owner of the job", async () => {
+  vi.setSystemTime(new Date("2026-12-29T10:00:00Z"));
+  const t = makeTest();
+  const { as } = await signedInAs(t);
+  await as.mutation(api.targets.add, { requestId: "r1", ...uk, inputs: [title("Buyer")] });
+  const { id, application } = (await as.query(api.targets.list, {}))[0]!;
+  expect(application).toBeNull();
+
+  await as.mutation(api.targets.setStatus, { id, status: "applied" });
+  vi.setSystemTime(new Date("2027-01-12T10:00:00Z"));
+  await as.mutation(api.targets.setStatus, { id, status: "interview" });
+  expect((await as.query(api.targets.list, {}))[0]?.application).toEqual({
+    status: "interview",
+    since: "2027-01-12",
+    appliedOn: "2026-12-29",
+  });
+  expect((await as.query(api.account.exportProfile, {})).jobs[0]).toMatchObject({
+    application: { status: "interview" },
+  });
+
+  const { as: someoneElse } = await signedInAs(t);
+  await expect(
+    someoneElse.mutation(api.targets.setStatus, { id, status: "rejected" }),
+  ).rejects.toSatisfy(refusedWith("TARGET_NOT_FOUND"));
+});

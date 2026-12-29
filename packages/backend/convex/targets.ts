@@ -1,6 +1,8 @@
 /** The positions the signed-in user wants to apply for. */
-import { editTargetBrief, type CvErrorCode } from "@cv/core";
+import { editTargetBrief, moveApplication, type CvErrorCode } from "@cv/core";
 import {
+  Application,
+  ApplicationStatus,
   CvLanguage,
   Link,
   TargetBrief,
@@ -52,6 +54,7 @@ export const list = userQuery({
       /** What to call it until it has been read. */
       label: v.string(),
       link: v.union(v.string(), v.null()),
+      application: v.union(zodToConvex(Application), v.null()),
       state: v.union(v.object({ kind: v.literal("reading") }), result),
     }),
   ),
@@ -61,12 +64,13 @@ export const list = userQuery({
       .withIndex("by_owner", (q) => q.eq("ownerId", ctx.userId))
       .order("desc")
       .take(MAX_TARGETS);
-    return rows.map(({ _id, country, cvLanguage, input, link, state }) => ({
+    return rows.map(({ _id, country, cvLanguage, input, link, application, state }) => ({
       id: _id,
       country,
       cvLanguage,
       label: input.kind === "title" ? input.title : (input.text.split("\n")[0] ?? "").slice(0, 100),
       link: link ?? null,
+      application: application ?? null,
       state,
     }));
   },
@@ -188,6 +192,19 @@ export const edit = userMutation({
     if (row.state.kind !== "ready" || !parsed.success) throw backendError("TARGET_INVALID");
     const brief = editTargetBrief(row.state.brief, parsed.data, randomIds);
     await ctx.db.patch("targets", id, { country, cvLanguage, state: { kind: "ready", brief } });
+    return null;
+  },
+});
+
+/** Records where the application for a position stands, as of today. */
+export const setStatus = userMutation({
+  args: { id: v.id("targets"), status: zodToConvex(ApplicationStatus) },
+  returns: v.null(),
+  handler: async (ctx, { id, status }) => {
+    const row = await ownTarget(ctx, id);
+    const today = new Date().toISOString().slice(0, 10);
+    const application = moveApplication(row.application, status, today);
+    await ctx.db.patch("targets", id, { application });
     return null;
   },
 });
