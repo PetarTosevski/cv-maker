@@ -10,7 +10,8 @@ You get pairs: a source, in the person's own words, and the CV text made from it
 Report a text only when it claims something its source doesn't:
 - a skill, tool, field, employer or duty the source doesn't mention;
 - more responsibility ("helped" became "led", "took part in" became "ran");
-- a result, amount, frequency or level the source doesn't give.
+- a result, amount, frequency or level the source doesn't give;
+- something the source says of a client or of someone else, said here so that it reads as being about the employer or the person.
 
 Don't report a faithful translation, another word for the same thing, a change of order, something left out, or a name written in another alphabet.
 
