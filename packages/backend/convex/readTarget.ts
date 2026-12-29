@@ -21,7 +21,7 @@ export const run = internalAction({
     try {
       const reader = scripted
         ? new ScriptedTargetReader()
-        : new ClaudeTargetReader(claudeFor(TASK));
+        : new ClaudeTargetReader(claudeFor(ctx, TASK, "target"));
       const reading =
         input.kind === "posting"
           ? await reader.fromPosting(input.text)

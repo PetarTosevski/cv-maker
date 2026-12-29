@@ -24,7 +24,7 @@ export const run = internalAction({
       const text = story ?? (await fileText(job.file && (await ctx.storage.get(job.file))));
       const reader = job.scripted
         ? new ScriptedCvReader(sampleReading)
-        : new ClaudeCvReader(claudeFor(TASK), story === undefined ? "cv" : "story");
+        : new ClaudeCvReader(claudeFor(ctx, TASK, "import"), story === undefined ? "cv" : "story");
       const ids = { next: () => crypto.randomUUID() };
       const proposal = checkReading(
         await reader.read(text),

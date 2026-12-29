@@ -10,7 +10,7 @@ import { ScriptedClaimReviewer, ScriptedCvMatcher, ScriptedCvWriter } from "@cv/
 import type { Wording } from "@cv/protocol";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
-import { internalAction } from "./_generated/server";
+import { internalAction, type ActionCtx } from "./_generated/server";
 import { claudeFor, reportFailure } from "./lib/ai";
 
 const TASK = "Tailored CV";
@@ -33,7 +33,7 @@ export const run = internalAction({
       layout = "classic",
     } = job.row;
     try {
-      const { matcher, writer, reviewer } = job.scripted ? scripted() : claude();
+      const { matcher, writer, reviewer } = job.scripted ? scripted() : claude(ctx);
       const matches =
         job.row.matches ?? (await matcher.match(snapshot.entries, brief.requirements));
       const plan = planCv({
@@ -62,8 +62,8 @@ export const run = internalAction({
   },
 });
 
-function claude() {
-  const ai = claudeFor(TASK);
+function claude(ctx: ActionCtx) {
+  const ai = claudeFor(ctx, TASK, "cv");
   return {
     matcher: new ClaudeCvMatcher(ai),
     writer: new ClaudeCvWriter(ai),

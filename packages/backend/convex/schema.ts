@@ -2,6 +2,7 @@ import { authTables } from "@convex-dev/auth/server";
 import { defineSchema, defineTable } from "convex/server";
 import { zodToConvex } from "convex-helpers/server/zod4";
 import { v } from "convex/values";
+import { AI_TASKS } from "@cv/core";
 import {
   Application,
   ContactDraft,
@@ -94,6 +95,19 @@ export default defineSchema({
       v.object({ kind: v.literal("ready"), brief: zodToConvex(TargetBrief) }),
     ),
   }).index("by_owner", ["ownerId"]),
+
+  /**
+   * What the AI calls used, added up per day, kind of call and model. Nothing
+   * here belongs to an account.
+   */
+  aiUsage: defineTable({
+    day: v.string(),
+    task: v.union(...AI_TASKS.map((name) => v.literal(name))),
+    model: v.string(),
+    calls: v.number(),
+    input: v.number(),
+    output: v.number(),
+  }).index("by_day", ["day", "task", "model"]),
 
   /**
    * One CV per job. It works on a copy of the profile and the job as they were,

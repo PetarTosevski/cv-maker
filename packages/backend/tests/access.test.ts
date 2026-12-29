@@ -22,6 +22,7 @@ function publicArgs(ids: Ids): Record<string, Record<string, unknown>> {
   const settings = { country: "GB", cvLanguage: "en" };
   return {
     "users:me": {},
+    "usage:recent": {},
     "account:exportProfile": {},
     "account:exportCvs": { cursor: null },
     "account:remove": { email: "ana@example.com" },
@@ -160,5 +161,5 @@ it("refuses every public function to a signed-out caller", async () => {
 it("answers a signed-in caller about their own account", async () => {
   const t = makeTest();
   const { as } = await signedInAs(t);
-  expect(await as.query(api.users.me, {})).toEqual({ email: null });
+  expect(await as.query(api.users.me, {})).toEqual({ email: null, owner: false });
 });

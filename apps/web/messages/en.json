@@ -461,7 +461,32 @@
     "privacyPL": "Poland's data protection authority says it isn't needed, but many employers still look for it. If the posting gives its own wording, use that instead.",
     "none": "In this country, a CV shouldn't have a photo or your date of birth, so we leave them out."
   },
+  "Usage": {
+    "title": "What the AI costs",
+    "total": "In the last 30 days: {calls, plural, one {# call} other {# calls}}, about {cost}.",
+    "someUnknown": "Some calls used a model whose price isn't known here, so they aren't in the total.",
+    "estimate": "An estimate from the number of tokens and Anthropic's list prices in US dollars. Your invoice from Anthropic is what counts.",
+    "caption": "AI calls per day, kind and model",
+    "day": "Day",
+    "kind": "What for",
+    "model": "Model",
+    "calls": "Calls",
+    "input": "Tokens in",
+    "output": "Tokens out",
+    "cost": "About",
+    "unknown": "unknown",
+    "empty": "No AI calls were made in the last 30 days.",
+    "notYours": "This page is only for the owner of the app.",
+    "task": {
+      "import": "Reading a CV",
+      "target": "Reading a job",
+      "cv": "Making a CV",
+      "questions": "Questions about the profile",
+      "interview": "Making a line stronger"
+    }
+  },
   "Account": {
+    "usage": "What the AI costs",
     "title": "Your account",
     "signedInAs": "Signed in as {email}",
     "exportTitle": "Download your data",

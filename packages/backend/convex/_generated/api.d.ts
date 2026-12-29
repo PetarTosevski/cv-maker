@@ -43,6 +43,7 @@ import type * as readTarget from "../readTarget.js";
 import type * as runInterview from "../runInterview.js";
 import type * as targets from "../targets.js";
 import type * as testCodes from "../testCodes.js";
+import type * as usage from "../usage.js";
 import type * as users from "../users.js";
 
 import type {
@@ -87,6 +88,7 @@ declare const fullApi: ApiFromModules<{
   runInterview: typeof runInterview;
   targets: typeof targets;
   testCodes: typeof testCodes;
+  usage: typeof usage;
   users: typeof users;
 }>;
 

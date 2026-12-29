@@ -35,3 +35,13 @@ test("downloads all data, then deletes the account for good", async ({ page }) =
   await expect(page.getByText("Add your name and how to reach you.")).toBeVisible();
   await expect(page.getByRole("heading", { name: "Juggling" })).toBeHidden();
 });
+
+test("keeps what the app costs to its owner", async ({ page }) => {
+  await signInAsNewUser(page);
+  await page.goto("/en/account");
+  await expect(page.getByRole("heading", { name: "Download your data" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "What the AI costs" })).toBeHidden();
+  await page.goto("/en/usage");
+  await expect(page.getByText("This page is only for the owner of the app.")).toBeVisible();
+  await expect(page.getByRole("table")).toBeHidden();
+});

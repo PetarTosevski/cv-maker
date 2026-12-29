@@ -6,7 +6,7 @@ import { nextStep } from "@cv/core";
 import { ScriptedClaimReviewer, ScriptedLineInterviewer, ScriptedLineWriter } from "@cv/core/fakes";
 import { v } from "convex/values";
 import { internal } from "./_generated/api";
-import { internalAction } from "./_generated/server";
+import { internalAction, type ActionCtx } from "./_generated/server";
 import { claudeFor, reportFailure } from "./lib/ai";
 
 const TASK = "Interview";
@@ -23,7 +23,7 @@ export const run = internalAction({
     const others = entry.statements.filter((item) => item !== statement).map(({ text }) => text);
     try {
       const result = await nextStep(
-        scripted ? scriptedAi() : claude(),
+        scripted ? scriptedAi() : claude(ctx),
         { details: entry.details, statement, others, style, asked },
         about,
         { next: () => crypto.randomUUID() },
@@ -38,8 +38,8 @@ export const run = internalAction({
   },
 });
 
-function claude() {
-  const ai = claudeFor(TASK);
+function claude(ctx: ActionCtx) {
+  const ai = claudeFor(ctx, TASK, "interview");
   return {
     interviewer: new ClaudeLineInterviewer(ai),
     writer: new ClaudeLineWriter(ai),

@@ -21,7 +21,7 @@ export const run = internalAction({
     try {
       const writer = scripted
         ? new ScriptedQuestionWriter()
-        : new ClaudeQuestionWriter(claudeFor(TASK));
+        : new ClaudeQuestionWriter(claudeFor(ctx, TASK, "questions"));
       const asked = await writer.ask(entries, language);
       const questions = checkQuestions(asked, entries, { next: () => crypto.randomUUID() });
       const result = { kind: "ready" as const, questions };

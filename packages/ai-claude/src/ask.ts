@@ -10,11 +10,14 @@ const MAX_TOKENS = 64_000;
 const FOUR_MINUTES = 4 * 60_000;
 
 /** What a call cost, in tokens. */
-export interface Usage {
+interface Usage {
   model: string;
   input: number;
   output: number;
 }
+
+/** Told after every call, also one whose answer can't be used. Waited for. */
+type OnUsage = (usage: Usage) => void | Promise<void>;
 
 export interface Question<T extends z.ZodType> {
   /** The fixed instructions. */
@@ -30,14 +33,14 @@ export interface Question<T extends z.ZodType> {
 
 export class Claude {
   private readonly client: Anthropic;
-  private readonly onUsage: (usage: Usage) => void;
+  private readonly onUsage: OnUsage;
 
-  constructor(client: Anthropic, onUsage: (usage: Usage) => void = () => undefined) {
+  constructor(client: Anthropic, onUsage: OnUsage = () => undefined) {
     this.client = client;
     this.onUsage = onUsage;
   }
 
-  static withKey(apiKey: string, onUsage: (usage: Usage) => void): Claude {
+  static withKey(apiKey: string, onUsage: OnUsage): Claude {
     return new Claude(new Anthropic({ apiKey, timeout: FOUR_MINUTES, maxRetries: 1 }), onUsage);
   }
 
@@ -61,7 +64,7 @@ export class Claude {
         throw new CvError(isOutage(cause) ? "AI_NOT_AVAILABLE" : question.failure, { cause });
       });
     const { input_tokens: input, output_tokens: output } = message.usage;
-    this.onUsage({ model: message.model, input, output });
+    await this.onUsage({ model: message.model, input, output });
     // Cut off, declined or not in the agreed form: there is nothing to use.
     if (message.stop_reason !== "end_turn" || !message.parsed_output) {
       throw new CvError(question.failure, { cause: `stopped: ${message.stop_reason}` });
