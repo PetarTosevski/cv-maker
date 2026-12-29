@@ -1,5 +1,5 @@
 /** The positions the signed-in user wants to apply for. */
-import { editTargetBrief, moveApplication, type CvErrorCode } from "@cv/core";
+import { editTargetBrief, moveApplication, postingAddress, type CvErrorCode } from "@cv/core";
 import {
   Application,
   ApplicationStatus,
@@ -142,6 +142,7 @@ async function addAll(
   },
 ): Promise<void> {
   if (link !== undefined && !Link.safeParse(link).success) throw backendError("TARGET_INVALID");
+  const from = link === undefined ? undefined : withoutTracking(link);
   const parsed = inputs.map((input) => TargetInput.safeParse(input));
   if (parsed.length === 0 || parsed.length > MAX_AT_ONCE) throw backendError("TARGET_INVALID");
   const rows = await ctx.db
@@ -161,11 +162,20 @@ async function addAll(
       country,
       cvLanguage,
       input: input.data,
-      ...(link !== undefined && { link }),
+      ...(from !== undefined && { link: from }),
       attempt: 1,
       state: { kind: "reading" },
     });
     await startReading(ctx, id, 1);
+  }
+}
+
+/** The link to keep with a job: without what it says about how the user found the job. */
+function withoutTracking(link: string): string {
+  try {
+    return postingAddress(link);
+  } catch {
+    return link;
   }
 }
 

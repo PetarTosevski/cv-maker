@@ -17,9 +17,34 @@ it("opens pages on the public web", () => {
   );
 });
 
-it("never opens LinkedIn, whose terms forbid it", () => {
-  expect(refused("https://www.linkedin.com/jobs/view/4413558508")).toBe("LINK_NOT_ALLOWED");
-  expect(refused("https://lnkd.in/abc")).toBe("LINK_NOT_ALLOWED");
+it("opens the page of one LinkedIn job, without what the link says about the user", () => {
+  const job = "https://www.linkedin.com/jobs/view/4413558508";
+  expect(postingAddress(job)).toBe(job);
+  expect(postingAddress(`${job}/?alternateChannel=search&trackingId=abc&refId=d#top`)).toBe(job);
+  expect(postingAddress("https://mk.linkedin.com/jobs/view/cook-at-bistro-4413558508?x=1")).toBe(
+    "https://mk.linkedin.com/jobs/view/cook-at-bistro-4413558508",
+  );
+  expect(
+    postingAddress("https://www.linkedin.com/jobs/search/?keywords=cook&currentJobId=4413558508"),
+  ).toBe(job);
+  expect(
+    postingAddress("https://www.linkedin.com/jobs/collections/?currentJobId=4413558508&a=b"),
+  ).toBe(job);
+});
+
+it.each([
+  "https://www.linkedin.com/jobs/search/?keywords=cook",
+  "https://www.linkedin.com/in/someone",
+  "https://www.linkedin.com/company/bistro/jobs",
+  "https://www.linkedin.com/jobs/view/cook",
+  "https://www.linkedin.com/feed/?currentJobId=4413558508",
+  "https://www.linkedin.com/authwall?sessionRedirect=x",
+  "https://lnkd.in/abc",
+])("never opens another LinkedIn page: %s", (link) => {
+  expect(refused(link)).toBe("LINK_NOT_ALLOWED");
+});
+
+it("does not take another site for LinkedIn", () => {
   expect(refused("https://notlinkedin.com/jobs")).toBe("allowed");
 });
 

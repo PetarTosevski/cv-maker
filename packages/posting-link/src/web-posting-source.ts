@@ -4,6 +4,14 @@ import { postingOnPage } from "./page-posting.ts";
 const MAX_HOPS = 4;
 const MAX_BYTES = 3_000_000;
 const WAIT = 12_000;
+/** What a browser says it is. Many job sites turn away anything that says otherwise. */
+const BROWSER =
+  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";
+const HEADERS = {
+  accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+  "accept-language": "en-US,en;q=0.9",
+  "user-agent": BROWSER,
+};
 
 /**
  * Opens the page once, the way a browser would, and takes the posting from it.
@@ -33,11 +41,11 @@ export class WebPostingSource implements PostingSource {
       const response = await this.#fetch(address, {
         redirect: "manual",
         signal: AbortSignal.timeout(WAIT),
-        headers: { accept: "text/html", "user-agent": "Mozilla/5.0 (compatible; page-reader)" },
+        headers: HEADERS,
       });
       const next = response.headers.get("location");
       if (response.status >= 300 && response.status < 400 && next !== null) {
-        address = postingAddress(new URL(next, address).href);
+        address = moved(new URL(next, address).href);
         continue;
       }
       const type = response.headers.get("content-type") ?? "";
@@ -45,6 +53,18 @@ export class WebPostingSource implements PostingSource {
       return await start(response);
     }
     throw new CvError("LINK_NOT_READABLE");
+  }
+}
+
+/** Where the page went. A site that sends the reader to its sign-in page has no posting to show. */
+function moved(address: string): string {
+  try {
+    return postingAddress(address);
+  } catch (error) {
+    if (error instanceof CvError && error.code === "LINK_NOT_ALLOWED") {
+      throw new CvError("LINK_NOT_READABLE");
+    }
+    throw error;
   }
 }
 

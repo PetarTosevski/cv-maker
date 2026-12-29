@@ -129,11 +129,31 @@ it("adds the posting found behind a link, once", async () => {
   expect(send.mock.calls[0]?.[0]).toBe(link);
 });
 
-it("never opens LinkedIn or an address inside a network", async () => {
+it("opens a LinkedIn job and keeps its link without the part about the user", async () => {
+  const send = stubWeb();
+  const { as } = await signedInAs(makeTest());
+  const job = "https://www.linkedin.com/jobs/view/4413558508";
+  await as.action(api.postingLink.add, {
+    requestId: "r1",
+    ...uk,
+    link: `${job}/?trackingId=abc&refId=d`,
+  });
+  await as.mutation(api.targets.add, {
+    requestId: "r2",
+    ...uk,
+    inputs: [{ kind: "posting", text: samplePosting }],
+    link: `${job}?eBP=x`,
+  });
+  expect(send.mock.calls.map(([address]) => address)).toEqual([job]);
+  const rows = await as.query(api.targets.list, {});
+  expect(rows.map(({ link: from }) => from)).toEqual([job, job]);
+});
+
+it("never opens a LinkedIn page that is not one job, or an address inside a network", async () => {
   const send = stubWeb();
   const { as } = await signedInAs(makeTest());
   for (const [address, code] of [
-    ["https://www.linkedin.com/jobs/view/4413558508", "LINK_NOT_ALLOWED"],
+    ["https://www.linkedin.com/jobs/search/?keywords=cook", "LINK_NOT_ALLOWED"],
     ["https://192.168.1.1/admin", "LINK_INVALID"],
     ["http://jobs.example.com/roles/12", "LINK_INVALID"],
   ] as const) {

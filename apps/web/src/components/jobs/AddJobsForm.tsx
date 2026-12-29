@@ -15,12 +15,17 @@ import {
   type JobProblem,
   type JobSource,
 } from "@/lib/jobs/read-form";
+import { saveErrorKey } from "@/lib/save-error";
 import { useSave } from "@/lib/use-save";
 import { SettingsFields } from "./SettingsFields";
 
 const FIELD = { posting: "posting", link: "link", title: "titles" } as const;
 
-/** Adds one posting, pasted or from a link, or several job titles at once. Stays open for the next one. */
+/**
+ * Adds one posting, pasted or from a link, or several job titles at once. Stays
+ * open for the next one. A link whose page can't be read gets a box for the
+ * posting's text, and the link is kept with the job.
+ */
 export function AddJobsForm() {
   const t = useTranslations("Jobs");
   const tProblem = useTranslations("Problem");
@@ -29,28 +34,52 @@ export function AddJobsForm() {
   const addLink = useAction(api.postingLink.add);
   const [kind, setKind] = useState<JobSource>("posting");
   const [problem, setProblem] = useState<JobProblem>();
+  const [paste, setPaste] = useState(false);
+  const [pasteProblem, setPasteProblem] = useState<JobProblem>();
   // One id until the jobs are added, so a double click adds them once.
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
   const { busy, error, save } = useSave(() => setRequestId(crypto.randomUUID()), { reuse: true });
+
+  /** Has the page opened; when it can't be read, asks for the text instead. */
+  async function readLink(args: Parameters<typeof addLink>[0]) {
+    try {
+      await addLink(args);
+    } catch (cause) {
+      const key = saveErrorKey(cause);
+      if (key === "LINK_NOT_READABLE" || key === "LINK_NOT_ALLOWED") setPaste(true);
+      throw cause;
+    }
+  }
 
   async function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
     const result = kind === "link" ? readJobLink(data) : readNewJobs(kind, data);
+    const text = kind === "link" ? data.get("posting") : null;
+    const pasted =
+      typeof text === "string" && text.trim() !== "" ? readNewJobs("posting", data) : undefined;
     setProblem(result.ok ? undefined : result.problems[FIELD[kind]]);
+    setPasteProblem(pasted?.ok === false ? pasted.problems.posting : undefined);
     const field = form.elements.namedItem(FIELD[kind]);
+    const box = form.elements.namedItem("posting");
     if (!(field instanceof HTMLTextAreaElement || field instanceof HTMLInputElement)) return;
     if (!result.ok) {
       field.focus();
       return;
     }
+    if (pasted?.ok === false) {
+      if (box instanceof HTMLTextAreaElement) box.focus();
+      return;
+    }
     await save(async () => {
       const common = { requestId, ...readSettings(data) };
-      if (typeof result.value === "string") await addLink({ ...common, link: result.value });
-      else await add({ ...common, inputs: result.value });
+      if (typeof result.value !== "string") await add({ ...common, inputs: result.value });
+      else if (pasted === undefined) await readLink({ ...common, link: result.value });
+      else await add({ ...common, inputs: pasted.value, link: result.value });
       // Country and language stay: the next job is often for the same place.
       field.value = "";
+      setPaste(false);
     });
   }
 
@@ -83,6 +112,8 @@ export function AddJobsForm() {
                   onChange={() => {
                     setKind(option);
                     setProblem(undefined);
+                    setPaste(false);
+                    setPasteProblem(undefined);
                   }}
                   className="size-6 accent-pencil"
                 />
@@ -101,16 +132,28 @@ export function AddJobsForm() {
             rows={8}
           />
         ) : kind === "link" ? (
-          <TextField
-            key="link"
-            label={t("linkLabel")}
-            hint={t("linkHint")}
-            problem={problem && tProblem(problem)}
-            name="link"
-            type="url"
-            inputMode="url"
-            autoComplete="off"
-          />
+          <>
+            <TextField
+              key="link"
+              label={t("linkLabel")}
+              hint={t("linkHint")}
+              problem={problem && tProblem(problem)}
+              name="link"
+              type="url"
+              inputMode="url"
+              autoComplete="off"
+            />
+            {paste && (
+              <TextArea
+                key="paste"
+                label={t("pasteLabel")}
+                hint={t("pasteHint")}
+                problem={pasteProblem && tProblem(pasteProblem)}
+                name="posting"
+                rows={8}
+              />
+            )}
+          </>
         ) : (
           <TextArea
             key="titles"

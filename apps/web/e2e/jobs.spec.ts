@@ -59,23 +59,32 @@ test("adds a job from a link, and says what to do when the page can't be read", 
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await expect(link).toHaveAccessibleDescription("Fill this in.");
 
-  await link.fill("https://www.linkedin.com/jobs/view/4413558508");
+  await link.fill("https://www.linkedin.com/jobs/search/?keywords=marketing");
   await page.getByRole("button", { name: "Add", exact: true }).click();
-  await expect(page.getByText("LinkedIn doesn't allow programs to read its pages.")).toBeVisible();
-  await expect(link).toHaveValue("https://www.linkedin.com/jobs/view/4413558508");
-  const { violations } = await new AxeBuilder({ page }).analyze();
-  expect(violations).toEqual([]);
+  await expect(page.getByText("On LinkedIn we can only open the page of one job")).toBeVisible();
+  await expect(link).toHaveValue("https://www.linkedin.com/jobs/search/?keywords=marketing");
 
+  // A page that can't be read: the text is pasted under the link, which stays with the job.
   await link.fill("https://unreadable.example.com/jobs/1");
   await page.getByRole("button", { name: "Add", exact: true }).click();
   await expect(page.getByText("We couldn't read a posting from that page.")).toBeVisible();
-
-  await link.fill("https://careers.example.com/jobs/1");
+  const text = page.getByRole("textbox", { name: "Text of the posting" });
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+  await text.fill(samplePosting);
   await page.getByRole("button", { name: "Add", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "Digital Marketing Manager" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Open the ad (new tab)" })).toHaveAttribute(
+  const ads = page.getByRole("link", { name: "Open the ad (new tab)" });
+  await expect(ads).toHaveAttribute("href", "https://unreadable.example.com/jobs/1");
+  await expect(link).toHaveValue("");
+  await expect(text).toBeHidden();
+
+  // A LinkedIn job is opened, and kept without what the link says about the user.
+  await link.fill("https://www.linkedin.com/jobs/view/4413558508/?trackingId=abc&refId=d");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(ads).toHaveCount(2);
+  await expect(ads.first()).toHaveAttribute(
     "href",
-    "https://careers.example.com/jobs/1",
+    "https://www.linkedin.com/jobs/view/4413558508",
   );
   await expect(link).toHaveValue("");
 });

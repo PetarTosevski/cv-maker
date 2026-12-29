@@ -9,8 +9,10 @@ export interface PostingSource {
   read(link: string): Promise<string>;
 }
 
-/** Sites whose terms forbid reading their pages with a program. */
-const NOT_ALLOWED = ["linkedin.com", "lnkd.in"];
+/** LinkedIn: only the page of one job is opened, and only when the user gives its link. */
+const LINKEDIN = ["linkedin.com", "lnkd.in"];
+const LINKEDIN_JOB = /^\/jobs\/view\/(?:[^/?#]*-)?\d+(?=[/?#]|$)/;
+const LINKEDIN_SHOWN_JOB = /^\/jobs\/[^?#]*\?(?:[^#]*&)?currentJobId=(\d+)(?=[&#]|$)/;
 /** A secure page, with no port and no sign-in in the address. */
 const PAGE = /^https:\/\/([^\s/?#:@\\]+)([/?#]\S*)?$/i;
 /** A name on the public web: not a number, and not a machine on a private network. */
@@ -21,12 +23,26 @@ const SHORTEST = 200;
 /** The address to open, or why it won't be opened. */
 export function postingAddress(link: string): string {
   const address = link.trim();
-  const host = PAGE.exec(address)?.[1]?.toLowerCase();
+  const [, name, rest = ""] = PAGE.exec(address) ?? [];
+  const host = name?.toLowerCase();
   if (host === undefined || !PUBLIC_HOST.test(host)) throw new CvError("LINK_INVALID");
-  if (NOT_ALLOWED.some((site) => host === site || host.endsWith(`.${site}`))) {
-    throw new CvError("LINK_NOT_ALLOWED");
+  if (LINKEDIN.some((site) => host === site || host.endsWith(`.${site}`))) {
+    return linkedInJob(host, rest);
   }
   return address;
+}
+
+/**
+ * The page of the one job a LinkedIn link is about. What the link says about
+ * the person who copied it (how they found the job) is left out. Any other
+ * LinkedIn page, such as a search or a profile, is never opened.
+ */
+function linkedInJob(host: string, rest: string): string {
+  const job = LINKEDIN_JOB.exec(rest)?.[0];
+  if (job !== undefined) return `https://${host}${job}`;
+  const shown = LINKEDIN_SHOWN_JOB.exec(rest)?.[1];
+  if (shown !== undefined) return `https://${host}/jobs/view/${shown}`;
+  throw new CvError("LINK_NOT_ALLOWED");
 }
 
 /** What was found on a page, if it can be a posting. */
