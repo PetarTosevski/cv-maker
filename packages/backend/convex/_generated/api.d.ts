@@ -20,6 +20,7 @@ import type * as interviews from "../interviews.js";
 import type * as jobSearch from "../jobSearch.js";
 import type * as letters from "../letters.js";
 import type * as lib_ai from "../lib/ai.js";
+import type * as lib_budget from "../lib/budget.js";
 import type * as lib_codeEmail from "../lib/codeEmail.js";
 import type * as lib_cvRow from "../lib/cvRow.js";
 import type * as lib_errors from "../lib/errors.js";
@@ -67,6 +68,7 @@ declare const fullApi: ApiFromModules<{
   jobSearch: typeof jobSearch;
   letters: typeof letters;
   "lib/ai": typeof lib_ai;
+  "lib/budget": typeof lib_budget;
   "lib/codeEmail": typeof lib_codeEmail;
   "lib/cvRow": typeof lib_cvRow;
   "lib/errors": typeof lib_errors;

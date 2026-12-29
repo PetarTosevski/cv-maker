@@ -65,7 +65,14 @@ writeFileSync(
     .join(""),
 );
 
-const vars = { SITE_URL: "http://localhost:3000", TEST_SIGN_IN_SECRET: secret };
+const vars = {
+  SITE_URL: "http://localhost:3000",
+  TEST_SIGN_IN_SECRET: secret,
+  // The owners in the browser tests, one for each kind of screen so that neither
+  // asks for more sign-in codes in an hour than an address may. Only a local
+  // backend ever has these.
+  UNLIMITED_EMAILS: "owner-desktop@example.com,owner-phone@example.com",
+};
 const existing = convex("env", "list");
 // The list shows `NAME=value`, or only the name when an agent runs it.
 if (!/^JWT_PRIVATE_KEY\b/m.test(existing) || !/^JWKS\b/m.test(existing)) {

@@ -9,6 +9,7 @@ import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
 import { backendError } from "./lib/errors";
 import { userMutation, userQuery } from "./lib/functions";
+import { checkBudget } from "./lib/budget";
 import { hasNoLimits } from "./lib/limits";
 import { getsScriptedAnswers } from "./lib/scripted";
 
@@ -61,6 +62,7 @@ export const write = userMutation({
     const row = await ownReadyCv(ctx, cvId);
     if (row.letter?.state.kind === "working") return null;
     if (!(await hasNoLimits(ctx, ctx.userId))) {
+      await checkBudget(ctx);
       const perUser = await limiter.limit(ctx, "letterPerUser", { key: ctx.userId });
       if (!perUser.ok) throw backendError("LETTER_LIMIT");
       const overall = await limiter.limit(ctx, "letterOverall");

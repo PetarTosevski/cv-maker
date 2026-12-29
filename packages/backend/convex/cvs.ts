@@ -28,6 +28,7 @@ import {
 } from "./_generated/server";
 import { documentOf, extrasOf, layoutOf, partsOf, planOf, styleOf } from "./lib/cvRow";
 import { backendError } from "./lib/errors";
+import { checkBudget } from "./lib/budget";
 import { hasNoLimits } from "./lib/limits";
 import { userMutation, userQuery } from "./lib/functions";
 import { readProfile } from "./lib/profileRows";
@@ -379,6 +380,7 @@ async function startWork(
 
 async function payFor(ctx: MutationCtx & { userId: Id<"users"> }): Promise<void> {
   if (await hasNoLimits(ctx, ctx.userId)) return;
+  await checkBudget(ctx);
   const perUser = await limiter.limit(ctx, "cvPerUser", { key: ctx.userId });
   if (!perUser.ok) throw backendError("TAILOR_LIMIT");
   const overall = await limiter.limit(ctx, "cvOverall");

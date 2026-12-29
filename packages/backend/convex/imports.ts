@@ -13,6 +13,7 @@ import {
   type QueryCtx,
 } from "./_generated/server";
 import { backendError } from "./lib/errors";
+import { checkBudget } from "./lib/budget";
 import { hasNoLimits } from "./lib/limits";
 import { userAction, userMutation, userQuery } from "./lib/functions";
 import { parseProfile } from "./lib/parse";
@@ -109,6 +110,7 @@ async function begin(
     return;
   }
   if (!(await hasNoLimits(ctx, ownerId))) {
+    await checkBudget(ctx);
     const perUser = await limiter.limit(ctx, "importPerUser", { key: ownerId });
     if (!perUser.ok) throw backendError("IMPORT_LIMIT");
     const overall = await limiter.limit(ctx, "importOverall");

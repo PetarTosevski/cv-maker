@@ -23,6 +23,7 @@ function publicArgs(ids: Ids): Record<string, Record<string, unknown>> {
   return {
     "users:me": {},
     "usage:recent": {},
+    "usage:today": {},
     "letters:get": { cvId: ids.cv },
     "letters:write": { cvId: ids.cv },
     "letters:save": { cvId: ids.cv, text: "Dear team," },

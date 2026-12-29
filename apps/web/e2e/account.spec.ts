@@ -45,3 +45,18 @@ test("keeps what the app costs to its owner", async ({ page }) => {
   await expect(page.getByText("This page is only for the owner of the app.")).toBeVisible();
   await expect(page.getByRole("table")).toBeHidden();
 });
+
+test("shows the owner what the AI calls cost and where the day stands", async ({ page }) => {
+  await signInWith(page, `owner-${test.info().project.name}@example.com`);
+  await chooseInMenu(page, "Account");
+  await page.getByRole("link", { name: "What the AI costs" }).click();
+  await expect(page.getByRole("heading", { name: "What the AI costs", level: 1 })).toBeVisible();
+  await expect(page.getByText(/^Today so far: about \$\d+\.\d\d\./)).toBeVisible();
+  // Scripted answers cost nothing, so the table is only there after real calls.
+  await expect(
+    page.getByRole("table").or(page.getByText("No AI calls were made in the last 30 days.")),
+  ).toBeVisible();
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+  await page.screenshot({ path: test.info().outputPath("usage.png"), fullPage: true });
+});

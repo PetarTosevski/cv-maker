@@ -13,11 +13,15 @@ import { v } from "convex/values";
  *   honoured only on a local backend (`lib/testMode.ts`).
  * - `UNLIMITED_EMAILS`: the owner's own addresses, separated by commas; their
  *   accounts pay no daily limit (`lib/limits.ts`).
+ * - `AI_DAILY_BUDGET_USD`: the most the AI calls of one day may cost, in US
+ *   dollars; once reached, new AI work is refused until the next day (UTC) for
+ *   everyone but the owner. Not set: no cap (`lib/budget.ts`).
  * - `SITE_URL`, `JWT_PRIVATE_KEY`, `JWKS`: Convex Auth.
  */
 const app = defineApp({
   env: {
     ADZUNA_APP_ID: v.optional(v.string()),
+    AI_DAILY_BUDGET_USD: v.optional(v.string()),
     ADZUNA_APP_KEY: v.optional(v.string()),
     ANTHROPIC_API_KEY: v.optional(v.string()),
     AUTH_RESEND_KEY: v.optional(v.string()),

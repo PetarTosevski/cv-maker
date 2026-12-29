@@ -32,6 +32,7 @@ type Env = {
   readonly CONVEX_SITE_URL: string;
   readonly ADZUNA_APP_ID: string | undefined;
   readonly ADZUNA_APP_KEY: string | undefined;
+  readonly AI_DAILY_BUDGET_USD: string | undefined;
   readonly ANTHROPIC_API_KEY: string | undefined;
   readonly AUTH_RESEND_KEY: string | undefined;
   readonly MAIL_FROM: string | undefined;

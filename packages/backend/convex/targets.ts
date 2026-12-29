@@ -17,6 +17,7 @@ import { components, internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
 import { backendError } from "./lib/errors";
+import { checkBudget } from "./lib/budget";
 import { hasNoLimits } from "./lib/limits";
 import { userMutation, userQuery } from "./lib/functions";
 import { randomIds } from "./lib/profileRows";
@@ -99,6 +100,7 @@ export const openLink = internalMutation({
     const user = await ctx.db.get("users", userId);
     if (user === null) throw backendError("NOT_SIGNED_IN");
     if (!(await hasNoLimits(ctx, userId))) {
+      await checkBudget(ctx);
       const allowed = await limiter.limit(ctx, "linkPerUser", { key: userId });
       if (!allowed.ok) throw backendError("LINK_LIMIT");
     }
@@ -269,6 +271,7 @@ async function startReading(
 
 async function payFor(ctx: MutationCtx, userId: Id<"users">, count: number): Promise<void> {
   if (await hasNoLimits(ctx, userId)) return;
+  await checkBudget(ctx);
   const perUser = await limiter.limit(ctx, "targetPerUser", { key: userId, count });
   if (!perUser.ok) throw backendError("TARGET_LIMIT");
   const overall = await limiter.limit(ctx, "targetOverall", { count });

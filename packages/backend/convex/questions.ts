@@ -13,6 +13,7 @@ import {
   type QueryCtx,
 } from "./_generated/server";
 import { backendError } from "./lib/errors";
+import { checkBudget } from "./lib/budget";
 import { hasNoLimits } from "./lib/limits";
 import { userMutation, userQuery } from "./lib/functions";
 import { readProfile } from "./lib/profileRows";
@@ -64,6 +65,7 @@ export const start = userMutation({
     const skipped = row?.skipped ?? [];
     if (linesToAsk(entries, skipped).length === 0) throw backendError("NOTHING_TO_ASK");
     if (!(await hasNoLimits(ctx, ctx.userId))) {
+      await checkBudget(ctx);
       const perUser = await limiter.limit(ctx, "questionsPerUser", { key: ctx.userId });
       if (!perUser.ok) throw backendError("QUESTIONS_LIMIT");
       const overall = await limiter.limit(ctx, "questionsOverall");

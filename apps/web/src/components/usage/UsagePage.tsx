@@ -11,14 +11,38 @@ export function UsagePage() {
   const tApp = useTranslations("App");
   const format = useFormatter();
   const rows = useQuery(api.usage.recent, {});
-  if (rows === undefined) return <p role="status">{tApp("loading")}</p>;
-  if (rows === null) return <Message kind="note">{t("notYours")}</Message>;
-  if (rows.length === 0) return <Message kind="note">{t("empty")}</Message>;
+  const today = useQuery(api.usage.today, {});
+  if (rows === undefined || today === undefined) return <p role="status">{tApp("loading")}</p>;
+  if (rows === null || today === null) return <Message kind="note">{t("notYours")}</Message>;
 
   const money = (amount: number | null) =>
     amount === null
       ? t("unknown")
       : format.number(amount, { style: "currency", currency: "USD", minimumFractionDigits: 2 });
+  const { spent, budget } = today;
+  const cap = (
+    <div className="mb-6 max-w-prose">
+      {budget !== null && spent >= budget ? (
+        <Message kind="problem" role="status">
+          {t("capReached", { spent: money(spent), budget: money(budget) })}
+        </Message>
+      ) : (
+        <p>
+          {budget === null
+            ? t("noCap", { spent: money(spent) })
+            : t("cap", { spent: money(spent), budget: money(budget) })}
+        </p>
+      )}
+    </div>
+  );
+  if (rows.length === 0) {
+    return (
+      <>
+        {cap}
+        <Message kind="note">{t("empty")}</Message>
+      </>
+    );
+  }
   const day = (date: string) =>
     format.dateTime(new Date(`${date}T12:00:00Z`), { dateStyle: "medium", timeZone: "UTC" });
   const calls = rows.reduce((sum, row) => sum + row.calls, 0);
@@ -28,12 +52,14 @@ export function UsagePage() {
 
   return (
     <>
+      {cap}
       <p className="max-w-prose text-lg">
         {t("total", { calls, cost: money(cost) })}
         {rows.some((row) => row.cost === null) && ` ${t("someUnknown")}`}
       </p>
       <p className="mt-2 max-w-prose text-ink-quiet">{t("estimate")}</p>
-      <div className="mt-6 overflow-x-auto">
+      {/* Wider than a phone, so it scrolls sideways: with the keyboard too. */}
+      <div role="region" aria-label={t("caption")} tabIndex={0} className="mt-6 overflow-x-auto">
         <table className="w-full min-w-[40rem] border-collapse bg-paper text-left">
           <caption className="sr-only">{t("caption")}</caption>
           <thead>

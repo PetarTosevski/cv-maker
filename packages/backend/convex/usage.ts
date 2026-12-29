@@ -3,13 +3,13 @@ import { AI_TASKS, costOf } from "@cv/core";
 import { v } from "convex/values";
 import { internalMutation } from "./_generated/server";
 import { userQuery } from "./lib/functions";
+import { dailyBudget, dayOf, spentToday } from "./lib/budget";
 import { isUnlimited } from "./lib/limits";
 
 const DAYS = 30;
 const MAX_ROWS = 1_000;
 const DAY = 24 * 60 * 60 * 1_000;
 const task = v.union(...AI_TASKS.map((name) => v.literal(name)));
-const dayOf = (time: number) => new Date(time).toISOString().slice(0, 10);
 
 export const record = internalMutation({
   args: { task, model: v.string(), input: v.number(), output: v.number() },
@@ -69,5 +69,19 @@ export const recent = userQuery({
       output,
       cost: costOf({ model, input, output }),
     }));
+  },
+});
+
+/** What today has cost so far and the cap on it, if one is set. Null for everyone but the owner. */
+export const today = userQuery({
+  args: {},
+  returns: v.union(
+    v.null(),
+    v.object({ spent: v.number(), budget: v.union(v.number(), v.null()) }),
+  ),
+  handler: async (ctx) => {
+    const user = await ctx.db.get("users", ctx.userId);
+    if (!isUnlimited(user?.email)) return null;
+    return { spent: await spentToday(ctx), budget: dailyBudget() };
   },
 });
