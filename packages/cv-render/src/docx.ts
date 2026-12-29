@@ -128,10 +128,13 @@ function itemParagraphs({ title, place, context, dates, statements }: CvItem): P
         ...(dates === "" ? [] : [new TextRun({ text: `\t${dates}`, bold: false, color: GREY })]),
       ],
     }),
-    ...(place === "" ? [] : [new Paragraph(place)]),
-    ...(context === "" ? [] : [new Paragraph(context)]),
+    // Up to its first line an entry stays on one page, and no line is cut in two.
+    ...[place, context]
+      .filter((text) => text !== "")
+      .map((text) => new Paragraph({ text, keepNext: statements.length > 0 })),
     ...statements.map(
-      ({ text }) => new Paragraph({ text, numbering: { reference: BULLETS, level: 0 } }),
+      ({ text }) =>
+        new Paragraph({ text, keepLines: true, numbering: { reference: BULLETS, level: 0 } }),
     ),
   ];
 }
