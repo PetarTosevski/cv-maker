@@ -52,3 +52,21 @@ it("reads a description that is plain HTML, and survives broken data", () => {
 it("finds nothing on a page that only a browser can fill in", () => {
   expect(postingOnPage(page('<div id="root"></div><script>start()</script>'))).toBe("");
 });
+
+it("takes only the job a LinkedIn page is about, not the jobs listed under it", () => {
+  const text = postingOnPage(
+    page(`<main><section class="top-card-layout">
+        <h1 class="top-card-layout__title topcard__title">Cook</h1>
+        <a class="topcard__org-name-link">Bistro</a>
+        <span class="topcard__flavor topcard__flavor--bullet">Skopje</span>
+        <button>Apply</button></section>
+      <div class="description__text description__text--rich"><section class="show-more-less-html">
+        <div><strong>Lunch service</strong><ul><li>Two years in a kitchen</li></ul></div>
+        <button>Show more</button><button>Show less</button></section></div>
+      <ul class="description__job-criteria-list"><li><h3>Employment type</h3><span>Full-time</span></li></ul>
+      <section><h2>Similar jobs</h2><ul><li><a>Waiter</a> Other Bistro</li></ul></section></main>`),
+  );
+  expect(text).toBe(
+    "Cook\nBistro\nSkopje\n\nLunch service\nTwo years in a kitchen\n\nEmployment type\nFull-time",
+  );
+});

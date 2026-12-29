@@ -1,4 +1,5 @@
 import { parse, type HTMLElement } from "node-html-parser";
+import { linkedInJob } from "./linkedin-posting.ts";
 
 /** What a page says about itself for search engines (schema.org), as far as it is used here. */
 interface JobPosting {
@@ -12,12 +13,15 @@ const NOT_THE_POSTING = "script, style, noscript, template, svg, nav, header, fo
 /**
  * The posting on a web page, as the text a person would copy from it. Pages
  * that describe their job for search engines are read from that description;
- * otherwise the main part of the page is taken. Empty when there is no text.
+ * a LinkedIn job page gives its one job; otherwise the main part of the page is
+ * taken. Empty when there is no text.
  */
 export function postingOnPage(html: string): string {
   const page = parse(html);
   const described = describedJob(page);
   if (described !== null) return described;
+  const job = linkedInJob(page);
+  if (job !== null) return tidy(job.join("\n"));
   const main =
     page.querySelector("main") ?? page.querySelector("article") ?? page.querySelector("body");
   if (main === null) return "";
