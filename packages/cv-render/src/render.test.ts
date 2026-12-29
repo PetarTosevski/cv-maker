@@ -3,7 +3,7 @@ import { fileURLToPath } from "node:url";
 import type { CvDocument } from "@cv/core";
 import { readCvFile } from "@cv/cv-import";
 import { describe, expect, it } from "vitest";
-import { fileName, renderDocx, renderPdf } from "./index.ts";
+import { fileName, renderDocx, renderLetterDocx, renderLetterPdf, renderPdf } from "./index.ts";
 
 const font = (name: string) => fileURLToPath(new URL(`../fonts/${name}`, import.meta.url));
 const fonts = {
@@ -141,5 +141,38 @@ describe("with a photo and a privacy line", () => {
   it("so does the Word file", async () => {
     const blob = await renderDocx(cv, { language: "mk-MK", photo: new Uint8Array(bytes) });
     expect(await expectReadable(blob)).toContain("Autorizzo il trattamento");
+  });
+});
+
+describe("a cover letter", () => {
+  const text =
+    "Почитувани,\n\nСе пријавувам за работното место Продавач. Во книжарницата Буква услужував по 40 клиенти дневно.\n\nСо почит,\nЕлена Маркова";
+  const title = "Елена Маркова - Мотивациско писмо";
+  const expected = [
+    "Елена Маркова",
+    "elena@example.com | +389 70 000 001 | Скопје",
+    "Почитувани,",
+    "услужував по 40 клиенти дневно.",
+    "Со почит,",
+  ];
+
+  it("is a PDF with the sender on top and every paragraph as text", async () => {
+    const blob = await renderLetterPdf(macedonian, text, { fonts, language: "mk-MK", title });
+    // Lines wrap where the page is full, which is no part of the text.
+    const read = (await readCvFile(new Uint8Array(await blob.arrayBuffer()))).replace(/\s+/g, " ");
+    for (const part of expected) expect(read).toContain(part);
+    expect(read).not.toContain("Работно искуство");
+  });
+
+  it("is a Word file with the same text", async () => {
+    const blob = await renderLetterDocx(macedonian, text, { language: "mk-MK", title });
+    const read = await readCvFile(new Uint8Array(await blob.arrayBuffer()));
+    for (const part of expected) expect(read).toContain(part);
+  });
+
+  it("gets a file name that says what it is", () => {
+    expect(fileName(macedonian, "Продавач", "pdf", "Мотивациско писмо")).toBe(
+      "Елена Маркова - Мотивациско писмо - Продавач.pdf",
+    );
   });
 });

@@ -108,3 +108,53 @@ test("makes a CV for a job, explains it, and lets the user overrule it", async (
   await page.getByRole("link", { name: "Отвори CV за Digital Marketing Manager" }).click();
   await expect(page.getByRole("region", { name: "Вашето CV" })).toBeVisible();
 });
+
+test("writes a cover letter, has its doubts settled, and downloads it", async ({ page }) => {
+  test.slow();
+  await signInAsNewUser(page);
+  await page.getByLabel("Choose a PDF or Word file").setInputFiles(sample);
+  await page.getByRole("button", { name: /^Add 9 entries/ }).click();
+  await expect(page.getByRole("region", { name: "Work experience" })).toContainText(
+    "Marketing Specialist",
+  );
+  await page.goto("/en/jobs");
+  await page.getByRole("textbox", { name: "Job posting" }).fill(samplePosting);
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByRole("link", { name: "Make CV for Digital Marketing Manager" }).click();
+  await page.getByRole("button", { name: "Make CV" }).click();
+
+  const letter = page.getByRole("region", { name: "Cover letter" });
+  await letter.getByRole("button", { name: "Write a cover letter" }).click();
+  const text = letter.getByLabel("Your letter");
+  await expect(text).toHaveValue(/I am applying for the job of Digital Marketing Manager\./);
+  await expect(text).toHaveValue(/Yours sincerely,\nElena Markova$/);
+
+  // A word that says more than the profile locks the files until it is settled.
+  await expect(letter.getByText("“Led”")).toBeVisible();
+  const pdf = letter.getByRole("button", { name: "Letter as PDF" });
+  await expect(pdf).toBeDisabled();
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+
+  await text.fill((await text.inputValue()).replace("Led four", "Planned four"));
+  await expect(letter.getByText("Save your changes to unlock the downloads.")).toBeHidden();
+  await letter.getByRole("button", { name: "Save changes" }).click();
+  await expect(letter.getByText("“Led”")).toBeHidden();
+  await expect(pdf).toBeEnabled();
+
+  for (const [name, file] of [
+    ["Letter as PDF", "pdf"],
+    ["Letter as Word", "docx"],
+  ] as const) {
+    const [download] = await Promise.all([
+      page.waitForEvent("download"),
+      letter.getByRole("button", { name }).click(),
+    ]);
+    expect(download.suggestedFilename()).toBe(
+      `Elena Markova - Cover letter - Digital Marketing Manager.${file}`,
+    );
+    const read = await readCvFile(new Uint8Array(await readFile(await download.path())));
+    expect(read.replace(/\s+/g, " ")).toContain("Planned four product launches");
+    expect(read).toContain("Elena Markova");
+  }
+});

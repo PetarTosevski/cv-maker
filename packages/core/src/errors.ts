@@ -57,6 +57,12 @@ export const TailorErrors = {
   TARGET_NOT_READY: "It is not known yet what this job asks for.",
 } as const satisfies Record<string, string>;
 
+export const LetterErrors = {
+  LETTER_FAILED: "Writing the letter failed.",
+  LETTER_LIMIT: "Too many letters were written today.",
+  LETTER_INVALID: "This letter can't be saved.",
+} as const satisfies Record<string, string>;
+
 export const QuestionErrors = {
   QUESTIONS_FAILED: "Thinking of questions failed.",
   QUESTIONS_LIMIT: "Too many rounds of questions today.",
@@ -78,6 +84,7 @@ const ALL = {
   ...ImportErrors,
   ...TargetErrors,
   ...TailorErrors,
+  ...LetterErrors,
   ...QuestionErrors,
   ...JobSearchErrors,
 } as const;

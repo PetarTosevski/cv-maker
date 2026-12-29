@@ -164,6 +164,7 @@
     "TARGET_NOT_FOUND": "This was already deleted, perhaps in another tab.",
     "AI_NOT_AVAILABLE": "The AI service isn't available right now. Try again later.",
     "TAILOR_LIMIT": "You've made 30 CVs today. Try again tomorrow.",
+    "LETTER_LIMIT": "You've had 20 letters written today. Try again tomorrow.",
     "PROFILE_EMPTY": "Your profile is empty. Import a CV or add your experience first.",
     "TAILORED_NOT_FOUND": "This CV was changed in another tab. Reload the page.",
     "QUESTIONS_LIMIT": "That's enough questions for today. Try again tomorrow.",
@@ -461,6 +462,28 @@
     "privacyPL": "Poland's data protection authority says it isn't needed, but many employers still look for it. If the posting gives its own wording, use that instead.",
     "none": "In this country, a CV shouldn't have a photo or your date of birth, so we leave them out."
   },
+  "Letter": {
+    "title": "Cover letter",
+    "none": "There is no cover letter for this job yet. It is written from the experience in this CV, and says nothing your profile doesn't.",
+    "privacy": "The experience in this CV and the job are sent to Claude, an AI service from Anthropic, to write it.",
+    "write": "Write a cover letter",
+    "working": "Writing your letter. This can take a minute.",
+    "failed": "Something went wrong while writing the letter.",
+    "unavailable": "The AI service isn't available right now. Try again later.",
+    "retry": "Try again",
+    "again": "Write it again",
+    "text": "Your letter",
+    "textHint": "Change anything you like. Leave an empty line between paragraphs. What you write is yours and isn't checked again.",
+    "save": "Save changes",
+    "pdf": "Letter as PDF",
+    "docx": "Letter as Word",
+    "doubtsTitle": "Please check these words",
+    "doubtsIntro": "They may say more than your profile does. Change them in the letter and save, or keep them if they are true.",
+    "confirm": "They are true",
+    "lockedDoubts": "Settle the words above to unlock the downloads.",
+    "lockedUnsaved": "Save your changes to unlock the downloads.",
+    "ready": "The files are made on your device. The letter has no date or address: add them in Word if the employer expects them."
+  },
   "Usage": {
     "title": "What the AI costs",
     "total": "In the last 30 days: {calls, plural, one {# call} other {# calls}}, about {cost}.",
@@ -481,6 +504,7 @@
       "import": "Reading a CV",
       "target": "Reading a job",
       "cv": "Making a CV",
+      "letter": "Writing a cover letter",
       "questions": "Questions about the profile",
       "interview": "Making a line stronger"
     }

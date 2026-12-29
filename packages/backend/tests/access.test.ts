@@ -23,6 +23,10 @@ function publicArgs(ids: Ids): Record<string, Record<string, unknown>> {
   return {
     "users:me": {},
     "usage:recent": {},
+    "letters:get": { cvId: ids.cv },
+    "letters:write": { cvId: ids.cv },
+    "letters:save": { cvId: ids.cv, text: "Dear team," },
+    "letters:confirm": { cvId: ids.cv },
     "account:exportProfile": {},
     "account:exportCvs": { cursor: null },
     "account:remove": { email: "ana@example.com" },

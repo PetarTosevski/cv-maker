@@ -77,7 +77,14 @@ export const exportProfile = userQuery({
 export const exportCvs = userQuery({
   args: { cursor: v.union(v.string(), v.null()) },
   returns: v.object({
-    cvs: v.array(v.object({ job: v.string(), madeOn: v.string(), document: v.any() })),
+    cvs: v.array(
+      v.object({
+        job: v.string(),
+        madeOn: v.string(),
+        document: v.any(),
+        coverLetter: v.union(v.string(), v.null()),
+      }),
+    ),
     cursor: v.string(),
     isDone: v.boolean(),
   }),
@@ -91,7 +98,8 @@ export const exportCvs = userQuery({
         const plan = planOf(row);
         if (plan === null || row.wording === null) return [];
         const document = documentOf(row, plan, row.wording);
-        return [{ job: row.brief.title, madeOn: row.madeOn, document }];
+        const letter = row.letter?.state.kind === "ready" ? row.letter.state.letter.text : null;
+        return [{ job: row.brief.title, madeOn: row.madeOn, document, coverLetter: letter }];
       }),
       cursor: page.continueCursor,
       isDone: page.isDone,

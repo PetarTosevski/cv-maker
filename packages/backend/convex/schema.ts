@@ -6,6 +6,7 @@ import { AI_TASKS } from "@cv/core";
 import {
   Application,
   ContactDraft,
+  CoverLetter,
   CvLanguage,
   CvExtras,
   CvLayout,
@@ -139,6 +140,17 @@ export default defineSchema({
       v.object({ kind: v.literal("working") }),
       v.object({ kind: v.literal("failed"), code: v.string() }),
       v.object({ kind: v.literal("ready") }),
+    ),
+    /** The cover letter that goes with this CV, once the user has asked for one. */
+    letter: v.optional(
+      v.object({
+        attempt: v.number(),
+        state: v.union(
+          v.object({ kind: v.literal("working") }),
+          v.object({ kind: v.literal("failed"), code: v.string() }),
+          v.object({ kind: v.literal("ready"), letter: zodToConvex(CoverLetter) }),
+        ),
+      }),
     ),
   })
     .index("by_owner", ["ownerId"])

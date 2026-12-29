@@ -13,6 +13,7 @@ import { Link } from "@/i18n/navigation";
 import { wordedParts } from "@cv/core";
 import { CvWorkspace } from "./CvWorkspace";
 import { DownloadBar } from "./DownloadBar";
+import { LetterSection } from "./LetterSection";
 import { MakeButton } from "./MakeButton";
 
 export type Cv = NonNullable<FunctionReturnType<typeof api.cvs.get>>;
@@ -102,6 +103,7 @@ function CvOfJob({ job, cv }: { job: Job; cv: Cv | null }) {
         </div>
       )}
       <CvWorkspace cv={cv} content={content} parts={parts} />
+      <LetterSection cvId={cv.id} sender={content.document} />
     </>
   );
 }

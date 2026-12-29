@@ -18,6 +18,7 @@ import type * as http from "../http.js";
 import type * as imports from "../imports.js";
 import type * as interviews from "../interviews.js";
 import type * as jobSearch from "../jobSearch.js";
+import type * as letters from "../letters.js";
 import type * as lib_ai from "../lib/ai.js";
 import type * as lib_codeEmail from "../lib/codeEmail.js";
 import type * as lib_cvRow from "../lib/cvRow.js";
@@ -45,6 +46,7 @@ import type * as targets from "../targets.js";
 import type * as testCodes from "../testCodes.js";
 import type * as usage from "../usage.js";
 import type * as users from "../users.js";
+import type * as writeLetter from "../writeLetter.js";
 
 import type {
   ApiFromModules,
@@ -63,6 +65,7 @@ declare const fullApi: ApiFromModules<{
   imports: typeof imports;
   interviews: typeof interviews;
   jobSearch: typeof jobSearch;
+  letters: typeof letters;
   "lib/ai": typeof lib_ai;
   "lib/codeEmail": typeof lib_codeEmail;
   "lib/cvRow": typeof lib_cvRow;
@@ -90,6 +93,7 @@ declare const fullApi: ApiFromModules<{
   testCodes: typeof testCodes;
   usage: typeof usage;
   users: typeof users;
+  writeLetter: typeof writeLetter;
 }>;
 
 /**

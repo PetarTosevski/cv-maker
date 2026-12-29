@@ -1,5 +1,5 @@
 /** What the app has the AI do. Each is counted apart. */
-export const AI_TASKS = ["import", "target", "cv", "questions", "interview"] as const;
+export const AI_TASKS = ["import", "target", "cv", "letter", "questions", "interview"] as const;
 export type AiTask = (typeof AI_TASKS)[number];
 
 /**

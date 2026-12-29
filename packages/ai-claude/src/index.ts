@@ -3,6 +3,8 @@ export { ClaudeClaimReviewer } from "./claude-claim-reviewer.ts";
 export { ClaudeCvMatcher } from "./claude-cv-matcher.ts";
 export { ClaudeCvReader } from "./claude-cv-reader.ts";
 export { ClaudeCvWriter } from "./claude-cv-writer.ts";
+export { ClaudeLetterReviewer } from "./claude-letter-reviewer.ts";
+export { ClaudeLetterWriter } from "./claude-letter-writer.ts";
 export { ClaudeLineInterviewer } from "./claude-line-interviewer.ts";
 export { ClaudeLineWriter } from "./claude-line-writer.ts";
 export { ClaudeQuestionWriter } from "./claude-question-writer.ts";

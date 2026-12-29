@@ -1,11 +1,22 @@
 /** The rules around a tailored CV. Deciding and wording are tested in core. */
-import { checkTargetReading, checkWording, claimsOf, missingWriting, planCv } from "@cv/core";
+import {
+  checkLetter,
+  checkTargetReading,
+  checkWording,
+  claimsOf,
+  letterClaims,
+  letterTask,
+  missingWriting,
+  planCv,
+} from "@cv/core";
 import {
   samplePosting,
   samplePostingReading,
   ScriptedClaimReviewer,
   ScriptedCvMatcher,
   ScriptedCvWriter,
+  ScriptedLetterReviewer,
+  ScriptedLetterWriter,
   SequentialIds,
 } from "@cv/core/fakes";
 import type { EntryDraft } from "@cv/protocol";
@@ -239,4 +250,79 @@ it("nobody can see or change another user's CV, and it goes with its job", async
   ).rejects.toSatisfy(notFound);
   await ana.mutation(api.targets.remove, { id: targetId });
   expect(await ana.query(api.cvs.states, {})).toEqual([]);
+});
+
+/** Does what writeLetter.run does, with the scripted AI. */
+async function writeLetter(t: TestBackend, as: User, targetId: Id<"targets">) {
+  const { id, cv } = (await as.query(api.cvs.get, { targetId }))!;
+  await as.mutation(api.letters.write, { cvId: id });
+  const attempt = await t.run(
+    async (ctx) => (await ctx.db.get("tailoredCvs", id))!.letter!.attempt,
+  );
+  const { row } = (await t.query(internal.letters.toWrite, { id, attempt }))!;
+  const task = letterTask({
+    plan: cv!.plan,
+    snapshot: row.snapshot,
+    brief: row.brief,
+    language: row.cvLanguage,
+  });
+  const draft = await new ScriptedLetterWriter().write(task);
+  const findings = await new ScriptedLetterReviewer().review(letterClaims(draft, task));
+  const letter = checkLetter(draft, task, findings)!;
+  await t.mutation(internal.letters.finish, { id, attempt, result: { kind: "ready", letter } });
+  return id;
+}
+
+it("writes a cover letter from what the CV shows, and the user settles its doubts", async () => {
+  const t = makeTest();
+  const { as, targetId } = await readyCv(t);
+  const { id } = (await as.query(api.cvs.get, { targetId }))!;
+  expect(await as.query(api.letters.get, { cvId: id })).toBeNull();
+
+  await writeLetter(t, as, targetId);
+  const read = async () => (await as.query(api.letters.get, { cvId: id }))!;
+  const { state, job: title } = await read();
+  expect(title).toBe("Digital Marketing Manager");
+  if (state.kind !== "ready") throw new Error("not ready");
+  expect(state.letter.text).toContain("Led campaigns on Google.");
+  expect(state.letter.text).not.toContain("walks");
+  expect(state.letter.doubts).toEqual(["Led"]);
+
+  const own = state.letter.text.replace("Led campaigns", "Planned campaigns");
+  await as.mutation(api.letters.save, { cvId: id, text: own });
+  expect((await read()).state).toEqual({ kind: "ready", letter: { text: own, doubts: [] } });
+  await expect(as.mutation(api.letters.save, { cvId: id, text: "  " })).rejects.toSatisfy(
+    refusedWith("LETTER_INVALID"),
+  );
+  const exported = await as.query(api.account.exportCvs, { cursor: null });
+  expect(exported.cvs[0]?.coverLetter).toBe(own);
+});
+
+it("lets the user say a doubted letter is true, and keeps it from everyone else", async () => {
+  const t = makeTest();
+  const { as, targetId } = await readyCv(t);
+  const id = await writeLetter(t, as, targetId);
+  await as.mutation(api.letters.confirm, { cvId: id });
+  const { state } = (await as.query(api.letters.get, { cvId: id }))!;
+  expect(state.kind === "ready" && state.letter.doubts).toEqual([]);
+
+  const { as: someoneElse } = await signedInAs(t);
+  expect(await someoneElse.query(api.letters.get, { cvId: id })).toBeNull();
+  for (const call of [
+    someoneElse.mutation(api.letters.write, { cvId: id }),
+    someoneElse.mutation(api.letters.save, { cvId: id, text: "Mine now" }),
+    someoneElse.mutation(api.letters.confirm, { cvId: id }),
+  ]) {
+    await expect(call).rejects.toSatisfy(refusedWith("TAILORED_NOT_FOUND"));
+  }
+});
+
+it("writes twenty letters a day for one account", async () => {
+  const t = makeTest();
+  const { as, targetId } = await readyCv(t);
+  for (let n = 0; n < 20; n++) await writeLetter(t, as, targetId);
+  const { id } = (await as.query(api.cvs.get, { targetId }))!;
+  await expect(as.mutation(api.letters.write, { cvId: id })).rejects.toSatisfy(
+    refusedWith("LETTER_LIMIT"),
+  );
 });

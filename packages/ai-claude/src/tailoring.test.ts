@@ -1,8 +1,10 @@
-import type { ProfileEntries } from "@cv/core";
+import type { LetterTask, ProfileEntries } from "@cv/core";
 import { expect, it } from "vitest";
 import { ClaudeClaimReviewer } from "./claude-claim-reviewer.ts";
 import { ClaudeCvMatcher } from "./claude-cv-matcher.ts";
 import { ClaudeCvWriter } from "./claude-cv-writer.ts";
+import { ClaudeLetterReviewer } from "./claude-letter-reviewer.ts";
+import { ClaudeLetterWriter } from "./claude-letter-writer.ts";
 import { stubClaude } from "./stub-claude.ts";
 
 const answering = (answer: object) => stubClaude({ text: JSON.stringify(answer) }).claude;
@@ -65,4 +67,30 @@ it("reports the unsupported words of a claim", async () => {
   const claude = answering({ findings: [{ ref: "C1", added: " led " }] });
   const claims = [{ id: "x", source: "Helped", text: "Led" }];
   expect(await new ClaudeClaimReviewer(claude).review(claims)).toEqual([{ id: "x", added: "led" }]);
+});
+
+it("writes a letter from the job and the person, and maps findings back to paragraphs", async () => {
+  const task: LetterTask = {
+    language: "en",
+    brief: { title: "Tea buyer", employer: "Lipa", requirements: [] },
+    entries,
+    name: "Ana",
+  };
+  const { claude, sent } = stubClaude({ text: JSON.stringify({ paragraphs: ["Dear team,"] }) });
+  expect(await new ClaudeLetterWriter(claude).write(task)).toEqual({ paragraphs: ["Dear team,"] });
+  expect(JSON.stringify(sent[0])).toContain("Bought tea");
+
+  const claims = [
+    { id: "0", source: "known", text: "Dear team," },
+    { id: "1", source: "known", text: "I led buying." },
+  ];
+  const findings = [
+    { ref: "P2", added: " led " },
+    { ref: "P7", added: "x" },
+    { ref: "P1", added: " " },
+  ];
+  expect(await new ClaudeLetterReviewer(answering({ findings })).review(claims)).toEqual([
+    { id: "1", added: "led" },
+  ]);
+  expect(await new ClaudeLetterReviewer(answering({ findings })).review([])).toEqual([]);
 });
