@@ -107,6 +107,17 @@ test("makes a CV for a job, explains it, and lets the user overrule it", async (
   await expect(page.getByText("CV е направено")).toBeVisible();
   await page.getByRole("link", { name: "Отвори CV за Digital Marketing Manager" }).click();
   await expect(page.getByRole("region", { name: "Вашето CV" })).toBeVisible();
+
+  // The letter is written in the language of the CV; what surrounds it is in the user's.
+  const letter = page.getByRole("region", { name: "Мотивациско писмо" });
+  await letter.getByRole("button", { name: "Напиши мотивациско писмо" }).click();
+  await expect(letter.getByLabel("Вашето писмо")).toHaveValue(/Digital Marketing Manager/);
+  await expect(letter.getByText("Проверете ги овие зборови")).toBeVisible();
+  await expect(letter.getByRole("button", { name: "Писмото како PDF" })).toBeDisabled();
+  await letter.getByRole("button", { name: "Точни се" }).click();
+  await expect(letter.getByRole("button", { name: "Писмото како PDF" })).toBeEnabled();
+  const macedonian = await new AxeBuilder({ page }).analyze();
+  expect(macedonian.violations).toEqual([]);
 });
 
 test("writes a cover letter, has its doubts settled, and downloads it", async ({ page }) => {
