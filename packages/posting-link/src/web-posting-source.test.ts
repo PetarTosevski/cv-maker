@@ -41,6 +41,14 @@ it("does not follow a link to somewhere that isn't allowed", async () => {
   }
 });
 
+it("refuses a first address that isn't allowed, whoever asks", async () => {
+  const send = vi.fn<typeof fetch>(() => Promise.resolve(html("<p>Cook</p>")));
+  await expect(
+    new WebPostingSource(send).read("https://www.linkedin.com/jobs/view/1"),
+  ).rejects.toSatisfy((error) => codeOf(error) === "LINK_NOT_ALLOWED");
+  expect(send).not.toHaveBeenCalled();
+});
+
 it("gives up on a page that keeps moving", async () => {
   const send = vi.fn<typeof fetch>(() => Promise.resolve(to("https://jobs.example.com/again")));
   await expect(new WebPostingSource(send).read(start)).rejects.toSatisfy(

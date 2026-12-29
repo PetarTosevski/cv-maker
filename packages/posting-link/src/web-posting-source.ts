@@ -27,7 +27,8 @@ export class WebPostingSource implements PostingSource {
   }
 
   async #page(link: string): Promise<string> {
-    let address = link;
+    // Checked here too, so no caller can open a page that isn't allowed.
+    let address = postingAddress(link);
     for (let hop = 0; hop <= MAX_HOPS; hop++) {
       const response = await this.#fetch(address, {
         redirect: "manual",
