@@ -9,6 +9,7 @@ import { v } from "convex/values";
 import { components, internal } from "./_generated/api";
 import { env, internalQuery } from "./_generated/server";
 import { backendError } from "./lib/errors";
+import { isUnlimited } from "./lib/limits";
 import { userAction } from "./lib/functions";
 import { getsScriptedAnswers } from "./lib/scripted";
 
@@ -27,8 +28,11 @@ export const run = userAction({
     if (searcher === null) throw backendError("NOT_SIGNED_IN");
     const search = JobSearch.safeParse(args.search);
     if (!search.success) throw backendError("JOB_SEARCH_INVALID");
-    const perUser = await limiter.limit(ctx, "searchPerUser", { key: ctx.userId });
-    if (!perUser.ok) throw backendError("JOB_SEARCH_LIMIT");
+    if (!searcher.unlimited) {
+      const perUser = await limiter.limit(ctx, "searchPerUser", { key: ctx.userId });
+      if (!perUser.ok) throw backendError("JOB_SEARCH_LIMIT");
+    }
+    // These two are the job board's own limits, which hold for everyone.
     for (const limit of ["searchPerMinute", "searchOverall"] as const) {
       if (!(await limiter.limit(ctx, limit)).ok) throw backendError("JOB_SEARCH_BUSY");
     }
@@ -46,10 +50,12 @@ export const run = userAction({
 /** Null when the account no longer exists. */
 export const searcher = internalQuery({
   args: { userId: v.id("users") },
-  returns: v.union(v.object({ scripted: v.boolean() }), v.null()),
+  returns: v.union(v.object({ scripted: v.boolean(), unlimited: v.boolean() }), v.null()),
   handler: async (ctx, { userId }) => {
     const user = await ctx.db.get("users", userId);
-    return user && { scripted: getsScriptedAnswers(user.email) };
+    return (
+      user && { scripted: getsScriptedAnswers(user.email), unlimited: isUnlimited(user.email) }
+    );
   },
 });
 

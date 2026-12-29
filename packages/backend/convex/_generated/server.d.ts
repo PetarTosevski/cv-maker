@@ -36,6 +36,7 @@ type Env = {
   readonly AUTH_RESEND_KEY: string | undefined;
   readonly MAIL_FROM: string | undefined;
   readonly TEST_SIGN_IN_SECRET: string | undefined;
+  readonly UNLIMITED_EMAILS: string | undefined;
 };
 
 /**

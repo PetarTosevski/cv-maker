@@ -21,6 +21,7 @@ import {
 } from "./_generated/server";
 import { styleOf } from "./lib/cvRow";
 import { backendError } from "./lib/errors";
+import { hasNoLimits } from "./lib/limits";
 import { userMutation, userQuery } from "./lib/functions";
 import { interviewState, interviewStep } from "./lib/interviewState";
 import { parseProfile } from "./lib/parse";
@@ -298,6 +299,7 @@ async function startWork(
 }
 
 async function payFor(ctx: UserCtx): Promise<void> {
+  if (await hasNoLimits(ctx, ctx.userId)) return;
   const perUser = await limiter.limit(ctx, "interviewsPerUser", { key: ctx.userId });
   if (!perUser.ok) throw backendError("QUESTIONS_LIMIT");
   const overall = await limiter.limit(ctx, "interviewsOverall");

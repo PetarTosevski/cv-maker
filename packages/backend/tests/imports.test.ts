@@ -10,7 +10,10 @@ import { makeTest, signedInAs, type TestBackend } from "./setup";
 
 // The scheduled reader stays scheduled; each test finishes the import itself.
 beforeEach(() => void vi.useFakeTimers());
-afterEach(() => void vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+});
 
 const refusedWith = (code: string) => (e: unknown) => errorCode(e) === code;
 const file = () => new TextEncoder().encode("%PDF- pretend").buffer;
@@ -86,6 +89,22 @@ it("allows ten imports a day and keeps no refused file", async () => {
     as.action(api.imports.upload, { requestId: "one more", file: file() }),
   ).rejects.toSatisfy(refusedWith("IMPORT_LIMIT"));
   expect(await storedFiles(t)).toBe(0);
+});
+
+it("puts no daily limit on the owner's own account", async () => {
+  vi.stubEnv("UNLIMITED_EMAILS", "someone@example.com, Owner@Example.com");
+  const t = makeTest();
+  const { as, userId } = await signedInAs(t);
+  await t.run((ctx) => ctx.db.patch("users", userId, { email: "owner@example.com" }));
+  for (let n = 0; n < 11; n++) {
+    await as.action(api.imports.upload, { requestId: `r${n}`, file: file() });
+    const { id } = (await as.query(api.imports.current, {}))!;
+    await t.mutation(internal.imports.finish, {
+      id,
+      result: { kind: "failed", code: "FILE_HAS_NO_TEXT" },
+    });
+  }
+  expect(await as.query(api.imports.current, {})).not.toBeNull();
 });
 
 it("nobody can accept or discard another user's import", async () => {

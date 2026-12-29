@@ -13,6 +13,7 @@ import {
   type QueryCtx,
 } from "./_generated/server";
 import { backendError } from "./lib/errors";
+import { hasNoLimits } from "./lib/limits";
 import { userMutation, userQuery } from "./lib/functions";
 import { readProfile } from "./lib/profileRows";
 import { getsScriptedAnswers } from "./lib/scripted";
@@ -62,10 +63,12 @@ export const start = userMutation({
     const { entries } = await readProfile(ctx);
     const skipped = row?.skipped ?? [];
     if (linesToAsk(entries, skipped).length === 0) throw backendError("NOTHING_TO_ASK");
-    const perUser = await limiter.limit(ctx, "questionsPerUser", { key: ctx.userId });
-    if (!perUser.ok) throw backendError("QUESTIONS_LIMIT");
-    const overall = await limiter.limit(ctx, "questionsOverall");
-    if (!overall.ok) throw backendError("AI_NOT_AVAILABLE");
+    if (!(await hasNoLimits(ctx, ctx.userId))) {
+      const perUser = await limiter.limit(ctx, "questionsPerUser", { key: ctx.userId });
+      if (!perUser.ok) throw backendError("QUESTIONS_LIMIT");
+      const overall = await limiter.limit(ctx, "questionsOverall");
+      if (!overall.ok) throw backendError("AI_NOT_AVAILABLE");
+    }
     const attempt = (row?.attempt ?? 0) + 1;
     const next = {
       ownerId: ctx.userId,

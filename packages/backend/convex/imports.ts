@@ -13,6 +13,7 @@ import {
   type QueryCtx,
 } from "./_generated/server";
 import { backendError } from "./lib/errors";
+import { hasNoLimits } from "./lib/limits";
 import { userAction, userMutation, userQuery } from "./lib/functions";
 import { parseProfile } from "./lib/parse";
 import { insertEntries, randomIds, saveContactRow } from "./lib/profileRows";
@@ -107,10 +108,12 @@ async function begin(
     if ("file" in from) await ctx.storage.delete(from.file);
     return;
   }
-  const perUser = await limiter.limit(ctx, "importPerUser", { key: ownerId });
-  if (!perUser.ok) throw backendError("IMPORT_LIMIT");
-  const overall = await limiter.limit(ctx, "importOverall");
-  if (!overall.ok) throw backendError("AI_NOT_AVAILABLE");
+  if (!(await hasNoLimits(ctx, ownerId))) {
+    const perUser = await limiter.limit(ctx, "importPerUser", { key: ownerId });
+    if (!perUser.ok) throw backendError("IMPORT_LIMIT");
+    const overall = await limiter.limit(ctx, "importOverall");
+    if (!overall.ok) throw backendError("AI_NOT_AVAILABLE");
+  }
   if (previous) await ctx.db.delete("cvImports", previous._id);
   const id = await ctx.db.insert("cvImports", {
     ownerId,

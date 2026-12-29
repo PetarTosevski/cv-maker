@@ -15,6 +15,7 @@ import { components, internal } from "./_generated/api";
 import type { Doc, Id } from "./_generated/dataModel";
 import { internalMutation, internalQuery, type MutationCtx } from "./_generated/server";
 import { backendError } from "./lib/errors";
+import { hasNoLimits } from "./lib/limits";
 import { userMutation, userQuery } from "./lib/functions";
 import { randomIds } from "./lib/profileRows";
 import { getsScriptedAnswers } from "./lib/scripted";
@@ -194,6 +195,7 @@ async function startReading(
 }
 
 async function payFor(ctx: MutationCtx & { userId: Id<"users"> }, count: number): Promise<void> {
+  if (await hasNoLimits(ctx, ctx.userId)) return;
   const perUser = await limiter.limit(ctx, "targetPerUser", { key: ctx.userId, count });
   if (!perUser.ok) throw backendError("TARGET_LIMIT");
   const overall = await limiter.limit(ctx, "targetOverall", { count });

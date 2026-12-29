@@ -11,6 +11,8 @@ import { v } from "convex/values";
  * - `ANTHROPIC_API_KEY`: reads CVs with Claude.
  * - `TEST_SIGN_IN_SECRET`: prints and stores codes instead of emailing them,
  *   honoured only on a local backend (`lib/testMode.ts`).
+ * - `UNLIMITED_EMAILS`: the owner's own addresses, separated by commas; their
+ *   accounts pay no daily limit (`lib/limits.ts`).
  * - `SITE_URL`, `JWT_PRIVATE_KEY`, `JWKS`: Convex Auth.
  */
 const app = defineApp({
@@ -21,6 +23,7 @@ const app = defineApp({
     AUTH_RESEND_KEY: v.optional(v.string()),
     MAIL_FROM: v.optional(v.string()),
     TEST_SIGN_IN_SECRET: v.optional(v.string()),
+    UNLIMITED_EMAILS: v.optional(v.string()),
   },
 });
 
