@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { readJobEdit, readNewJobs } from "./read-form";
+import { readJobEdit, readJobLink, readNewJobs } from "./read-form";
 
 function form(values: Record<string, string>): FormData {
   const data = new FormData();
@@ -37,5 +37,17 @@ it("reads corrections, leaving out an empty employer", () => {
   });
   expect(readJobEdit(form({ ...values, title: "" }))).toMatchObject({
     problems: { title: "REQUIRED" },
+  });
+});
+
+it("reads a link to a posting, or says what is wrong with it", () => {
+  expect(readJobLink(form({ link: " https://jobs.example.com/12 " }))).toEqual({
+    ok: true,
+    value: "https://jobs.example.com/12",
+  });
+  expect(readJobLink(form({ link: " " }))).toEqual({ ok: false, problems: { link: "REQUIRED" } });
+  expect(readJobLink(form({ link: "jobs.example.com" }))).toEqual({
+    ok: false,
+    problems: { link: "LINK_INVALID" },
   });
 });

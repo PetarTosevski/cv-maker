@@ -11,6 +11,7 @@ export * from "./job-board.ts";
 export * from "./line-interview.ts";
 export * from "./plan-cv.ts";
 export * from "./ports.ts";
+export * from "./posting-link.ts";
 export * from "./profile-questions.ts";
 export * from "./same-entry.ts";
 export * from "./statement-facts.ts";

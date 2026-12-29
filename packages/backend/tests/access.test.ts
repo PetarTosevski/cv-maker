@@ -36,6 +36,12 @@ function publicArgs(ids: Ids): Record<string, Record<string, unknown>> {
     "imports:accept": { id: ids.cvImport, contact: false, entries: [] },
     "imports:discard": { id: ids.cvImport },
     "jobSearch:run": { search: { what: "cook", place: { country: "GB" }, page: 1 } },
+    "postingLink:add": {
+      requestId: "r1",
+      country: "GB",
+      cvLanguage: "en",
+      link: "https://jobs.example.com/1",
+    },
     "questions:get": {},
     "questions:start": { language: "en" },
     "questions:answer": { questionId: "x", answer: "12" },

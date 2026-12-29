@@ -2,6 +2,7 @@
 import {
   CvLanguage,
   isFieldProblem,
+  Link,
   TargetCountry,
   TargetEdit,
   TargetInput,
@@ -14,6 +15,9 @@ export type JobProblem = Extract<keyof Messages["Problem"], FieldProblem | "TOO_
 export type Result<T> =
   { ok: true; value: T } | { ok: false; problems: Partial<Record<string, JobProblem>> };
 
+/** How the user tells us about a job: its text, where it is, or only what it is called. */
+export type JobSource = "posting" | "link" | "title";
+
 const MAX_TITLES = 10;
 
 export function readSettings(form: FormData): { country: TargetCountry; cvLanguage: CvLanguage } {
@@ -23,7 +27,10 @@ export function readSettings(form: FormData): { country: TargetCountry; cvLangua
   };
 }
 
-export function readNewJobs(kind: TargetInput["kind"], form: FormData): Result<TargetInput[]> {
+export function readNewJobs(
+  kind: Exclude<JobSource, "link">,
+  form: FormData,
+): Result<TargetInput[]> {
   const texts = kind === "title" ? readLines(form, "titles") : [form.get("posting")];
   const field = kind === "title" ? "titles" : "posting";
   if (texts.length === 0) return { ok: false, problems: { [field]: "REQUIRED" } };
@@ -35,6 +42,16 @@ export function readNewJobs(kind: TargetInput["kind"], form: FormData): Result<T
     inputs.push(result.data);
   }
   return { ok: true, value: inputs };
+}
+
+export function readJobLink(form: FormData): Result<string> {
+  const link = form.get("link");
+  if (typeof link !== "string" || link.trim() === "") {
+    return { ok: false, problems: { link: "REQUIRED" } };
+  }
+  const result = Link.safeParse(link.trim());
+  if (result.success) return { ok: true, value: result.data };
+  return { ok: false, problems: { link: problemOf(result.error) } };
 }
 
 export function readJobEdit(form: FormData): Result<TargetEdit> {

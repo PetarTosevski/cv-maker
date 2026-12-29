@@ -43,6 +43,10 @@ export const TargetErrors = {
   TARGET_LIMIT: "Too many positions were read today.",
   TARGET_FAILED: "Reading the position failed.",
   NOT_A_JOB: "No job was found in the text.",
+  LINK_INVALID: "That is not a link to a web page.",
+  LINK_NOT_ALLOWED: "That site doesn't allow its pages to be read by a program.",
+  LINK_NOT_READABLE: "No posting could be read from that page.",
+  LINK_LIMIT: "Too many links were opened today.",
 } as const satisfies Record<string, string>;
 
 export const TailorErrors = {

@@ -1,25 +1,33 @@
 "use client";
 
 import { api } from "@cv/backend/api";
-import type { TargetInput } from "@cv/protocol";
-import { useMutation } from "convex/react";
+import { useAction, useMutation } from "convex/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type SubmitEvent } from "react";
 import { Annotated, Note } from "@/components/Annotated";
 import { ErrorMessage } from "@/components/ErrorMessage";
 import { SubmitButton } from "@/components/SubmitButton";
-import { TextArea } from "@/components/TextField";
-import { readNewJobs, readSettings, type JobProblem } from "@/lib/jobs/read-form";
+import { TextArea, TextField } from "@/components/TextField";
+import {
+  readJobLink,
+  readNewJobs,
+  readSettings,
+  type JobProblem,
+  type JobSource,
+} from "@/lib/jobs/read-form";
 import { useSave } from "@/lib/use-save";
 import { SettingsFields } from "./SettingsFields";
 
-/** Adds one posting, or several job titles at once. Stays open for the next one. */
+const FIELD = { posting: "posting", link: "link", title: "titles" } as const;
+
+/** Adds one posting, pasted or from a link, or several job titles at once. Stays open for the next one. */
 export function AddJobsForm() {
   const t = useTranslations("Jobs");
   const tProblem = useTranslations("Problem");
   const locale = useLocale();
   const add = useMutation(api.targets.add);
-  const [kind, setKind] = useState<TargetInput["kind"]>("posting");
+  const addLink = useAction(api.postingLink.add);
+  const [kind, setKind] = useState<JobSource>("posting");
   const [problem, setProblem] = useState<JobProblem>();
   // One id until the jobs are added, so a double click adds them once.
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
@@ -29,16 +37,18 @@ export function AddJobsForm() {
     event.preventDefault();
     const form = event.currentTarget;
     const data = new FormData(form);
-    const result = readNewJobs(kind, data);
-    setProblem(result.ok ? undefined : (result.problems.titles ?? result.problems.posting));
-    const field = form.elements.namedItem(kind === "title" ? "titles" : "posting");
-    if (!(field instanceof HTMLTextAreaElement)) return;
+    const result = kind === "link" ? readJobLink(data) : readNewJobs(kind, data);
+    setProblem(result.ok ? undefined : result.problems[FIELD[kind]]);
+    const field = form.elements.namedItem(FIELD[kind]);
+    if (!(field instanceof HTMLTextAreaElement || field instanceof HTMLInputElement)) return;
     if (!result.ok) {
       field.focus();
       return;
     }
     await save(async () => {
-      await add({ requestId, ...readSettings(data), inputs: result.value });
+      const common = { requestId, ...readSettings(data) };
+      if (typeof result.value === "string") await addLink({ ...common, link: result.value });
+      else await add({ ...common, inputs: result.value });
       // Country and language stay: the next job is often for the same place.
       field.value = "";
     });
@@ -63,7 +73,7 @@ export function AddJobsForm() {
         <fieldset className="mt-3">
           <legend className="font-semibold">{t("kind")}</legend>
           <div className="flex flex-wrap gap-x-6">
-            {(["posting", "title"] as const).map((option) => (
+            {(["posting", "link", "title"] as const).map((option) => (
               <label key={option} className="flex min-h-11 items-center gap-2">
                 <input
                   type="radio"
@@ -76,7 +86,7 @@ export function AddJobsForm() {
                   }}
                   className="size-6 accent-pencil"
                 />
-                {t(option === "posting" ? "posting" : "titles")}
+                {t(FIELD[option])}
               </label>
             ))}
           </div>
@@ -89,6 +99,17 @@ export function AddJobsForm() {
             problem={problem && tProblem(problem)}
             name="posting"
             rows={8}
+          />
+        ) : kind === "link" ? (
+          <TextField
+            key="link"
+            label={t("linkLabel")}
+            hint={t("linkHint")}
+            problem={problem && tProblem(problem)}
+            name="link"
+            type="url"
+            inputMode="url"
+            autoComplete="off"
           />
         ) : (
           <TextArea
@@ -105,7 +126,9 @@ export function AddJobsForm() {
           cvLanguage={locale === "mk" ? "mk" : "en"}
         />
         <ErrorMessage text={error && tProblem(error)} />
-        <SubmitButton busy={busy}>{busy ? t("adding") : t("submit")}</SubmitButton>
+        <SubmitButton busy={busy}>
+          {busy ? t(kind === "link" ? "opening" : "adding") : t("submit")}
+        </SubmitButton>
       </form>
     </Annotated>
   );

@@ -10,7 +10,10 @@ import { makeTest, signedInAs, type TestBackend } from "./setup";
 
 // The scheduled reader stays scheduled; each test finishes the reading itself.
 beforeEach(() => void vi.useFakeTimers());
-afterEach(() => void vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+});
 
 const refusedWith = (code: string) => (e: unknown) => errorCode(e) === code;
 const uk = { country: "GB", cvLanguage: "en" } as const;
@@ -99,4 +102,63 @@ it("nobody can see, change or remove another user's position", async () => {
   await expect(bo.mutation(api.targets.edit, { id, ...uk, edit })).rejects.toSatisfy(notFound);
   await expect(bo.mutation(api.targets.retry, { id })).rejects.toSatisfy(notFound);
   await expect(bo.mutation(api.targets.remove, { id })).rejects.toSatisfy(notFound);
+});
+
+/** Stands in for the web: every page holds the sample posting, or nothing. */
+function stubWeb(body = samplePosting) {
+  const paragraphs = body.split("\n").map((line) => `<p>${line}</p>`);
+  const page = `<html><body><main>${paragraphs.join("")}</main></body></html>`;
+  const send = vi.fn<typeof fetch>(() =>
+    Promise.resolve(new Response(page, { headers: { "content-type": "text/html" } })),
+  );
+  vi.stubGlobal("fetch", send);
+  return send;
+}
+const link = "https://jobs.example.com/roles/12";
+
+it("adds the posting found behind a link, once", async () => {
+  const send = stubWeb();
+  const { as } = await signedInAs(makeTest());
+  const args = { requestId: "r1", ...uk, link };
+  await as.action(api.postingLink.add, args);
+  await as.action(api.postingLink.add, args);
+  const rows = await as.query(api.targets.list, {});
+  expect(rows.map(({ label, link: from, state }) => [label, from, state.kind])).toEqual([
+    ["Digital Marketing Manager", link, "reading"],
+  ]);
+  expect(send.mock.calls[0]?.[0]).toBe(link);
+});
+
+it("never opens LinkedIn or an address inside a network", async () => {
+  const send = stubWeb();
+  const { as } = await signedInAs(makeTest());
+  for (const [address, code] of [
+    ["https://www.linkedin.com/jobs/view/4413558508", "LINK_NOT_ALLOWED"],
+    ["https://192.168.1.1/admin", "LINK_INVALID"],
+    ["http://jobs.example.com/roles/12", "LINK_INVALID"],
+  ] as const) {
+    await expect(
+      as.action(api.postingLink.add, { requestId: address, ...uk, link: address }),
+    ).rejects.toSatisfy(refusedWith(code));
+  }
+  expect(send).not.toHaveBeenCalled();
+  expect(await as.query(api.targets.list, {})).toEqual([]);
+});
+
+it("adds nothing when the page holds no posting", async () => {
+  stubWeb("Enable JavaScript to continue.");
+  const { as } = await signedInAs(makeTest());
+  await expect(as.action(api.postingLink.add, { requestId: "r1", ...uk, link })).rejects.toSatisfy(
+    refusedWith("LINK_NOT_READABLE"),
+  );
+  expect(await as.query(api.targets.list, {})).toEqual([]);
+});
+
+it("opens sixty links a day for one account", async () => {
+  const send = stubWeb("Enable JavaScript to continue.");
+  const { as } = await signedInAs(makeTest());
+  const add = (n: number) => as.action(api.postingLink.add, { requestId: `r${n}`, ...uk, link });
+  for (let n = 0; n < 60; n++) await add(n).catch(() => null);
+  await expect(add(60)).rejects.toSatisfy(refusedWith("LINK_LIMIT"));
+  expect(send).toHaveBeenCalledTimes(60);
 });

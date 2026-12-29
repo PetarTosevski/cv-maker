@@ -48,3 +48,34 @@ test("starts with Macedonia and a Macedonian CV in Macedonian", async ({ page })
   await expect(page.getByLabel("Земја во која аплицирате")).toHaveValue("MK");
   await expect(page.getByLabel("Јазик на CV")).toHaveValue("mk");
 });
+
+test("adds a job from a link, and says what to do when the page can't be read", async ({
+  page,
+}) => {
+  await signInAsNewUser(page);
+  await page.goto("/en/jobs");
+  await page.getByRole("radio", { name: "A link to the posting" }).check();
+  const link = page.getByRole("textbox", { name: "Link to the posting" });
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(link).toHaveAccessibleDescription("Fill this in.");
+
+  await link.fill("https://www.linkedin.com/jobs/view/4413558508");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(page.getByText("LinkedIn doesn't allow programs to read its pages.")).toBeVisible();
+  await expect(link).toHaveValue("https://www.linkedin.com/jobs/view/4413558508");
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+
+  await link.fill("https://unreadable.example.com/jobs/1");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(page.getByText("We couldn't read a posting from that page.")).toBeVisible();
+
+  await link.fill("https://careers.example.com/jobs/1");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Digital Marketing Manager" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Open the ad (new tab)" })).toHaveAttribute(
+    "href",
+    "https://careers.example.com/jobs/1",
+  );
+  await expect(link).toHaveValue("");
+});

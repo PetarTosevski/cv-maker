@@ -11,6 +11,7 @@ packages/core/       CV rules and ports; no framework, database or AI imports
 packages/ai-claude/  reads CVs with the Claude API
 packages/cv-import/  gets the text out of PDF and Word files
 packages/jobs-adzuna/ finds jobs with the Adzuna API
+packages/posting-link/ takes a job posting from the web page it is on
 packages/cv-render/  makes the PDF and Word files from one CV document
 packages/backend/    Convex: data and server functions
 apps/web/            Next.js app in English and Macedonian

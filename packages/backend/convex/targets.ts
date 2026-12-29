@@ -29,9 +29,14 @@ const STUCK_AFTER = 10 * MINUTE;
 const limiter = new RateLimiter(components.rateLimiter, {
   targetPerUser: { kind: "fixed window", rate: 40, period: DAY },
   targetOverall: { kind: "fixed window", rate: 600, period: DAY },
+  /** Opening a page costs nothing, but nobody needs this many. */
+  linkPerUser: { kind: "fixed window", rate: 60, period: DAY },
 });
 
-const settings = { country: zodToConvex(TargetCountry), cvLanguage: zodToConvex(CvLanguage) };
+export const settings = {
+  country: zodToConvex(TargetCountry),
+  cvLanguage: zodToConvex(CvLanguage),
+};
 const result = v.union(
   v.object({ kind: v.literal("failed"), code: v.string() }),
   v.object({ kind: v.literal("ready"), brief: zodToConvex(TargetBrief) }),
@@ -76,36 +81,87 @@ export const add = userMutation({
     link: v.optional(v.string()),
   },
   returns: v.null(),
-  handler: async (ctx, { requestId, country, cvLanguage, inputs, link }) => {
-    if (link !== undefined && !Link.safeParse(link).success) throw backendError("TARGET_INVALID");
-    const parsed = inputs.map((input) => TargetInput.safeParse(input));
-    if (parsed.length === 0 || parsed.length > MAX_AT_ONCE) throw backendError("TARGET_INVALID");
-    const rows = await ctx.db
-      .query("targets")
-      .withIndex("by_owner", (q) => q.eq("ownerId", ctx.userId))
-      .take(MAX_TARGETS);
-    const isNew = !rows.some((row) => row.requestId.startsWith(`${requestId}:`));
-    if (!isNew) return null;
-    if (rows.length + parsed.length > MAX_TARGETS) throw backendError("TARGETS_FULL");
-    await payFor(ctx, parsed.length);
-    for (const [index, input] of parsed.entries()) {
-      if (!input.success) throw backendError("TARGET_INVALID");
-      const id = await ctx.db.insert("targets", {
-        ownerId: ctx.userId,
-        schemaVersion: 1,
-        requestId: `${requestId}:${index}`,
-        country,
-        cvLanguage,
-        input: input.data,
-        ...(link !== undefined && { link }),
-        attempt: 1,
-        state: { kind: "reading" },
-      });
-      await startReading(ctx, id, 1);
-    }
+  handler: async (ctx, args) => {
+    await addAll(ctx, ctx.userId, args);
     return null;
   },
 });
+
+/** Whether this account may have a page opened for it now, and by what. */
+export const openLink = internalMutation({
+  args: { userId: v.id("users") },
+  returns: v.object({ scripted: v.boolean() }),
+  handler: async (ctx, { userId }) => {
+    const user = await ctx.db.get("users", userId);
+    if (user === null) throw backendError("NOT_SIGNED_IN");
+    if (!(await hasNoLimits(ctx, userId))) {
+      const allowed = await limiter.limit(ctx, "linkPerUser", { key: userId });
+      if (!allowed.ok) throw backendError("LINK_LIMIT");
+    }
+    return { scripted: getsScriptedAnswers(user.email) };
+  },
+});
+
+/** Adds the posting that was found behind a link. */
+export const addFound = internalMutation({
+  args: {
+    userId: v.id("users"),
+    requestId: v.string(),
+    ...settings,
+    text: v.string(),
+    link: v.string(),
+  },
+  returns: v.null(),
+  handler: async (ctx, { userId, text, ...rest }) => {
+    await addAll(ctx, userId, { ...rest, inputs: [{ kind: "posting", text }] });
+    return null;
+  },
+});
+
+async function addAll(
+  ctx: MutationCtx,
+  userId: Id<"users">,
+  {
+    requestId,
+    country,
+    cvLanguage,
+    inputs,
+    link,
+  }: {
+    requestId: string;
+    country: TargetCountry;
+    cvLanguage: CvLanguage;
+    inputs: TargetInput[];
+    link?: string | undefined;
+  },
+): Promise<void> {
+  if (link !== undefined && !Link.safeParse(link).success) throw backendError("TARGET_INVALID");
+  const parsed = inputs.map((input) => TargetInput.safeParse(input));
+  if (parsed.length === 0 || parsed.length > MAX_AT_ONCE) throw backendError("TARGET_INVALID");
+  const rows = await ctx.db
+    .query("targets")
+    .withIndex("by_owner", (q) => q.eq("ownerId", userId))
+    .take(MAX_TARGETS);
+  const isNew = !rows.some((row) => row.requestId.startsWith(`${requestId}:`));
+  if (!isNew) return;
+  if (rows.length + parsed.length > MAX_TARGETS) throw backendError("TARGETS_FULL");
+  await payFor(ctx, userId, parsed.length);
+  for (const [index, input] of parsed.entries()) {
+    if (!input.success) throw backendError("TARGET_INVALID");
+    const id = await ctx.db.insert("targets", {
+      ownerId: userId,
+      schemaVersion: 1,
+      requestId: `${requestId}:${index}`,
+      country,
+      cvLanguage,
+      input: input.data,
+      ...(link !== undefined && { link }),
+      attempt: 1,
+      state: { kind: "reading" },
+    });
+    await startReading(ctx, id, 1);
+  }
+}
 
 /** Reads a position again after a failure. */
 export const retry = userMutation({
@@ -114,7 +170,7 @@ export const retry = userMutation({
   handler: async (ctx, { id }) => {
     const row = await ownTarget(ctx, id);
     if (row.state.kind !== "failed") return null;
-    await payFor(ctx, 1);
+    await payFor(ctx, ctx.userId, 1);
     const attempt = row.attempt + 1;
     await ctx.db.patch("targets", id, { attempt, state: { kind: "reading" } });
     await startReading(ctx, id, attempt);
@@ -194,9 +250,9 @@ async function startReading(
   await ctx.scheduler.runAfter(STUCK_AFTER, internal.targets.finish, stuck);
 }
 
-async function payFor(ctx: MutationCtx & { userId: Id<"users"> }, count: number): Promise<void> {
-  if (await hasNoLimits(ctx, ctx.userId)) return;
-  const perUser = await limiter.limit(ctx, "targetPerUser", { key: ctx.userId, count });
+async function payFor(ctx: MutationCtx, userId: Id<"users">, count: number): Promise<void> {
+  if (await hasNoLimits(ctx, userId)) return;
+  const perUser = await limiter.limit(ctx, "targetPerUser", { key: userId, count });
   if (!perUser.ok) throw backendError("TARGET_LIMIT");
   const overall = await limiter.limit(ctx, "targetOverall", { count });
   if (!overall.ok) throw backendError("AI_NOT_AVAILABLE");
