@@ -58,13 +58,20 @@ export function checkWording(
       : { text: written, status: "check", added: extra };
   };
 
-  // The profile's own description is too long to print, so a line that says more
-  // than it, or has a number of its own, is left out instead of being put right.
+  // The profile's own description is too long to print, so there are no words
+  // of the user's to fall back on: a line with a number of its own is left out.
+  // One that may say more is for the user to decide, like any other line.
   const contexts = new Map<string, { context: WordedText }>();
   for (const { id, context, written } of contextsIn(draft, task)) {
-    if (added.has(contextId(id)) || newNumbers(written, [context]).length > 0) continue;
+    if (newNumbers(written, [context]).length > 0) continue;
+    const extra = added.get(contextId(id));
     const status = plain(written) === plain(context) ? "original" : "reworded";
-    contexts.set(id, { context: { text: written, status } });
+    contexts.set(id, {
+      context:
+        extra === undefined
+          ? { text: written, status }
+          : { text: written, status: "check", added: extra },
+    });
   }
   const headings = headingsIn(task).map(({ id, heading, fixed }): WordedHeading => {
     const { title, place, location } = heading;

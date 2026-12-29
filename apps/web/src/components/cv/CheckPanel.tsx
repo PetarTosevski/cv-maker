@@ -75,9 +75,14 @@ function Check({ cvId, part }: { cvId: Id<"tailoredCvs">; part: WordedPart }) {
   const [editing, setEditing] = useState(false);
   const reword = useReword(cvId, part, () => setEditing(false));
   const { busy, error, change } = reword;
-  const { own } = part;
+  const { own, removes } = part;
   const { text, added } = part.worded;
   const found = splitPhrase(text, added);
+  const removeHint = !removes
+    ? ("originalHint" as const)
+    : part.part.kind === "summary"
+      ? ("removeHint" as const)
+      : ("removeLineHint" as const);
 
   return (
     <>
@@ -109,10 +114,10 @@ function Check({ cvId, part }: { cvId: Id<"tailoredCvs">; part: WordedPart }) {
               busy={busy}
               onChoose={() => change({ kind: "confirm" })}
             />
-            {(own !== undefined || part.part.kind === "summary") && (
+            {(own !== undefined || removes) && (
               <Answer
-                title={own === undefined ? t("removeSummary") : t("original")}
-                hint={own === undefined ? t("removeHint") : t("originalHint")}
+                title={removes ? t("removeSummary") : t("original")}
+                hint={t(removeHint)}
                 busy={busy}
                 onChoose={() => change({ kind: "original" })}
               />

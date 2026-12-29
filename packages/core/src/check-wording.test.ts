@@ -115,7 +115,7 @@ it("counts the line under the user's name as a source for the summary", () => {
   expect(claim?.source.startsWith("Technical analyst\n")).toBe(true);
 });
 
-it("takes a short line about the employer, and leaves out one that says more", () => {
+it("takes a short line about the employer, asks about one that says more, and refuses a new number", () => {
   const described: Entry = {
     ...entry,
     details: {
@@ -137,7 +137,11 @@ it("takes a short line about the employer, and leaves out one that says more", (
     status: "reworded",
   });
   const flagged = [{ id: "e1:context", added: "largest" }];
-  expect(checkWording(faithful, withContext, flagged).headings[0]).not.toHaveProperty("context");
+  expect(checkWording(faithful, withContext, flagged).headings[0]?.context).toEqual({
+    text: "A bookshop with three shops",
+    status: "check",
+    added: "largest",
+  });
   const numbered = checkWording(line("A bookshop with 30 shops"), withContext, []);
   expect(numbered.headings[0]).not.toHaveProperty("context");
   expect(checkWording(faithful, task, []).headings[0]).not.toHaveProperty("context");

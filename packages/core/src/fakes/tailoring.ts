@@ -35,7 +35,8 @@ export class ScriptedCvMatcher implements CvMatcher {
 
 /**
  * Keeps the user's words, except that it turns "Planned" into the stronger
- * "Led". What an entry says about its employer or project becomes its line.
+ * "Led". What an entry says about its employer or project becomes its line,
+ * where "A small" turns into "A leading".
  */
 export class ScriptedCvWriter implements CvWriter {
   write({ entries, brief }: WritingTask): Promise<WritingDraft> {
@@ -43,7 +44,15 @@ export class ScriptedCvWriter implements CvWriter {
       summary: `Looking for work as ${brief.title}.`,
       headings: entries.flatMap(({ id, entry: { details } }) =>
         "context" in details && details.context !== undefined
-          ? [{ id, title: "", place: "", location: "", context: details.context }]
+          ? [
+              {
+                id,
+                title: "",
+                place: "",
+                location: "",
+                context: details.context.replace(/^A small/, "A leading"),
+              },
+            ]
           : [],
       ),
       statements: entries.flatMap(({ entry }) =>
@@ -53,13 +62,16 @@ export class ScriptedCvWriter implements CvWriter {
   }
 }
 
-/** Finds that "Led" was added. */
+/** Finds that "Led" or "leading" was added. */
 export class ScriptedClaimReviewer implements ClaimReviewer {
   review(claims: Claim[]) {
     return Promise.resolve(
-      claims
-        .filter(({ text, source }) => text.startsWith("Led") && !source.includes("Led"))
-        .map(({ id }) => ({ id, added: "Led" })),
+      claims.flatMap(({ id, text, source }) => {
+        const added = ["Led", "leading"].find(
+          (word) => text.startsWith(word === "Led" ? word : `A ${word}`) && !source.includes(word),
+        );
+        return added === undefined ? [] : [{ id, added }];
+      }),
     );
   }
 }

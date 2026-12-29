@@ -376,6 +376,13 @@
     "confirmHint": "Keep the line as it is",
     "originalHint": "Put back what you wrote",
     "removeHint": "Leave the introduction out",
+    "removeLineHint": "Leave this line out of the CV",
+    "noContext": {
+      "job": "This CV has no line saying who the employer or client is.",
+      "project": "This CV has no line saying what the project is."
+    },
+    "addContext": "Write one",
+    "addContextNamed": "Write a line about {name}",
     "editHint": "Write this line another way",
     "jobTitle": "What the job asks for",
     "notShown": "Not shown:",

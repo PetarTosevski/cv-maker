@@ -60,6 +60,66 @@ test("keeps what surrounds the work apart from it, and shows it the right way in
   await expect(cv.getByText("Marketer who likes numbers.")).toBeHidden();
 });
 
+test("asks about a doubtful line on the employer, and lets the user remove, write and change it", async ({
+  page,
+}) => {
+  test.slow();
+  await signInAsNewUser(page);
+  await page.getByRole("button", { name: "Add: Work experience" }).click();
+  await page.getByLabel("Job title").fill("Marketing Specialist");
+  await page.getByLabel("I still do this").check();
+  await page
+    .getByLabel("About the employer, client or project (optional)")
+    .fill("A small family company that makes ajvar.");
+  await page.getByLabel("What you did and achieved").fill("Reported in Google Analytics");
+  await page.getByRole("button", { name: "Save" }).click();
+  await expect(page.getByRole("region", { name: "Work experience" })).toContainText(
+    "Reported in Google Analytics",
+  );
+  await page.goto("/en/jobs");
+  await page.getByRole("textbox", { name: "Job posting" }).fill(samplePosting);
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await page.getByRole("link", { name: "Make CV for Digital Marketing Manager" }).click();
+  await page.getByRole("button", { name: "Make CV" }).click();
+
+  // The scripted writer made the company "leading", which the profile doesn't say.
+  const cv = page.getByRole("region", { name: "Your CV" });
+  await expect(cv.getByText("A leading family company that makes ajvar.")).toBeVisible();
+  const doubts = page.getByRole("region", { name: "Please check these" });
+  await expect(doubts.getByRole("heading", { name: "Is “leading” true?" })).toBeVisible();
+  await expect(
+    doubts.getByText("You wrote: “A small family company that makes ajvar.”"),
+  ).toBeVisible();
+  await expect(page.getByRole("button", { name: "Download PDF" })).toBeDisabled();
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+  await doubts.getByRole("button", { name: /^Remove/ }).click();
+  await expect(doubts).toBeHidden();
+  await expect(cv.getByText(/family company/)).toBeHidden();
+  await expect(page.getByRole("button", { name: "Download PDF" })).toBeEnabled();
+
+  // The reasons say that the line is missing, and take a new one.
+  await openPart(page, "Reasons");
+  const why = page.getByRole("region", { name: "What's in it and why" });
+  await why.getByRole("button", { name: /wording.*Marketing Specialist/ }).click();
+  await expect(
+    why.getByText("This CV has no line saying who the employer or client is."),
+  ).toBeVisible();
+  await why.getByRole("button", { name: "Write a line about Marketing Specialist" }).click();
+  await why.getByLabel("Line").fill("Makes ajvar for shops.");
+  await why.getByRole("button", { name: "Save" }).click();
+  await expect(cv.getByText("Makes ajvar for shops.")).toBeVisible();
+  await expect(why.getByText(/This CV has no line/)).toBeHidden();
+
+  await why.getByRole("button", { name: "Edit: Makes ajvar for shops." }).click();
+  await why.getByLabel("Line").fill("Family company that makes ajvar.");
+  await why.getByRole("button", { name: "Save" }).click();
+  await expect(cv.getByText("Family company that makes ajvar.")).toBeVisible();
+  await why.getByRole("button", { name: "Remove: Family company that makes ajvar." }).click();
+  await expect(cv.getByText(/family company/i)).toBeHidden();
+  await expect(why.getByText(/This CV has no line/)).toBeVisible();
+});
+
 test("keeps duties and personal qualities apart from what a job requires", async ({ page }) => {
   await signInAsNewUser(page);
   // A CV needs something to put in it.

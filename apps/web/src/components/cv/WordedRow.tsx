@@ -30,7 +30,7 @@ export function WordedRow({
   const [editing, setEditing] = useState(open);
   const reword = useReword(cvId, part, () => setEditing(false));
   const { busy, error, change } = reword;
-  const { own } = part;
+  const { own, removes } = part;
   const { text, status, added } = part.worded;
 
   const stronger = part.part.kind === "statement" && (
@@ -61,13 +61,13 @@ export function WordedRow({
         <TextButton aria-label={t("editNamed", { text })} onClick={() => setEditing(true)}>
           {tProfile("edit")}
         </TextButton>
-        {(own === undefined ? part.part.kind === "summary" : own !== text) && (
+        {(removes || (own !== undefined && own !== text)) && (
           <TextButton
-            aria-label={t(own === undefined ? "removeNamed" : "originalNamed", { text })}
+            aria-label={t(removes ? "removeNamed" : "originalNamed", { text })}
             disabled={busy}
             onClick={() => change({ kind: "original" })}
           >
-            {own === undefined ? t("removeSummary") : t("original")}
+            {removes ? t("removeSummary") : t("original")}
           </TextButton>
         )}
       </div>

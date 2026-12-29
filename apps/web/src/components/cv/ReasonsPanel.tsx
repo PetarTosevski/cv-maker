@@ -2,7 +2,7 @@
 
 import { api } from "@cv/backend/api";
 import type { Id } from "@cv/backend/data-model";
-import { headingOf } from "@cv/core";
+import { hasSetting, headingOf } from "@cv/core";
 import {
   Decision,
   type CvPlan,
@@ -19,6 +19,7 @@ import type { Selection } from "@/lib/cv/selection";
 import type { WordedPart } from "@cv/core";
 import { ENTRY_KINDS } from "@/lib/profile/entry-fields";
 import { useSave } from "@/lib/use-save";
+import { AddContext } from "./AddContext";
 import { Panel } from "./Panel";
 import { ReasonRow } from "./ReasonRow";
 import { useReason } from "./use-reason";
@@ -159,6 +160,13 @@ function DecidedRow({
       result={{ icon, label: t(label) }}
       folds={folds}
       parts={parts}
+      extra={
+        item.decision === "keep" &&
+        hasSetting(entry) &&
+        !parts.some(({ part }) => part.kind === "heading" && part.field === "context") && (
+          <AddContext cvId={cvId} row={item.entryId} name={title} entry={entry} />
+        )
+      }
       selected={selected}
       control={
         <select

@@ -95,10 +95,14 @@ async function work(t: TestBackend, as: User, targetId: Id<"targets">) {
   await t.mutation(internal.cvs.finish, { id, attempt, result });
 }
 
-async function readyCv(t: TestBackend) {
+async function readyCv(t: TestBackend, context?: string) {
   const { as } = await signedInAs(t);
+  const marketer = job("Marketer", "2021-01", null, [
+    "Ran digital marketing",
+    "Planned campaigns on Google",
+  ]);
   const drafts = [
-    job("Marketer", "2021-01", null, ["Ran digital marketing", "Planned campaigns on Google"]),
+    context === undefined ? marketer : { ...marketer, details: { ...marketer.details, context } },
     job("Dog walker", "2022-01", "2022-12", ["Planned walks"]),
   ];
   for (const [n, draft] of drafts.entries()) {
@@ -146,6 +150,39 @@ it("the user can settle a doubtful wording in three ways", async () => {
   expect(await now()).toEqual({ text: "Ran ads", status: "own" });
   await as.mutation(api.cvs.reword, { id, part, change: { kind: "original" } });
   expect(await now()).toEqual({ text: "Planned campaigns on Google", status: "original" });
+});
+
+it("asks about a doubtful line on the employer, and lets the user settle, remove or write it", async () => {
+  const { as, read } = await readyCv(makeTest(), "A small maker of ajvar");
+  const { id, cv } = await read();
+  const marketer = cv!.document.sections[0]!.items[0]!;
+  const part = { kind: "heading" as const, id: marketer.id, field: "context" as const };
+  const now = async () => {
+    const { cv: made } = await read();
+    const worded = made!.wording.headings.find((item) => item.id === marketer.id)?.context;
+    return { worded, printed: made!.document.sections[0]!.items[0]!.context };
+  };
+  expect(await now()).toEqual({
+    worded: { text: "A leading maker of ajvar", status: "check", added: "leading" },
+    printed: "A leading maker of ajvar",
+  });
+  expect((await as.query(api.cvs.states, {}))[0]?.unsettled).toBe(2);
+
+  await as.mutation(api.cvs.reword, { id, part, change: { kind: "confirm" } });
+  expect((await now()).worded).toEqual({ text: "A leading maker of ajvar", status: "confirmed" });
+  expect((await as.query(api.cvs.states, {}))[0]?.unsettled).toBe(1);
+
+  // The profile's description is too long to print, so there is nothing to put back.
+  await as.mutation(api.cvs.reword, { id, part, change: { kind: "original" } });
+  expect(await now()).toEqual({ worded: undefined, printed: "" });
+  await as.mutation(api.cvs.reword, { id, part, change: { kind: "confirm" } });
+  expect((await now()).worded).toBeUndefined();
+
+  await as.mutation(api.cvs.reword, { id, part, change: { kind: "own", text: " Makes ajvar " } });
+  expect(await now()).toEqual({
+    worded: { text: "Makes ajvar", status: "own" },
+    printed: "Makes ajvar",
+  });
 });
 
 it("brings back a dropped job, wording only that, and can leave it out again at once", async () => {

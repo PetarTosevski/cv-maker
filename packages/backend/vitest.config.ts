@@ -6,6 +6,8 @@ export default defineProject({
     name: "backend",
     environment: "edge-runtime",
     include: ["tests/**/*.test.ts"],
+    // Each test starts its own backend, which takes seconds on a busy machine.
+    testTimeout: 30_000,
     server: { deps: { inline: ["convex-test"] } },
   },
 });

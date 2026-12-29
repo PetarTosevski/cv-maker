@@ -55,7 +55,10 @@ export function CvPreview({
           className={`min-h-[60em] bg-white p-[3.4em] font-cv leading-[1.43] text-black shadow-sheet ${large ? "text-[14px]" : "text-[min(14px,2.334cqw)]"}`}
         >
           {document.photo && <PreviewPhoto />}
-          {name !== "" && (
+          {name === "" ? (
+            // Without a name the sheet still needs its heading, for those who can't see it.
+            <h2 className="sr-only">{t("preview")}</h2>
+          ) : (
             <h2 className="text-[2em] leading-tight font-bold">
               <Text row="contact" part="contact.title" text={name} />
             </h2>
@@ -110,7 +113,11 @@ export function CvPreview({
                         <Text row={item.id} part={`${item.id}.place`} text={item.place} />
                       </p>
                     )}
-                    {item.context !== "" && <p>{item.context}</p>}
+                    {item.context !== "" && (
+                      <p>
+                        <Text row={item.id} part={`${item.id}.context`} text={item.context} opens />
+                      </p>
+                    )}
                     {item.statements.length > 0 && (
                       <ul className="mt-[0.15em] list-disc space-y-[0.15em] pl-[1.3em]">
                         {item.statements.map(({ id, text }) => (

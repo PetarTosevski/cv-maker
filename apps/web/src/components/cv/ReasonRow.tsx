@@ -2,7 +2,7 @@
 
 import type { Id } from "@cv/backend/data-model";
 import { useTranslations } from "next-intl";
-import { useId, useState, type ReactNode } from "react";
+import { Fragment, useId, useState, type ReactNode } from "react";
 import { Icon, type IconName } from "@/components/Icon";
 import { TextButton } from "@/components/TextButton";
 import type { Selection } from "@/lib/cv/selection";
@@ -18,6 +18,7 @@ export function ReasonRow({
   folds,
   control,
   parts,
+  extra,
   selected,
   children,
 }: {
@@ -29,6 +30,8 @@ export function ReasonRow({
   folds: boolean;
   control?: ReactNode;
   parts: WordedPart[];
+  /** Shown before the lines of an entry that could have a line about its setting and has none. */
+  extra?: ReactNode;
   selected: Selection | null;
   children?: ReactNode;
 }) {
@@ -39,6 +42,9 @@ export function ReasonRow({
   const [wording, setWording] = useState(picked);
   const action = t(wording ? "wordingHide" : "wordingShow");
   const showsAll = !folds || unfolded;
+  // After the name of the entry, before what was done there: where the CV prints it.
+  const lines = parts.findIndex(({ part }) => part.kind === "statement");
+  const firstLine = lines === -1 ? parts.length : lines;
   const icon = result && <Icon name={result.icon} className="text-pencil" />;
 
   return (
@@ -83,15 +89,18 @@ export function ReasonRow({
           )}
           <ul id={id} hidden={!wording} className="divide-y divide-rule-soft">
             {wording &&
-              parts.map((part) => (
-                <WordedRow
-                  key={part.key}
-                  cvId={cvId}
-                  row={row}
-                  part={part}
-                  open={picked && selected.part === part.key}
-                />
+              parts.map((part, index) => (
+                <Fragment key={part.key}>
+                  {index === firstLine && extra}
+                  <WordedRow
+                    cvId={cvId}
+                    row={row}
+                    part={part}
+                    open={picked && selected.part === part.key}
+                  />
+                </Fragment>
               ))}
+            {wording && firstLine === parts.length && extra}
           </ul>
         </>
       )}

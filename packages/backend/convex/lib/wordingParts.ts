@@ -9,7 +9,12 @@ export const WordingPart = v.union(
   v.object({
     kind: v.literal("heading"),
     id: v.string(),
-    field: v.union(v.literal("title"), v.literal("place"), v.literal("location")),
+    field: v.union(
+      v.literal("title"),
+      v.literal("place"),
+      v.literal("location"),
+      v.literal("context"),
+    ),
   }),
 );
 type Part = Infer<typeof WordingPart>;
@@ -45,12 +50,40 @@ export function rewordPart(
       ),
     };
   }
-  const original = ownHeading(snapshot, part.id)?.[part.field];
+  if (part.field === "context") return rewordContext(wording, snapshot, part.id, change);
+  const { field } = part;
+  const original = ownHeading(snapshot, part.id)?.[field];
   return {
     ...wording,
     headings: wording.headings.map((item) => {
-      const now = item[part.field];
-      return item.id === part.id && now ? { ...item, [part.field]: apply(now, original) } : item;
+      const now = item[field];
+      return item.id === part.id && now ? { ...item, [field]: apply(now, original) } : item;
+    }),
+  };
+}
+
+/**
+ * The line about an employer, client or project. The profile's description is
+ * too long to print, so "the original" is no line at all, and the user can
+ * write one where there is none.
+ */
+function rewordContext(
+  wording: Wording,
+  { entries }: ProfileSnapshot,
+  id: string,
+  change: Change,
+): Wording {
+  const kind = entries.find((item) => item.id === id)?.entry.details.kind;
+  if (kind !== "job" && kind !== "project") return wording;
+  return {
+    ...wording,
+    headings: wording.headings.map((item) => {
+      if (item.id !== id) return item;
+      const { context, ...rest } = item;
+      if (change.kind === "original") return rest;
+      if (change.kind === "own")
+        return { ...rest, context: { text: change.text.trim(), status: "own" } };
+      return context ? { ...rest, context: { text: context.text, status: "confirmed" } } : item;
     }),
   };
 }
