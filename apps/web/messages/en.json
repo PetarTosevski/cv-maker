@@ -1,6 +1,6 @@
 {
   "App": {
-    "name": "CV Maker",
+    "name": "Six Seconds",
     "description": "Build a CV for each job you apply for.",
     "language": "Language",
     "signIn": "Sign in",
@@ -610,7 +610,7 @@
   "Privacy": {
     "title": "Privacy",
     "link": "How we handle your data",
-    "draft": "This is a draft. CV Maker isn't open to the public yet, and a lawyer still has to review this page.",
+    "draft": "This is a draft. Six Seconds isn't open to the public yet, and a lawyer still has to review this page.",
     "keepTitle": "What we keep",
     "keepAccount": "Your email address, to sign you in.",
     "keepProfile": "Your profile: contact details, work history, education, skills and your answers to our questions. If you add them, also your birth date and photo.",

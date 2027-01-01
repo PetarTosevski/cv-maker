@@ -11,13 +11,13 @@ export interface EmailContent {
 const LANGUAGES = [
   {
     lang: "mk",
-    enter: "Внесете го овој код во CV Maker за да се најавите:",
+    enter: "Внесете го овој код во Six Seconds за да се најавите:",
     note: (minutes: number) =>
       `Кодот важи ${minutes} минути. Ако не сте се обиделе да се најавите, игнорирајте ја поракава.`,
   },
   {
     lang: "en",
-    enter: "Enter this code in CV Maker to sign in:",
+    enter: "Enter this code in Six Seconds to sign in:",
     note: (minutes: number) =>
       `The code works for ${minutes} minutes. If you didn't try to sign in, ignore this email.`,
   },
@@ -25,7 +25,7 @@ const LANGUAGES = [
 
 export function codeEmail(code: string, minutes: number): EmailContent {
   return {
-    subject: `CV Maker: ${code}`,
+    subject: `Six Seconds: ${code}`,
     text: LANGUAGES.map((l) => `${l.enter} ${code}\n${l.note(minutes)}\n`).join("\n"),
     html: LANGUAGES.map(
       (l) =>

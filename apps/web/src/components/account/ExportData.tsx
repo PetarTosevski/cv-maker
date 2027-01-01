@@ -19,7 +19,7 @@ export function ExportData() {
     setBusy(true);
     setFailed(false);
     try {
-      saveFile({ blob: await exportData(convex), name: "cv-maker-data.json" });
+      saveFile({ blob: await exportData(convex), name: "six-seconds-data.json" });
     } catch (error) {
       console.error(error);
       setFailed(true);

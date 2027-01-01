@@ -1,4 +1,4 @@
-# CV Maker: architecture
+# Six Seconds: architecture
 
 Builds one tailored CV per target position from a single master profile, and
 explains every choice. Decisions and tasks live in beads (`bd list`).
@@ -74,3 +74,4 @@ Imports point one way: `protocol` <- `core` <- adapters <- hosts.
 | 2027-01-01 | Company names | The names of employers and clients are printed exactly as the profile has them, in every language: three Macedonian CVs from one profile had spelled one employer three ways. The writer is told so and code ignores what it gives for them. Job titles, schools and towns are still written in the CV's language (owner's decision) |
 | 2027-01-01 | Gaps and study | A job that matches nothing is left out only if other work that is shown covers its time. Study at the same time no longer counts: a reader would take those years for study alone. Such a job comes back as one line (owner's decision: work usually counts for more) |
 | 2027-01-01 | The person's name | May change its alphabet and nothing else. Code compares what the writer gives with the profile's name, word by word by first sound; if it is not the name, the name, the line under it and the town are printed as the user wrote them. Found on a real run, where the name and the line under it had changed places |
+| 2027-01-02 | Name and address | The app is called Six Seconds, after roughly how long a recruiter first looks at a CV, and lives at `sixseconds.dualityheart.com`, a subdomain of the owner's domain, which also sends the sign-in emails. The name stays in Latin letters in Macedonian. The repository, the packages and the Convex and Vercel projects keep the working name `cv-maker`; the first Vercel address keeps working |
