@@ -36,7 +36,6 @@ export interface WritingDraft {
     title: string;
     place: string;
     location: string;
-    client?: string;
     context?: string;
   }[];
   statements: { id: string; text: string }[];

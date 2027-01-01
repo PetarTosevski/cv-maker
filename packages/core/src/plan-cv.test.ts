@@ -171,19 +171,24 @@ describe("jobs", () => {
     expect(item("second")).toMatchObject({ decision: "drop", reason: { kind: "NO_MATCH" } });
   });
 
-  it("sees no gap when the user was studying, or before the first job shown", () => {
+  it("keeps one line of a job between two others even if the user was studying then", () => {
     const entries = [
       job("now", "2021-01", null, ["Sold"]),
-      job("summer", "2018-01", "2020-12"),
+      job("between", "2019-01", "2020-12", ["Walked dogs"]),
+      job("first", "2015-01", "2018-12", ["Counted stock"]),
       other("degree", {
         kind: "education",
         qualification: "BSc",
         institution: "UKIM",
         start: "2017",
-        end: "2020",
+        end: "2021",
       }),
     ];
-    expect(plan(entries, ["sales<now.0"]).item("summer").decision).toBe("drop");
+    const { item } = plan(entries, ["sales<now.0", "stock<first.0"]);
+    expect(item("between")).toMatchObject({ decision: "shorten", reason: { kind: "GAP" } });
+  });
+
+  it("sees no gap before the first job shown", () => {
     const early = [job("now", "2021-01", null, ["Sold"]), job("early", "2010", "2014")];
     expect(plan(early, ["sales<now.0"]).item("early").decision).toBe("drop");
   });

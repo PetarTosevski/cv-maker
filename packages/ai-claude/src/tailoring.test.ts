@@ -43,8 +43,8 @@ it("gives each wording back to what it belongs to", async () => {
   const claude = answering({
     summary: "",
     headings: [
-      { ref: "CONTACT", title: "Ana", place: "", location: "", client: "", context: "" },
-      { ref: "E1", title: "Buyer", place: "Acme", location: "", client: "", context: "A shop" },
+      { ref: "CONTACT", title: "Ana", place: "", location: "", context: "" },
+      { ref: "E1", title: "Buyer", place: "Acme", location: "", context: "A shop" },
     ],
     statements: [
       { ref: "S1", text: "Bought tea" },

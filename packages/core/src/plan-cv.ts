@@ -214,7 +214,9 @@ function closeGaps(sorted: Item[], items: Map<string, PlanItem>, now: string): v
     if (!isDroppedByRules(item) || period === null) continue;
     // Before the earliest job shown there is no gap, only a career that starts later.
     const earliest = Math.min(...periods(["job"]).map(({ start }) => start));
-    const months = longestUncovered(period, periods(["job", "education"]), earliest);
+    // Only other work covers it. Study at the same time does not: a reader
+    // would take the years for study alone, and work usually counts for more.
+    const months = longestUncovered(period, periods(["job"]), earliest);
     if (months >= WORRYING_GAP) {
       items.set(id, bringBack(item, entry, { kind: "GAP", months }, 0));
     }

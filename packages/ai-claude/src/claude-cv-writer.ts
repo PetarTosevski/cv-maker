@@ -23,7 +23,7 @@ Statements: write each one as a CV line in the CV's language.
 - Build each line as the style below says.
 - One sentence, under 25 words, plain and natural, as a native speaker would write it. No empty words such as "successfully" or "dynamic". If the source is already good, change little.
 
-Headings: for each entry and for the contact, give title, place and location in the CV's language, and client for an entry that has one. Translate job titles, degrees and names of skills and languages with their usual equivalents. Keep brand and product names, and titles of publications, as they are. Write names of people, companies and towns in the CV's alphabet. For the contact, title is the person's name, which only changes its alphabet, and place is the line under the name. Leave empty what the source doesn't have.
+Headings: for each entry and for the contact, give title, place and location in the CV's language. Translate job titles, degrees and names of skills and languages with their usual equivalents. Keep brand and product names, titles of publications, and the names of employers and clients exactly as they are written, in their own alphabet. Write names of people and towns in the CV's alphabet. For the contact, title is the person's name, which only changes its alphabet, and place is the line under the name. Leave empty what the source doesn't have.
 
 Context: an entry may have a context, which says who the employer or client is or what the project is. For such an entry, give one line of at most 20 words in the CV's language that tells a reader this, choosing what matters for the job. Use only what the context says, and keep it a description: never something the person did. Say whom the line is about. When the context is about a client, or about anyone other than the employer the entry names, the line begins with the CV's word for that ("Client:", "Clients:"), so that nobody reads it as a description of the employer. An entry that has a client is printed under that client's name, so its line describes the client and needs no such word in front. Don't name a company the context doesn't name. Leave it empty for entries without a context. An entry's tools are only there to help you understand it.
 
@@ -39,7 +39,6 @@ const Answer = z.object({
       title: z.string(),
       place: z.string(),
       location: z.string(),
-      client: z.string(),
       context: z.string(),
     }),
   ),

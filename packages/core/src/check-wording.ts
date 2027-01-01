@@ -22,11 +22,13 @@ export function claimsOf(draft: WritingDraft, task: WritingTask): Claim[] {
     if (isNew && newNumbers(text, [source]).length === 0) claims.push({ id, source, text });
   };
   if (task.summary) add(SUMMARY, allFacts(task), draft.summary);
-  for (const { id, heading, fixed } of headingsIn(task)) {
+  for (const { id, heading, fixed, ownNames } of headingsIn(task)) {
     const worded = draft.headings.find((item) => item.id === id);
     if (worded && !fixed && needsTranslation(heading, task.language)) {
       const names = ({ title, place, location, client }: Partial<Heading>) =>
-        [title, place, location, client].filter(Boolean).join(" | ");
+        [title, ...(ownNames ? [] : [place]), location, ...(ownNames ? [] : [client])]
+          .filter(Boolean)
+          .join(" | ");
       add(id, names(heading), names(worded));
     }
   }
@@ -74,7 +76,7 @@ export function checkWording(
           : { text: written, status: "check", added: extra },
     });
   }
-  const headings = headingsIn(task).map(({ id, heading, fixed }): WordedHeading => {
+  const headings = headingsIn(task).map(({ id, heading, fixed, ownNames }): WordedHeading => {
     const { title, place, location, client } = heading;
     const written =
       !fixed && needsTranslation(heading, task.language)
@@ -84,14 +86,16 @@ export function checkWording(
     // back is not the name, the lines may be mixed up, so none of them is used.
     const translated =
       id === CONTACT && written && !isSameName(title, written.title) ? undefined : written;
+    const company = (name: string | undefined) => (ownNames ? "" : (name ?? ""));
     return {
       id,
       title: worded(id, title, translated?.title ?? ""),
-      ...(place === undefined ? {} : { place: worded(id, place, translated?.place ?? "") }),
+      ...(place === undefined ? {} : { place: worded(id, place, company(translated?.place)) }),
       ...(location === undefined
         ? {}
         : { location: worded(id, location, translated?.location ?? "") }),
-      ...(client === undefined ? {} : { client: worded(id, client, translated?.client ?? "") }),
+      // A client is a company too, and the writer is not asked for its name.
+      ...(client === undefined ? {} : { client: worded(id, client, "") }),
       ...contexts.get(id),
     };
   });
@@ -127,6 +131,11 @@ interface NamedHeading {
   heading: Heading;
   /** Stays as it is in every language. */
   fixed: boolean;
+  /**
+   * The employer and the client stay as the profile has them: a company has one
+   * name, and a spelling made up for another alphabet is not it.
+   */
+  ownNames: boolean;
 }
 
 function headingsIn(task: WritingTask): NamedHeading[] {
@@ -136,19 +145,25 @@ function headingsIn(task: WritingTask): NamedHeading[] {
     // A publication is found by its title, so that is never translated. What
     // the user says about themselves has no heading of its own to translate.
     fixed: entry.details.kind === "publication" || entry.details.kind === "about",
+    ownNames: entry.details.kind === "job",
   }));
   if (task.contact === null) return entries;
   const { fullName, headline, location } = task.contact;
-  const contact = { id: CONTACT, heading: heading(fullName, headline, location), fixed: false };
+  const contact = {
+    id: CONTACT,
+    heading: heading(fullName, headline, location),
+    fixed: false,
+    ownNames: false,
+  };
   return [contact, ...entries];
 }
 
 /** Names already in the CV's alphabet stay exactly as the user has them. */
 function needsTranslation(
-  { title, place = "", location = "", client = "" }: Heading,
+  { title, place = "", location = "" }: Heading,
   language: CvLanguage,
 ): boolean {
-  const cyrillic = /\p{Script=Cyrillic}/u.test(title + place + location + client);
+  const cyrillic = /\p{Script=Cyrillic}/u.test(title + place + location);
   return language === "mk" ? !cyrillic : cyrillic;
 }
 

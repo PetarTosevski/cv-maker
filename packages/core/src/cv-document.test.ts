@@ -104,7 +104,8 @@ it("puts the CV together in its own language", () => {
           {
             id: "job",
             title: "Shop Assistant",
-            place: "Bukva",
+            // An employer keeps its own name in every language.
+            place: "Буква",
             context: "",
             dates: "03/2017 – 2019",
             statements: [{ id: "s1", text: "Trained two colleagues" }],
