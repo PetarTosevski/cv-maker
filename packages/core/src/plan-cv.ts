@@ -78,12 +78,16 @@ export function planCv(input: PlanInput): CvPlan {
     COUNTRY_RULES[input.country].maxPages(years),
     layout.maxPages ?? Infinity,
   );
-  const plan = fitPages(
+  const fitted = fitPages(
     sorted.flatMap(({ id }) => items.get(id) ?? []),
     entries,
     (statementId) => evidence.provesMust(statementId),
     maxPages,
   );
+  // Making room must not open a gap either: such a job keeps its heading.
+  const fit = new Map(fitted.map((item) => [item.entryId, item]));
+  closeGaps(sorted, fit, now);
+  const plan = sorted.flatMap(({ id }) => fit.get(id) ?? []);
   return { items: plan, ...evidence.missingFrom(plan), maxPages };
 }
 
@@ -211,15 +215,20 @@ function closeGaps(sorted: Item[], items: Map<string, PlanItem>, now: string): v
   for (const { id, entry } of sorted) {
     const item = items.get(id);
     const period = entry.details.kind === "job" ? periodOf(entry.details, now) : null;
-    if (!isDroppedByRules(item) || period === null) continue;
+    const noRoom = item?.decision === "drop" && item.reason.kind === "NO_ROOM";
+    if (item === undefined || !(isDroppedByRules(item) || noRoom) || period === null) continue;
     // Before the earliest job shown there is no gap, only a career that starts later.
     const earliest = Math.min(...periods(["job"]).map(({ start }) => start));
     // Only other work covers it. Study at the same time does not: a reader
     // would take the years for study alone, and work usually counts for more.
     const months = longestUncovered(period, periods(["job"]), earliest);
-    if (months >= WORRYING_GAP) {
-      items.set(id, bringBack(item, entry, { kind: "GAP", months }, 0));
-    }
+    if (months < WORRYING_GAP) continue;
+    const reason: Reason = { kind: "GAP", months };
+    // What was cut for room keeps the reasons its lines were left out for.
+    items.set(
+      id,
+      noRoom ? { ...item, decision: "shorten", reason } : bringBack(item, entry, reason, 0),
+    );
   }
 }
 

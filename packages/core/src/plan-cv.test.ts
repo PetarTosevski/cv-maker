@@ -251,6 +251,26 @@ describe("length", () => {
     expect(items.flatMap(({ leftOut }) => leftOut).some((l) => l.reason === "NO_ROOM")).toBe(true);
   });
 
+  it("keeps the heading of a job it has no room for, if leaving it out would open a gap", () => {
+    // Eighteen half years of work. The first job alone proves `stock`, so it
+    // stays, and room can only be made between it and the newest.
+    const halves = Array.from({ length: 18 }, (_, n) => {
+      const year = 2025 - Math.floor(n / 2);
+      const [start, end] = n % 2 === 0 ? ["07", "12"] : ["01", "06"];
+      return job(`h${n}`, `${year}-${start}`, `${year}-${end}`, ["Sold", long]);
+    });
+    const proofs = [...halves.map(({ id }) => `sales<${id}.0`), "stock<h17.1"];
+    const { item } = plan(halves, proofs, { country: "MK" });
+    expect(item("h17").decision).toBe("keep");
+    const cut = halves.map(({ id }) => item(id)).filter(({ reason }) => reason.kind === "GAP");
+    expect(cut.length).toBeGreaterThan(0);
+    for (const one of cut) {
+      expect(one).toMatchObject({ decision: "shorten", statementIds: [] });
+      expect(one.leftOut.map(({ reason }) => reason)).toContain("NO_ROOM");
+    }
+    expect(halves.some(({ id }) => item(id).decision === "drop")).toBe(false);
+  });
+
   it("allows one page in Macedonia for a short career and two for a long one", () => {
     expect(plan(entries, matches, { country: "MK" }).maxPages).toBe(1);
     const older = [...entries, job("old", "2010", "2014")];
