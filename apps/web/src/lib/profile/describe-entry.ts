@@ -20,7 +20,7 @@ export function describeEntry(
     case "job":
       return {
         name: details.title,
-        place: filled(details.employer, details.location),
+        place: filled(details.employer, details.client, details.location),
         dates: period(details, present),
       };
     case "education":

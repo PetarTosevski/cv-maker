@@ -13,7 +13,7 @@ function identity(details: EntryDetails): string {
     case "about":
       return parts();
     case "job":
-      return parts(details.title, details.employer, details.start?.slice(0, 4));
+      return parts(details.title, details.employer, details.client, details.start?.slice(0, 4));
     case "education":
       return parts(details.qualification, details.institution);
     case "project":

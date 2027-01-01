@@ -42,6 +42,11 @@ export const EntryDetails = z.discriminatedUnion("kind", [
       title: line(NAME),
       /** Absent for freelance and other work without one. */
       employer: line(NAME).optional(),
+      /**
+       * Whom the work was for, when the employer placed the user with a client.
+       * Work for several clients of one employer is one job for each.
+       */
+      client: line(NAME).optional(),
       location: line(NAME).optional(),
       ...period,
       ...setting,

@@ -108,6 +108,7 @@ it("puts the CV together in its own language", () => {
             context: "",
             dates: "03/2017 – 2019",
             statements: [{ id: "s1", text: "Trained two colleagues" }],
+            parts: [],
           },
         ],
       },
@@ -123,6 +124,7 @@ it("puts the CV together in its own language", () => {
             context: "",
             dates: "",
             statements: [],
+            parts: [],
           },
         ],
       },
@@ -273,4 +275,92 @@ it("never prints what the user says about themselves", () => {
   const document = buildCv({ ...parts, plan, snapshot: snapshot2 });
   expect(JSON.stringify(document)).not.toContain("Likes numbers");
   expect(document.sections.map(({ kind }) => kind)).not.toContain("about");
+});
+
+it("prints work for several clients of one employer under that employer once", () => {
+  const at = (id: string, more: object, line: string) => ({
+    id,
+    entry: {
+      details: { kind: "job" as const, title: "Tester", employer: "Acme", ...more },
+      sources,
+      statements: [{ id: `${id}.1`, text: line, sources }],
+    },
+  });
+  const bank = at("bank", { client: "Nova Bank", start: "2021-02", end: "2022-06" }, "Tested");
+  const shop = at("shop", { client: "Shopko", start: "2022-07", current: true }, "Automated");
+  const own = at("own", { start: "2021-02", current: true }, "Led four testers");
+  const before = at("before", { client: "Old Post", start: "2019", end: "2020-12" }, "Checked");
+  const build = (entries: (typeof bank)[], dropped: string[] = []) => {
+    const items = entries.map(({ id }) => ({
+      ...item(id, [`${id}.1`]),
+      ...(dropped.includes(id) && { decision: "drop" as const, statementIds: [] }),
+    }));
+    return buildCv({
+      ...parts,
+      snapshot: { contact: null, entries },
+      plan: { ...plan, items },
+      wording: {
+        summary: null,
+        headings: [
+          {
+            id: "bank",
+            title: { text: "Tester", status: "original" },
+            client: { text: "Нова Банка", status: "reworded" },
+            context: { text: "A retail bank.", status: "reworded" },
+          },
+        ],
+        statements: [],
+      },
+    }).sections[0]?.items;
+  };
+
+  expect(build([bank, shop, own])).toEqual([
+    {
+      id: "own",
+      title: "Tester",
+      place: "Acme",
+      context: "",
+      dates: "02/2021 – present",
+      statements: [{ id: "own.1", text: "Led four testers" }],
+      parts: [
+        {
+          id: "shop",
+          title: "Shopko",
+          context: "",
+          dates: "07/2022 – present",
+          statements: [{ id: "shop.1", text: "Automated" }],
+        },
+        {
+          id: "bank",
+          title: "Нова Банка",
+          context: "A retail bank.",
+          dates: "02/2021 – 06/2022",
+          statements: [{ id: "bank.1", text: "Tested" }],
+        },
+      ],
+    },
+  ]);
+  // The employer's dates stay whole when a client is left out, and the first
+  // client shown lends the heading when nothing was for the employer itself.
+  expect(build([bank, shop], ["bank"])).toMatchObject([
+    { id: "shop", dates: "02/2021 – present", statements: [], parts: [{ id: "shop" }] },
+  ]);
+  expect(build([bank, shop], ["bank", "shop"])).toBeUndefined();
+  // One client for the whole time: its dates are the employer's, said once.
+  expect(build([shop])).toMatchObject([
+    { dates: "07/2022 – present", parts: [{ title: "Shopko", dates: "" }] },
+  ]);
+  // Another job title, or a long time away, is another heading.
+  const senior = {
+    ...shop,
+    entry: { ...shop.entry, details: { ...shop.entry.details, title: "Lead" } },
+  };
+  expect(build([bank, senior])?.map(({ title, parts: under }) => [title, under.length])).toEqual([
+    ["Lead", 1],
+    ["Tester", 1],
+  ]);
+  expect(build([shop, before])?.map(({ dates }) => dates)).toEqual([
+    "07/2022 – present",
+    "2019 – 12/2020",
+  ]);
 });

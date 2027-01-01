@@ -31,7 +31,14 @@ export interface WritingTask {
 export interface WritingDraft {
   summary: string;
   /** The contact details have the id `contact`. */
-  headings: { id: string; title: string; place: string; location: string; context?: string }[];
+  headings: {
+    id: string;
+    title: string;
+    place: string;
+    location: string;
+    client?: string;
+    context?: string;
+  }[];
   statements: { id: string; text: string }[];
 }
 

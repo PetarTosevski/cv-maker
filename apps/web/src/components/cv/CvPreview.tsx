@@ -1,6 +1,6 @@
 "use client";
 
-import type { CvDocument } from "@cv/core";
+import type { CvDocument, CvItem, CvPart } from "@cv/core";
 import { useTranslations } from "next-intl";
 import { createContext, useContext, type ReactNode } from "react";
 import type { Selection } from "@/lib/cv/selection";
@@ -113,20 +113,18 @@ export function CvPreview({
                         <Text row={item.id} part={`${item.id}.place`} text={item.place} />
                       </p>
                     )}
-                    {item.context !== "" && (
-                      <p>
-                        <Text row={item.id} part={`${item.id}.context`} text={item.context} opens />
-                      </p>
-                    )}
-                    {item.statements.length > 0 && (
-                      <ul className="mt-[0.15em] list-disc space-y-[0.15em] pl-[1.3em]">
-                        {item.statements.map(({ id, text }) => (
-                          <li key={id}>
-                            <Text row={item.id} part={id} text={text} opens />
-                          </li>
-                        ))}
-                      </ul>
-                    )}
+                    <Body block={item} />
+                    {item.parts.map((part) => (
+                      <div key={part.id} className="mt-[0.35em]">
+                        <div className="flex flex-wrap justify-between gap-x-[1em]">
+                          <h5 className="font-bold">
+                            <Text row={part.id} part={`${part.id}.client`} text={part.title} />
+                          </h5>
+                          <p>{part.dates}</p>
+                        </div>
+                        <Body block={part} />
+                      </div>
+                    ))}
                   </div>
                 ))
               )}
@@ -138,6 +136,28 @@ export function CvPreview({
         </section>
       </div>
     </MarksContext>
+  );
+}
+
+/** What stands under a heading: the line about the employer, client or project, then what was done. */
+function Body({ block: { id: row, context, statements } }: { block: CvItem | CvPart }) {
+  return (
+    <>
+      {context !== "" && (
+        <p>
+          <Text row={row} part={`${row}.context`} text={context} opens />
+        </p>
+      )}
+      {statements.length > 0 && (
+        <ul className="mt-[0.15em] list-disc space-y-[0.15em] pl-[1.3em]">
+          {statements.map(({ id, text }) => (
+            <li key={id}>
+              <Text row={row} part={id} text={text} opens />
+            </li>
+          ))}
+        </ul>
+      )}
+    </>
   );
 }
 

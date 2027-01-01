@@ -74,14 +74,14 @@ function unsettledIn(row: Doc<"tailoredCvs">): number {
   return parts.filter(({ worded }) => worded.status === "check").length;
 }
 
-const cvItem = v.object({
+const cvBody = {
   id: v.string(),
   title: v.string(),
-  place: v.string(),
   context: v.string(),
   dates: v.string(),
   statements: v.array(v.object({ id: v.string(), text: v.string() })),
-});
+};
+const cvItem = v.object({ ...cvBody, place: v.string(), parts: v.array(v.object(cvBody)) });
 
 /** The CV for one job, with what was decided and why. Null if there is none. */
 export const get = userQuery({

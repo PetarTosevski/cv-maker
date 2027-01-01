@@ -1,6 +1,9 @@
 /** Working life in whole months, for finding gaps. */
 import type { Entry } from "@cv/protocol";
 
+/** Months without work or study that a reader would ask about. */
+export const WORRYING_GAP = 6;
+
 export interface Period {
   /** Months since year 0; `end` is the first month after it. */
   start: number;

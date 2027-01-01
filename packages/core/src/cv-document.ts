@@ -1,14 +1,27 @@
 /** The finished CV as plain content. The preview and every export show this same document. */
-import type { Entry, EntryKind, WordedHeading } from "@cv/protocol";
+import type { Entry, EntryKind, ProfileSnapshot, WordedHeading } from "@cv/protocol";
 import { CONTACT } from "./check-wording.ts";
 import { COUNTRY_RULES } from "./country-rules.ts";
 import { CV_LABELS, type CvLabels } from "./cv-labels.ts";
 import { CV_LAYOUTS } from "./cv-layouts.ts";
+import { employments, spanOf } from "./employments.ts";
 import { compareEntries } from "./entry-order.ts";
 import { allowedExtras, writeDay } from "./extras.ts";
 import { headingOf } from "./heading.ts";
 import { linkLabel, shortLink } from "./link-label.ts";
 import type { CvParts } from "./writing-task.ts";
+
+/** The work for one client of an employer, under that employer's heading. */
+export interface CvPart {
+  id: string;
+  /** The client. */
+  title: string;
+  /** One line on who the client is. Empty if not known. */
+  context: string;
+  /** Empty when it lasted as long as the whole employment. */
+  dates: string;
+  statements: { id: string; text: string }[];
+}
 
 export interface CvItem {
   id: string;
@@ -19,6 +32,8 @@ export interface CvItem {
   context: string;
   dates: string;
   statements: { id: string; text: string }[];
+  /** A job done for clients of the employer: each client, newest first. */
+  parts: CvPart[];
 }
 
 export interface CvSection {
@@ -66,26 +81,71 @@ export function buildCv({
   const bornOn = (day: string) =>
     (contactAsList ? "" : `${labels.contact.birthDate}: `) + writeDay(day, language);
 
-  const itemOf = (id: string, entry: Entry): CvItem => {
-    const { title, place, location } = named(headings.get(id), headingOf(entry));
+  /** What an entry says under its heading. */
+  const bodyOf = (id: string, entry: Entry) => {
     const own = new Map(entry.statements.map((statement) => [statement.id, statement.text]));
     return {
-      id,
-      title: withLevel(title, entry.details, labels),
-      place: [place, location, linkOf(entry.details)].filter(Boolean).join(", "),
       // A shortened entry is one line, so it has no room to describe its setting.
       context: decided.get(id)?.decision === "keep" ? (headings.get(id)?.context?.text ?? "") : "",
-      dates: datesOf(entry.details, labels),
       statements: (decided.get(id)?.statementIds ?? []).flatMap((statementId) => {
         const text = texts.get(statementId) ?? own.get(statementId);
         return text === undefined ? [] : [{ id: statementId, text }];
       }),
     };
   };
+  const itemOf = ({ id, entry }: Listed): CvItem => {
+    const { title, place, location } = named(headings.get(id), headingOf(entry));
+    return {
+      id,
+      title: withLevel(title, entry.details, labels),
+      place: [place, location, linkOf(entry.details)].filter(Boolean).join(", "),
+      dates: datesOf(entry.details, labels),
+      ...bodyOf(id, entry),
+      parts: [],
+    };
+  };
 
-  const shown = snapshot.entries
-    .filter(({ id }) => (decided.get(id)?.decision ?? "drop") !== "drop")
-    .sort((a, b) => compareEntries(a.entry.details, b.entry.details));
+  const sorted = [...snapshot.entries].sort((a, b) =>
+    compareEntries(a.entry.details, b.entry.details),
+  );
+  const isShown = ({ id }: Listed) => (decided.get(id)?.decision ?? "drop") !== "drop";
+  const shown = sorted.filter(isShown);
+  /**
+   * The employer once, with its dates there from first to last, then each
+   * client. A client that is left out is still part of those dates: the user
+   * worked there all that time.
+   */
+  const jobs = employments(sorted).flatMap(({ members, forClients }): CvItem[] => {
+    const visible = members.filter(isShown);
+    const [first] = visible;
+    if (first === undefined) return [];
+    if (!forClients) return [itemOf(first)];
+    const clientOf = ({ entry: { details } }: Listed) =>
+      details.kind === "job" ? details.client : undefined;
+    // What was for no one client stands directly under the employer.
+    const general = visible.find((member) => clientOf(member) === undefined);
+    const dates = writePeriod(spanOf(members), labels);
+    return [
+      {
+        ...itemOf(general ?? first),
+        ...(general === undefined && { context: "", statements: [] }),
+        dates,
+        parts: visible.flatMap((member): CvPart[] => {
+          const client = clientOf(member);
+          if (client === undefined) return [];
+          const own = datesOf(member.entry.details, labels);
+          return [
+            {
+              id: member.id,
+              title: headings.get(member.id)?.client?.text ?? client,
+              dates: own === dates ? "" : own,
+              ...bodyOf(member.id, member.entry),
+            },
+          ];
+        }),
+      },
+    ];
+  });
   const { contact } = snapshot;
   const top =
     contact &&
@@ -112,14 +172,17 @@ export function buildCv({
     contactAsList,
     summary: wording?.summary ? { title: labels.summary, text: wording.summary.text } : null,
     sections: CV_LAYOUTS[layout].sections.flatMap((kind) => {
-      const items = shown
-        .filter(({ entry }) => entry.details.kind === kind)
-        .map(({ id, entry }) => itemOf(id, entry));
+      const items =
+        kind === "job"
+          ? jobs
+          : shown.filter(({ entry }) => entry.details.kind === kind).map(itemOf);
       const inline = INLINE.includes(kind);
       return items.length === 0 ? [] : [{ kind, title: labels.sections[kind], inline, items }];
     }),
   };
 }
+
+type Listed = ProfileSnapshot["entries"][number];
 
 function named(
   worded: WordedHeading | undefined,
@@ -147,7 +210,19 @@ function datesOf(details: Entry["details"], labels: CvLabels): string {
   if (details.kind === "certification" || details.kind === "publication") {
     return write(details.date) ?? "";
   }
-  if (!("start" in details)) return "";
-  const end = details.current ? labels.present : write(details.end);
-  return [write(details.start), end].filter(Boolean).join(" – ");
+  return "start" in details || "end" in details || "current" in details
+    ? writePeriod(details, labels)
+    : "";
+}
+
+function writePeriod(
+  {
+    start,
+    end,
+    current,
+  }: { start?: string | undefined; end?: string | undefined; current?: boolean | undefined },
+  labels: CvLabels,
+): string {
+  const write = (date: string | undefined) => date?.split("-").reverse().join("/");
+  return [write(start), current ? labels.present : write(end)].filter(Boolean).join(" – ");
 }

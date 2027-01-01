@@ -146,3 +146,34 @@ it("takes a short line about the employer, asks about one that says more, and re
   expect(numbered.headings[0]).not.toHaveProperty("context");
   expect(checkWording(faithful, task, []).headings[0]).not.toHaveProperty("context");
 });
+
+it("checks the name of a client like the name of an employer", () => {
+  const forClient: WritingTask = {
+    ...task,
+    entries: [
+      {
+        id: "e1",
+        entry: {
+          ...entry,
+          details: { kind: "job", title: "Продавач", employer: "Буква", client: "Нова Банка" },
+        },
+      },
+    ],
+  };
+  const [heading] = draft.headings;
+  const named = { ...draft, headings: [{ ...heading!, client: "Nova Bank" }] };
+  expect(claimsOf(named, forClient).find(({ id }) => id === "e1")).toEqual({
+    id: "e1",
+    source: "Продавач | Буква | Нова Банка",
+    text: "Shop Assistant | Bukva | Nova Bank",
+  });
+  expect(checkWording(named, forClient, []).headings[0]?.client).toEqual({
+    text: "Nova Bank",
+    status: "reworded",
+  });
+  // A writer that says nothing about the client leaves the profile's own name.
+  expect(checkWording(draft, forClient, []).headings[0]?.client).toEqual({
+    text: "Нова Банка",
+    status: "original",
+  });
+});

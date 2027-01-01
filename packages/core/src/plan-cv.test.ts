@@ -156,6 +156,21 @@ describe("jobs", () => {
     });
   });
 
+  it("sees no gap where a client is left out of an employment that is shown", () => {
+    const forClient = (id: string, start: string, end: string | null, lines: string[]) => {
+      const made = job(id, start, end, lines);
+      const details = { ...made.entry.details, title: "Tester", client: id };
+      return { id, entry: { ...made.entry, details } };
+    };
+    const entries = [
+      forClient("third", "2021-01", null, ["Sold"]),
+      forClient("second", "2019-01", "2020-12", ["Walked dogs"]),
+      forClient("first", "2015-01", "2018-12", ["Counted stock"]),
+    ];
+    const { item } = plan(entries, ["sales<third.0", "stock<first.0"]);
+    expect(item("second")).toMatchObject({ decision: "drop", reason: { kind: "NO_MATCH" } });
+  });
+
   it("sees no gap when the user was studying, or before the first job shown", () => {
     const entries = [
       job("now", "2021-01", null, ["Sold"]),

@@ -19,7 +19,8 @@ import { COUNTRY_RULES } from "./country-rules.ts";
 import { CV_LAYOUTS } from "./cv-layouts.ts";
 import { fitPages } from "./fit-pages.ts";
 import { compareEntries } from "./entry-order.ts";
-import { longestUncovered, month, periodOf, type Period } from "./timeline.ts";
+import { employments } from "./employments.ts";
+import { longestUncovered, month, periodOf, WORRYING_GAP, type Period } from "./timeline.ts";
 
 export interface PlanInput {
   entries: { id: string; entry: Entry }[];
@@ -35,7 +36,6 @@ export interface PlanInput {
 type Item = PlanInput["entries"][number];
 
 const OLD_AFTER = 10 * 12;
-const WORRYING_GAP = 6;
 /** The most statements, by what was decided. */
 const LIMIT = { proves: 5, partly: 3, repeated: 1, recent: 2 };
 /** An entry worth keeping shows at least this many, even if some support nothing. */
@@ -196,9 +196,16 @@ function keepLatestJob(sorted: Item[], items: Map<string, PlanItem>): void {
 /** Dropping a job must not make it look as if the user did nothing at the time. */
 function closeGaps(sorted: Item[], items: Map<string, PlanItem>, now: string): void {
   const isShown = ({ id }: Item) => items.get(id)?.decision !== "drop";
+  // Work for one client of an employer stands under that employer's whole time
+  // there, so it shows all of it, whichever of the other clients are left out.
+  const whole = new Map<string, Item[]>();
+  for (const { members } of employments(sorted)) {
+    for (const { id } of members) whole.set(id, members);
+  }
   const periods = (kinds: string[]): Period[] =>
     sorted
       .filter((item) => isShown(item) && kinds.includes(item.entry.details.kind))
+      .flatMap((item) => whole.get(item.id) ?? [item])
       .flatMap(({ entry }) => periodOf(entry.details, now) ?? []);
 
   for (const { id, entry } of sorted) {

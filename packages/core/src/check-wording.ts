@@ -22,11 +22,11 @@ export function claimsOf(draft: WritingDraft, task: WritingTask): Claim[] {
   };
   if (task.summary) add(SUMMARY, allFacts(task), draft.summary);
   for (const { id, heading, fixed } of headingsIn(task)) {
-    const { title, place, location } = heading;
     const worded = draft.headings.find((item) => item.id === id);
     if (worded && !fixed && needsTranslation(heading, task.language)) {
-      const source = [title, place, location].filter(Boolean).join(" | ");
-      add(id, source, [worded.title, worded.place, worded.location].filter(Boolean).join(" | "));
+      const names = ({ title, place, location, client }: Partial<Heading>) =>
+        [title, place, location, client].filter(Boolean).join(" | ");
+      add(id, names(heading), names(worded));
     }
   }
   for (const { id, context, written } of contextsIn(draft, task)) {
@@ -74,7 +74,7 @@ export function checkWording(
     });
   }
   const headings = headingsIn(task).map(({ id, heading, fixed }): WordedHeading => {
-    const { title, place, location } = heading;
+    const { title, place, location, client } = heading;
     const translated =
       !fixed && needsTranslation(heading, task.language)
         ? draft.headings.find((item) => item.id === id)
@@ -86,6 +86,7 @@ export function checkWording(
       ...(location === undefined
         ? {}
         : { location: worded(id, location, translated?.location ?? "") }),
+      ...(client === undefined ? {} : { client: worded(id, client, translated?.client ?? "") }),
       ...contexts.get(id),
     };
   });
@@ -139,10 +140,10 @@ function headingsIn(task: WritingTask): NamedHeading[] {
 
 /** Names already in the CV's alphabet stay exactly as the user has them. */
 function needsTranslation(
-  { title, place = "", location = "" }: Heading,
+  { title, place = "", location = "", client = "" }: Heading,
   language: CvLanguage,
 ): boolean {
-  const cyrillic = /\p{Script=Cyrillic}/u.test(title + place + location);
+  const cyrillic = /\p{Script=Cyrillic}/u.test(title + place + location + client);
   return language === "mk" ? !cyrillic : cyrillic;
 }
 
@@ -154,8 +155,8 @@ function allFacts(task: WritingTask): string {
     .map(({ entry }) => {
       const { details, statements } = entry;
       const dates = "start" in details ? [details.start, details.end] : [];
-      const { title, place, location } = headingOf(entry);
-      const facts = [title, place, location, ...dates].filter(Boolean).join(", ");
+      const { title, place, location, client } = headingOf(entry);
+      const facts = [title, place, client, location, ...dates].filter(Boolean).join(", ");
       return [facts, ...statements.map((statement) => `- ${factsOf(statement)}`)].join("\n");
     })
     .join("\n");

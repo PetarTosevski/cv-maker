@@ -13,6 +13,7 @@ export const WordingPart = v.union(
       v.literal("title"),
       v.literal("place"),
       v.literal("location"),
+      v.literal("client"),
       v.literal("context"),
     ),
   }),

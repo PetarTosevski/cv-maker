@@ -42,6 +42,15 @@ const macedonian: CvDocument = {
             statement("1", "Обучив двајца нови колеги и ги нарачував книгите за 9.500 ден."),
             statement("2", ALPHABET),
           ],
+          parts: [
+            {
+              id: "b",
+              title: "Нова Банка",
+              context: "Банка со 40 филијали.",
+              dates: "2020 – 2021",
+              statements: [statement("3", "Ги тестирав плаќањата")],
+            },
+          ],
         },
       ],
     },
@@ -56,6 +65,7 @@ const macedonian: CvDocument = {
         context: "",
         dates: "",
         statements: [],
+        parts: [],
       })),
     },
   ],
@@ -73,6 +83,10 @@ const inOrder = [
   "Клиент: најголемата книжарница во градот.",
   "Обучив двајца нови колеги",
   ALPHABET.slice(0, 31),
+  "Нова Банка",
+  "2020 – 2021",
+  "Банка со 40 филијали.",
+  "Ги тестирав плаќањата",
   "Вештини",
   "Excel, office files, ѓубре",
 ];
@@ -100,7 +114,11 @@ describe("PDF", () => {
 
   it("counts its pages", async () => {
     const [work] = macedonian.sections;
-    const items = Array.from({ length: 25 }, (_, n) => ({ ...work!.items[0]!, id: String(n) }));
+    const items = Array.from({ length: 25 }, (_, n) => ({
+      ...work!.items[0]!,
+      id: String(n),
+      parts: [],
+    }));
     const long = { ...macedonian, sections: [{ ...work!, items }] };
     const { pages } = await renderPdf(long, { fonts, language: "mk" });
     expect(pages).toBe(3);
@@ -198,6 +216,7 @@ describe("where a page ends", () => {
             statements: Array.from({ length: lines }, (_, n) =>
               statement(`s${n}`, `Served customers on day ${n + 1}`),
             ),
+            parts: [],
           },
         ],
       },
@@ -213,6 +232,7 @@ describe("where a page ends", () => {
             context: "A shop for original artworks.",
             dates: "2025",
             statements: [statement("p1", "Built the admin area"), statement("p2", "Took payments")],
+            parts: [],
           },
         ],
       },
@@ -220,7 +240,9 @@ describe("where a page ends", () => {
         kind: "skill",
         title: "Skills",
         inline: true,
-        items: [{ id: "x", title: "Excel", place: "", context: "", dates: "", statements: [] }],
+        items: [
+          { id: "x", title: "Excel", place: "", context: "", dates: "", statements: [], parts: [] },
+        ],
       },
     ],
   });

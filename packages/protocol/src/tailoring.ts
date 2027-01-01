@@ -120,6 +120,8 @@ export const WordedHeading = z.object({
   title: WordedText,
   place: WordedText.optional(),
   location: WordedText.optional(),
+  /** The client a job was done for, if the profile names one. */
+  client: WordedText.optional(),
   /** One short line on who the employer or client is, or what the project is. */
   context: WordedText.optional(),
 });

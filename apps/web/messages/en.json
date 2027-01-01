@@ -113,6 +113,8 @@
   "Field": {
     "title": "Job title",
     "employer": "Employer",
+    "client": "Client",
+    "clientHint": "Only if your employer placed you with a client. If you worked for several, add the job once for each client, with the same job title, employer and city, and that client's dates. A CV then shows the employer once, with each client under it.",
     "qualification": "Degree or qualification",
     "institution": "School or university",
     "location": "City and country",

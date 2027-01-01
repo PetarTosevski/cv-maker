@@ -21,6 +21,7 @@ export const sampleReading: CvReading = {
     {
       title: "Marketing Specialist",
       employer: "Vardar Foods",
+      client: "",
       location: "",
       start: "2021-03",
       end: "",
@@ -36,6 +37,7 @@ export const sampleReading: CvReading = {
     {
       title: "Shop Assistant",
       employer: "Bukva Bookshop",
+      client: "",
       location: "",
       start: "2017",
       end: "2019",

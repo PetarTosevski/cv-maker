@@ -35,6 +35,9 @@ export const CvReading = z.object({
     z.object({
       title: z.string(),
       employer: z.string(),
+      client: z
+        .string()
+        .describe("The client this part of the job was for, if the CV splits the job by client"),
       location: z.string(),
       ...Period,
       ...Setting,

@@ -27,7 +27,13 @@ export function EntryField({
       return (
         <TextField
           label={spec.required ? t(spec.name) : `${t(spec.name)} (${t("optional")})`}
-          hint={spec.type === "date" ? t("dateHint") : undefined}
+          hint={
+            spec.type === "date"
+              ? t("dateHint")
+              : spec.name === "client"
+                ? t("clientHint")
+                : undefined
+          }
           problem={problem && tProblem(problem)}
           name={spec.name}
           defaultValue={spec.type === "date" && text !== "" ? writeDate(text) : text}

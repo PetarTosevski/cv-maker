@@ -1,12 +1,16 @@
 /** The texts of a CV the user can settle or change, in the order they are read. */
 import type { Entry, ProfileSnapshot, WordedText, Wording } from "@cv/protocol";
-import type { CvDocument } from "./cv-document.ts";
+import type { CvDocument, CvItem, CvPart } from "./cv-document.ts";
 import { headingOf } from "./heading.ts";
 
 type Part =
   | { kind: "summary" }
   | { kind: "statement"; id: string }
-  | { kind: "heading"; id: string; field: "title" | "place" | "location" | "context" };
+  | {
+      kind: "heading";
+      id: string;
+      field: "title" | "place" | "location" | "client" | "context";
+    };
 
 export interface WordedPart {
   key: string;
@@ -47,37 +51,51 @@ export function wordedParts(
   const statements = new Map(wording.statements.map(({ id, worded }) => [id, worded]));
   const headings = new Map(wording.headings.map((heading) => [heading.id, heading]));
 
-  const addHeading = (id: string, own: Partial<Record<"title" | "place" | "location", string>>) => {
-    for (const field of ["title", "place", "location"] as const) {
+  type Name = "title" | "place" | "location" | "client";
+  const addHeading = (id: string, own: Partial<Record<Name, string>>, fields: readonly Name[]) => {
+    for (const field of fields) {
       const worded = headings.get(id)?.[field];
       if (!worded) continue;
       const part = { kind: "heading" as const, id, field };
       parts.push({ key: `${id}.${field}`, part, worded, own: own[field], removes: false });
     }
   };
+  const entryOf = (entryId: string) => snapshot.entries.find(({ id }) => id === entryId)?.entry;
+  /** What stands under a heading: the line about the setting, then what was done. */
+  const addBody = (entry: Entry, { id, context, statements: shown }: CvItem | CvPart) => {
+    // Only a line that is printed: a shortened entry has no room for it.
+    const line = headings.get(id)?.context;
+    if (line && context !== "") parts.push(contextPart(id, entry, line));
+    for (const statement of shown) {
+      const worded = statements.get(statement.id);
+      const own = entry.statements.find(({ id }) => id === statement.id)?.text;
+      if (worded) {
+        const part = { kind: "statement" as const, id: statement.id };
+        parts.push({ key: statement.id, part, worded, own, removes: false });
+      }
+    }
+  };
+  const PLACE = ["title", "place", "location"] as const;
 
   const { contact } = snapshot;
   if (contact) {
     const { fullName: title, headline: place, location } = contact;
-    addHeading("contact", { title, ...(place && { place }), ...(location && { location }) });
+    addHeading("contact", { title, ...(place && { place }), ...(location && { location }) }, PLACE);
   }
   if (wording.summary) {
     const part = { kind: "summary" as const };
     parts.push({ key: "summary", part, worded: wording.summary, own: undefined, removes: true });
   }
   for (const item of document.sections.flatMap((section) => section.items)) {
-    const entry = snapshot.entries.find(({ id }) => id === item.id)?.entry;
+    const entry = entryOf(item.id);
     if (!entry) continue;
-    addHeading(item.id, headingOf(entry));
-    // Only a line that is printed: a shortened entry has no room for it.
-    const context = headings.get(item.id)?.context;
-    if (context && item.context !== "") parts.push(contextPart(item.id, entry, context));
-    for (const { id } of item.statements) {
-      const worded = statements.get(id);
-      const own = entry.statements.find((statement) => statement.id === id)?.text;
-      if (worded) {
-        parts.push({ key: id, part: { kind: "statement", id }, worded, own, removes: false });
-      }
+    addHeading(item.id, headingOf(entry), PLACE);
+    addBody(entry, item);
+    for (const part of item.parts) {
+      const under = entryOf(part.id);
+      if (!under) continue;
+      addHeading(part.id, headingOf(under), ["client"]);
+      addBody(under, part);
     }
   }
   return parts;

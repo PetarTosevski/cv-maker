@@ -19,6 +19,7 @@ const styles = StyleSheet.create({
     borderBottom: "0.75pt solid #222222",
   },
   item: { marginBottom: 6 },
+  part: { marginTop: 3 },
   row: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
   title: { fontWeight: 700, flexShrink: 1 },
   dates: { color: "#444444", flexShrink: 0 },
@@ -111,22 +112,32 @@ function Section({ section: { title, inline, items } }: { section: CvSection }) 
   if (items.length === 0) return heading;
   // Flat on the page: blocks inside other blocks are not always moved on whole.
   return items.flatMap((item, index) => {
-    const [first, ...rest] = item.statements;
-    return [
-      <View key={item.id} wrap={false} style={rest.length === 0 ? styles.item : {}}>
-        {index === 0 && heading}
-        <View style={styles.row}>
-          <Text style={styles.title}>{item.title}</Text>
-          {item.dates !== "" && <Text style={styles.dates}>{item.dates}</Text>}
-        </View>
-        {item.place !== "" && <Text>{item.place}</Text>}
-        {item.context !== "" && <Text>{item.context}</Text>}
-        {first && <Bullet text={first.text} inBlock />}
-      </View>,
-      ...rest.map(({ id, text }, n) => (
-        <Bullet key={id} text={text} last={n === rest.length - 1} />
-      )),
-    ];
+    // The entry itself, then each client it was for: every one a block of its own.
+    const blocks = [item, ...item.parts];
+    return blocks.flatMap((block, at) => {
+      const [first, ...rest] = block.statements;
+      const isPart = at > 0;
+      const isLast = at === blocks.length - 1;
+      return [
+        <View
+          key={`${item.id}.${at}`}
+          wrap={false}
+          style={[isPart ? styles.part : {}, isLast && rest.length === 0 ? styles.item : {}]}
+        >
+          {index === 0 && !isPart && heading}
+          <View style={styles.row}>
+            <Text style={styles.title}>{block.title}</Text>
+            {block.dates !== "" && <Text style={styles.dates}>{block.dates}</Text>}
+          </View>
+          {!isPart && item.place !== "" && <Text>{item.place}</Text>}
+          {block.context !== "" && <Text>{block.context}</Text>}
+          {first && <Bullet text={first.text} inBlock />}
+        </View>,
+        ...rest.map(({ id, text }, n) => (
+          <Bullet key={id} text={text} last={isLast && n === rest.length - 1} />
+        )),
+      ];
+    });
   });
 }
 

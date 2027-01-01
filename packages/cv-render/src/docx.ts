@@ -1,5 +1,5 @@
 /** The CV as a Word file, with real headings and lists so it is easy to edit. */
-import type { CvDocument, CvItem } from "@cv/core";
+import type { CvDocument, CvItem, CvPart } from "@cv/core";
 import {
   AlignmentType,
   BorderStyle,
@@ -76,6 +76,10 @@ export function renderDocx(
             run: { font: FONT, size: 21, bold: true, color: "000000" },
             paragraph: { spacing: { before: 100 }, keepNext: true },
           },
+          heading3: {
+            run: { font: FONT, size: 21, bold: true, color: "000000" },
+            paragraph: { spacing: { before: 60 }, keepNext: true },
+          },
         },
       },
       numbering: {
@@ -117,10 +121,22 @@ function sectionTitle(text: string): Paragraph {
   });
 }
 
-function itemParagraphs({ title, place, context, dates, statements }: CvItem): Paragraph[] {
+/** The entry, then each client it was for under a smaller heading. */
+function itemParagraphs(item: CvItem): Paragraph[] {
+  return [
+    ...blockParagraphs(item, HeadingLevel.HEADING_2, item.place),
+    ...item.parts.flatMap((part) => blockParagraphs(part, HeadingLevel.HEADING_3, "")),
+  ];
+}
+
+function blockParagraphs(
+  { title, context, dates, statements }: CvItem | CvPart,
+  heading: typeof HeadingLevel.HEADING_2 | typeof HeadingLevel.HEADING_3,
+  place: string,
+): Paragraph[] {
   return [
     new Paragraph({
-      heading: HeadingLevel.HEADING_2,
+      heading,
       // The dates sit at the right edge with a tab: a table would confuse hiring systems.
       tabStops: [{ type: TabStopType.RIGHT, position: TEXT_WIDTH }],
       children: [

@@ -23,6 +23,7 @@ const check = (reading: Partial<CvReading>, text = sampleCvText) =>
 const job = {
   title: "Marketing Specialist",
   employer: "Vardar Foods",
+  client: "",
   location: "",
   start: "2021-03",
   end: "",
@@ -169,4 +170,49 @@ it("keeps what the person says about themselves, sentence by sentence", () => {
     "Comfortable with change.",
   ]);
   expect(leftOut).toContain("A natural leader.");
+});
+
+it("takes a job split by client as one job for each, and no client the CV doesn't name", () => {
+  const text = `Tester, Acme
+Nova Bank, 2021 - 2022
+- Tested payments
+Shopko, 2022 - 2023
+- Automated the checkout tests`;
+  const tester = { ...job, title: "Tester", employer: "Acme", current: false };
+  const forClient = (client: string, start: string, end: string, line: string) => ({
+    ...tester,
+    client,
+    start,
+    end,
+    statements: [line],
+  });
+  const { entries, leftOut } = check(
+    {
+      jobs: [
+        forClient("Nova Bank", "2021", "2022", "Tested payments"),
+        forClient("Shopko", "2022", "2023", "Automated the checkout tests"),
+        forClient("Big Telecom", "2023", "2023", "Tested payments"),
+      ],
+    },
+    text,
+  );
+  expect(entries.map(({ details }) => details)).toEqual([
+    {
+      kind: "job",
+      title: "Tester",
+      employer: "Acme",
+      client: "Nova Bank",
+      start: "2021",
+      end: "2022",
+    },
+    {
+      kind: "job",
+      title: "Tester",
+      employer: "Acme",
+      client: "Shopko",
+      start: "2022",
+      end: "2023",
+    },
+  ]);
+  expect(leftOut).toContain("Tester, Acme, Big Telecom");
 });

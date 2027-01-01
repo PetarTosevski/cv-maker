@@ -34,6 +34,7 @@ export const ENTRY_FORMS: Record<EntryKind, EntryFormSpec> = {
     fields: [
       { name: "title", type: "text", required: true },
       { name: "employer", type: "text" },
+      { name: "client", type: "text" },
       { name: "location", type: "text" },
       ...PERIOD,
       ...SETTING,

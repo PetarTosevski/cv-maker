@@ -100,17 +100,18 @@ export function checkReading(
     entries.push({ details: { kind: "about" }, sources: first.sources, statements: about });
 
   for (const job of reading.jobs) {
-    const { title, employer, location, statements } = job;
+    const { title, employer, client, location, statements } = job;
     add(
       {
         kind: "job",
         title: said(title),
         employer: said(employer),
+        client: said(client),
         location: said(location),
         ...period(job),
         ...setting(job),
       },
-      [title, employer],
+      [title, employer, client],
       statements,
     );
   }
