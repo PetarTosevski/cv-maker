@@ -7,6 +7,7 @@ import type { CvLanguage, WordedHeading, WordedText, Wording } from "@cv/protoco
 import { newNumbers } from "./numbers.ts";
 import { heading, headingOf, type Heading } from "./heading.ts";
 import { plain } from "./plain-text.ts";
+import { isSameName } from "./same-name.ts";
 import { factsOf } from "./statement-facts.ts";
 import type { Claim, WritingDraft, WritingTask } from "./wording-ports.ts";
 
@@ -75,10 +76,14 @@ export function checkWording(
   }
   const headings = headingsIn(task).map(({ id, heading, fixed }): WordedHeading => {
     const { title, place, location, client } = heading;
-    const translated =
+    const written =
       !fixed && needsTranslation(heading, task.language)
         ? draft.headings.find((item) => item.id === id)
         : undefined;
+    // A person's name may change its alphabet and nothing else. If what came
+    // back is not the name, the lines may be mixed up, so none of them is used.
+    const translated =
+      id === CONTACT && written && !isSameName(title, written.title) ? undefined : written;
     return {
       id,
       title: worded(id, title, translated?.title ?? ""),

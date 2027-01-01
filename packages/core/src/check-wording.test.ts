@@ -177,3 +177,20 @@ it("checks the name of a client like the name of an employer", () => {
     status: "original",
   });
 });
+
+it("prints the person's name as they wrote it unless what came back is that name", () => {
+  const contact = { fullName: "Елена Маркова", headline: "Продавач", location: "Скопје" };
+  const top = (title: string, place: string) => {
+    const headings = [{ id: "contact", title, place, location: "Skopje" }];
+    const [heading] = checkWording({ ...draft, headings }, { ...task, contact }, []).headings;
+    return [heading?.title.text, heading?.place?.text, heading?.location?.text];
+  };
+  expect(top("Elena Markova", "Shop Assistant")).toEqual([
+    "Elena Markova",
+    "Shop Assistant",
+    "Skopje",
+  ]);
+  // The name and the line under it changed places.
+  expect(top("Shop Assistant", "Elena Markova")).toEqual(["Елена Маркова", "Продавач", "Скопје"]);
+  expect(top("Elena Petrova", "Shop Assistant")).toEqual(["Елена Маркова", "Продавач", "Скопје"]);
+});
