@@ -1,20 +1,13 @@
 "use client";
 
-import type { FoundJob, JobSearchSource, TargetCountry } from "@cv/protocol";
+import type { FoundJob, TargetCountry } from "@cv/protocol";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/Button";
 import { Icon } from "@/components/Icon";
 import { LINK } from "@/components/TextButton";
+import { foundBy } from "@/lib/find/found-by";
 import { AddFoundJob } from "./AddFoundJob";
-
-/** What has to stand beside a job. TheirStack asks for nothing on a page for job seekers. */
-const SERVICE: Record<JobSearchSource, string | null> = {
-  adzuna: "Adzuna",
-  jooble: "Jooble",
-  kariera: "kariera.mk",
-  theirstack: null,
-};
 
 export function FoundJobItem({ job, country }: { job: FoundJob; country: TargetCountry }) {
   const t = useTranslations("Find");
@@ -29,7 +22,7 @@ export function FoundJobItem({ job, country }: { job: FoundJob; country: TargetC
     });
   const day = (date: string) =>
     format.dateTime(new Date(`${date}T12:00:00Z`), { dateStyle: "medium" });
-  const service = SERVICE[job.source];
+  const { service, href } = foundBy(job);
 
   return (
     <li className="border-t border-rule py-5">
@@ -67,16 +60,14 @@ export function FoundJobItem({ job, country }: { job: FoundJob; country: TargetC
           </Button>
         )}
         {/* Adzuna's terms ask for this on every ad, at least 116 by 23 pixels. */}
-        {service && (
-          <a
-            href={new URL("/", link).href}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex min-h-11 min-w-29 items-center text-ink-quiet underline underline-offset-4"
-          >
-            {t("by", { service })}
-          </a>
-        )}
+        <a
+          href={href}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-flex min-h-11 min-w-29 items-center text-ink-quiet underline underline-offset-4"
+        >
+          {t("by", { service })}
+        </a>
       </div>
       {step === "add" && (
         <AddFoundJob
