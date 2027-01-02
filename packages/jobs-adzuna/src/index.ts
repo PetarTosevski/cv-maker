@@ -1,1 +1,1 @@
-export { AdzunaJobBoard } from "./adzuna-job-board.ts";
+export { AdzunaJobBoard, coveredByAdzuna } from "./adzuna-job-board.ts";

@@ -1,4 +1,4 @@
-import { JobSearch, SearchCountry, type SearchPlace } from "@cv/protocol";
+import { JobSearch, TargetCountry, type SearchPlace } from "@cv/protocol";
 
 export interface Search {
   what: string;
@@ -13,7 +13,7 @@ export function readSearch(form: FormData): Search | null {
   const places = new Map<string, SearchPlace>();
   for (const [index, country] of form.getAll("country").entries()) {
     const where = text(cities[index]).slice(0, 100);
-    const place = { country: SearchCountry.parse(country), ...(where !== "" && { where }) };
+    const place = { country: TargetCountry.parse(country), ...(where !== "" && { where }) };
     places.set(`${place.country}|${where.toLowerCase()}`, place);
   }
   const what = JobSearch.shape.what.safeParse(text(form.get("what") ?? undefined));

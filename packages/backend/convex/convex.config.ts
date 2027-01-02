@@ -8,6 +8,9 @@ import { v } from "convex/values";
  *
  * - `AUTH_RESEND_KEY`, `MAIL_FROM`: send sign-in codes through Resend.
  * - `ADZUNA_APP_ID`, `ADZUNA_APP_KEY`: search for jobs.
+ * - `JOOBLE_KEYS`: the same with Jooble, which has a key for each country, as in
+ *   `RS:key,GR:key`. `THEIRSTACK_API_KEY`: the same with TheirStack. Without
+ *   them those services are left out (`lib/jobBoards.ts`).
  * - `ANTHROPIC_API_KEY`: reads CVs with Claude.
  * - `TEST_SIGN_IN_SECRET`: prints and stores codes instead of emailing them,
  *   honoured only on a local backend (`lib/testMode.ts`).
@@ -25,8 +28,10 @@ const app = defineApp({
     ADZUNA_APP_KEY: v.optional(v.string()),
     ANTHROPIC_API_KEY: v.optional(v.string()),
     AUTH_RESEND_KEY: v.optional(v.string()),
+    JOOBLE_KEYS: v.optional(v.string()),
     MAIL_FROM: v.optional(v.string()),
     TEST_SIGN_IN_SECRET: v.optional(v.string()),
+    THEIRSTACK_API_KEY: v.optional(v.string()),
     UNLIMITED_EMAILS: v.optional(v.string()),
   },
 });

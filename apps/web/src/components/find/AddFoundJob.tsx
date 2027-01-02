@@ -1,8 +1,8 @@
 "use client";
 
 import { api } from "@cv/backend/api";
-import type { FoundJob, SearchCountry, TargetInput } from "@cv/protocol";
-import { useMutation } from "convex/react";
+import type { FoundJob, JobSearchSource, TargetCountry, TargetInput } from "@cv/protocol";
+import { useAction, useMutation } from "convex/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type SubmitEvent } from "react";
 import { Button } from "@/components/Button";
@@ -11,9 +11,16 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { TextArea } from "@/components/TextField";
 import { SettingsFields } from "@/components/jobs/SettingsFields";
 import { readNewJobs, readSettings, type JobProblem } from "@/lib/jobs/read-form";
+import { saveErrorKey } from "@/lib/save-error";
 import { useSave } from "@/lib/use-save";
 
-/** Adds a found job with the text of its ad, which only the user can copy. */
+/** Services whose links lead straight to the ad. The others lead through a page of their own. */
+const READABLE: readonly JobSearchSource[] = ["kariera", "theirstack"];
+
+/**
+ * Adds a found job with its ad, read from the link where that works. Otherwise
+ * the user copies the text.
+ */
 export function AddFoundJob({
   job,
   country,
@@ -21,7 +28,7 @@ export function AddFoundJob({
   onCancel,
 }: {
   job: FoundJob;
-  country: SearchCountry;
+  country: TargetCountry;
   onAdded: () => void;
   onCancel: () => void;
 }) {
@@ -31,6 +38,8 @@ export function AddFoundJob({
   const locale = useLocale();
   const add = useMutation(api.targets.add);
   const { busy, error, save } = useSave(onAdded);
+  const addLink = useAction(api.postingLink.add);
+  const [paste, setPaste] = useState(!READABLE.includes(job.source));
   const [problem, setProblem] = useState<JobProblem>();
   const [requestId] = useState(() => crypto.randomUUID());
 
@@ -40,6 +49,18 @@ export function AddFoundJob({
   function submit(event: SubmitEvent<HTMLFormElement>) {
     event.preventDefault();
     const form = event.currentTarget;
+    if (!paste) {
+      void save(async () => {
+        try {
+          await addLink({ requestId, ...readSettings(new FormData(form)), link: job.link });
+        } catch (cause) {
+          const key = saveErrorKey(cause);
+          if (key === "LINK_NOT_READABLE" || key === "LINK_NOT_ALLOWED") setPaste(true);
+          throw cause;
+        }
+      });
+      return;
+    }
     const result = readNewJobs("posting", new FormData(form));
     setProblem(result.ok ? undefined : result.problems.posting);
     if (result.ok) void send(form, result.value);
@@ -52,14 +73,16 @@ export function AddFoundJob({
       aria-label={t("chooseNamed", { title: job.title })}
       className="max-w-2xl"
     >
-      <TextArea
-        label={t("pasteLabel")}
-        hint={t("pasteHint")}
-        problem={problem && tProblem(problem)}
-        name="posting"
-        rows={6}
-        autoFocus
-      />
+      {paste && (
+        <TextArea
+          label={t("pasteLabel")}
+          hint={t("pasteHint")}
+          problem={problem && tProblem(problem)}
+          name="posting"
+          rows={6}
+          autoFocus
+        />
+      )}
       <SettingsFields country={country} cvLanguage={locale === "mk" ? "mk" : "en"} />
       <ErrorMessage text={error && tProblem(error)} />
       <div className="flex flex-wrap gap-x-3">

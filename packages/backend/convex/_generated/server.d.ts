@@ -35,8 +35,10 @@ type Env = {
   readonly AI_DAILY_BUDGET_USD: string | undefined;
   readonly ANTHROPIC_API_KEY: string | undefined;
   readonly AUTH_RESEND_KEY: string | undefined;
+  readonly JOOBLE_KEYS: string | undefined;
   readonly MAIL_FROM: string | undefined;
   readonly TEST_SIGN_IN_SECRET: string | undefined;
+  readonly THEIRSTACK_API_KEY: string | undefined;
   readonly UNLIMITED_EMAILS: string | undefined;
 };
 

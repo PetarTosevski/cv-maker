@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { Annotated, Note } from "@/components/Annotated";
 import type { Search } from "@/lib/find/read-search";
+import { AddFromElsewhere } from "./AddFromElsewhere";
 import { PlaceResults } from "./PlaceResults";
 import { SearchForm } from "./SearchForm";
 
@@ -28,6 +29,7 @@ export function FindJobs() {
           place={place}
         />
       ))}
+      {search && <AddFromElsewhere key={search.number} country={search.places[0]?.country} />}
     </>
   );
 }

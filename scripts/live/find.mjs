@@ -1,5 +1,5 @@
-// Searches for jobs with the real Adzuna service and shows the first results.
-// Free, but it counts towards the service's limits, so nothing runs it by itself:
+// Searches for jobs with the real services and shows the first results.
+// Free, but it counts towards the services' limits, so nothing runs it by itself:
 //
 //   pnpm dev   (in another terminal)
 //   pnpm test:live:find
@@ -8,6 +8,7 @@ import { api, signIn } from "./sign-in.mjs";
 
 const SEARCHES = [
   { what: "marketing manager", place: { country: "GB", where: "Manchester" } },
+  { what: "менаџер", place: { country: "MK", where: "Skopje" } },
   { what: "Koch", place: { country: "AT" } },
   { what: "software engineer", place: { country: "DE", where: "Berlin" } },
 ];

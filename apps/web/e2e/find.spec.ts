@@ -40,3 +40,42 @@ test("finds jobs in two places and adds one with its ad", async ({ page }) => {
     /^https:\/\/www\.adzuna\.co\.uk\//,
   );
 });
+
+test("adds a job in Macedonia without copying its ad", async ({ page }) => {
+  test.slow();
+  await signInAsNewUser(page);
+  await chooseInMenu(page, "Find jobs");
+  await page.getByLabel("Position").fill("Cook");
+  await page.getByRole("group", { name: "Place 1" }).getByLabel("Country").selectOption("MK");
+  await page.getByRole("button", { name: "Search" }).click();
+  const found = page.getByRole("region", { name: "Macedonia" });
+  await expect(found.getByRole("link", { name: "Jobs by kariera.mk" }).first()).toBeVisible();
+  await found.getByRole("button", { name: "Add this job: Cook 1", exact: true }).click();
+  await expect(found.getByLabel("Text of the ad")).toBeHidden();
+  await found.getByRole("button", { name: "Add to my jobs" }).click();
+  await expect(found.getByText("Added to your jobs.")).toBeVisible();
+});
+
+test("points elsewhere for a country nobody covers, and takes the link of a job found there", async ({
+  page,
+}) => {
+  test.slow();
+  await signInAsNewUser(page);
+  await chooseInMenu(page, "Find jobs");
+  await page.getByLabel("Position").fill("Cook");
+  await page.getByRole("group", { name: "Place 1" }).getByLabel("Country").selectOption("Iceland");
+  await page.getByRole("button", { name: "Search" }).click();
+  const iceland = page.getByRole("region", { name: "Iceland" });
+  await expect(iceland.getByText("We can't search in this country yet.")).toBeVisible();
+  await expect(iceland.getByRole("link", { name: "Search on EURES (new tab)" })).toHaveAttribute(
+    "href",
+    /keywordsEverywhere=Cook/,
+  );
+  const { violations } = await new AxeBuilder({ page }).analyze();
+  expect(violations).toEqual([]);
+  await page
+    .getByRole("textbox", { name: "Link to the posting" })
+    .fill("https://jobs.example.com/cook");
+  await page.getByRole("button", { name: "Add", exact: true }).click();
+  await expect(page.getByText("Added to your jobs.")).toBeVisible();
+});

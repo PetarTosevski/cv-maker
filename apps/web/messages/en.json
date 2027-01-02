@@ -179,7 +179,9 @@
     "EMAIL_DIFFERENT": "That isn't the email address of this account.",
     "JOB_SEARCH_LIMIT": "That's 100 searches today. Try again tomorrow.",
     "JOB_SEARCH_BUSY": "The job search is busy. Wait a minute and try again.",
-    "JOB_SEARCH_FAILED": "The job search isn't answering. Try again later."
+    "JOB_SEARCH_FAILED": "The job search isn't answering. Try again later.",
+    "JOB_SEARCH_USED_UP": "Our searches for this country are used up for now. Look on another website and add the job with its link below.",
+    "JOB_SEARCH_NOT_COVERED": "We can't search in this country yet. Look on another website and add the job with its link below."
   },
   "Import": {
     "title": "Import a CV",
@@ -543,8 +545,8 @@
   },
   "Find": {
     "title": "Find jobs",
-    "intro": "Search in up to five places at once. When you like a job, open the ad, copy its text and add it here. Then you can make a CV for it.",
-    "notCovered": "The search covers the countries in the list. For Macedonia and others, copy ads from any website into “Jobs”.",
+    "intro": "Search in up to five places at once. When you like a job, add it here. Then you can make a CV for it.",
+    "notCovered": "How many jobs we find differs by country. You can add a job from any other website with its link.",
     "what": "Position",
     "place": "Place {number}",
     "country": "Country",
@@ -560,7 +562,7 @@
     "moreIn": "Show more in {place}",
     "posted": "Posted {date}",
     "salary": "{min} to {max} a year",
-    "by": "Jobs by Adzuna",
+    "by": "Jobs by {service}",
     "read": "Read the ad (new tab)",
     "readNamed": "Read the ad (new tab): {title}",
     "choose": "Add this job",
@@ -571,7 +573,11 @@
     "onlyTitle": "Add with the title only",
     "onlyTitleHint": "With only the title we have to assume what they ask for.",
     "added": "Added to your jobs.",
-    "salaryOne": "{amount} a year"
+    "salaryOne": "{amount} a year",
+    "closes": "Open until {date}",
+    "atLeast": "{count, plural, one {At least # job} other {At least # jobs}}",
+    "lookOn": "Search on {site} (new tab)",
+    "elsewhere": "Found a job on another website? Add it with its link."
   },
   "StyleHint": {
     "auto": "Uses whatever suits each line.",
@@ -625,7 +631,7 @@
     "othersConvex": "Convex stores the app's data for us, in the European Union (Ireland).",
     "othersVercel": "Vercel serves the website. It sees your internet address, as any web host does, and your email address passes through it when you sign in. Your profile and CVs don't.",
     "othersResend": "Resend sends the emails with your sign-in code, so it gets your email address.",
-    "othersAdzuna": "Adzuna gets the position and place you search for, but not who you are.",
+    "othersSearch": "The services that search for jobs (Adzuna, Jooble, TheirStack and kariera.mk) get the position and place you search for, but not who you are.",
     "othersNobody": "We don't sell your data, show you ads or send your CV to employers.",
     "timeTitle": "How long we keep it",
     "timeText": "Until you delete it. You can delete single items at any time, or your whole account with everything in it.",

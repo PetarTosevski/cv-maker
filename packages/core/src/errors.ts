@@ -74,6 +74,8 @@ export const JobSearchErrors = {
   JOB_SEARCH_INVALID: "This search can't be done.",
   JOB_SEARCH_LIMIT: "Too many searches today.",
   JOB_SEARCH_BUSY: "The job search is busy.",
+  JOB_SEARCH_USED_UP: "The free searches for this country are used up for now.",
+  JOB_SEARCH_NOT_COVERED: "No job search service covers this country.",
   JOB_SEARCH_FAILED: "The job search didn't answer.",
 } as const satisfies Record<string, string>;
 

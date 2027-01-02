@@ -1,6 +1,7 @@
 "use client";
 
 import { api } from "@cv/backend/api";
+import type { TargetCountry } from "@cv/protocol";
 import { useAction, useMutation } from "convex/react";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type SubmitEvent } from "react";
@@ -26,19 +27,33 @@ const FIELD = { posting: "posting", link: "link", title: "titles" } as const;
  * open for the next one. A link whose page can't be read gets a box for the
  * posting's text, and the link is kept with the job.
  */
-export function AddJobsForm() {
+export function AddJobsForm({
+  startWith = "posting",
+  country,
+  onAdded,
+}: {
+  startWith?: JobSource;
+  country?: TargetCountry | undefined;
+  onAdded?: () => void;
+}) {
   const t = useTranslations("Jobs");
   const tProblem = useTranslations("Problem");
   const locale = useLocale();
   const add = useMutation(api.targets.add);
   const addLink = useAction(api.postingLink.add);
-  const [kind, setKind] = useState<JobSource>("posting");
+  const [kind, setKind] = useState<JobSource>(startWith);
   const [problem, setProblem] = useState<JobProblem>();
   const [paste, setPaste] = useState(false);
   const [pasteProblem, setPasteProblem] = useState<JobProblem>();
   // One id until the jobs are added, so a double click adds them once.
   const [requestId, setRequestId] = useState(() => crypto.randomUUID());
-  const { busy, error, save } = useSave(() => setRequestId(crypto.randomUUID()), { reuse: true });
+  const { busy, error, save } = useSave(
+    () => {
+      setRequestId(crypto.randomUUID());
+      onAdded?.();
+    },
+    { reuse: true },
+  );
 
   /** Has the page opened; when it can't be read, asks for the text instead. */
   async function readLink(args: Parameters<typeof addLink>[0]) {
@@ -165,7 +180,7 @@ export function AddJobsForm() {
           />
         )}
         <SettingsFields
-          country={locale === "mk" ? "MK" : "GB"}
+          country={country ?? (locale === "mk" ? "MK" : "GB")}
           cvLanguage={locale === "mk" ? "mk" : "en"}
         />
         <ErrorMessage text={error && tProblem(error)} />

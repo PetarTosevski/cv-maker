@@ -1,6 +1,6 @@
 "use client";
 
-import { MAX_PLACES, SearchCountry } from "@cv/protocol";
+import { MAX_PLACES, TargetCountry } from "@cv/protocol";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type SubmitEvent } from "react";
 import { Button } from "@/components/Button";
@@ -17,7 +17,7 @@ export function SearchForm({ onSearch }: { onSearch: (search: Search) => void })
   const [empty, setEmpty] = useState(false);
   // Only keys: what is typed stays in the fields.
   const [rows, setRows] = useState([0]);
-  const countries = SearchCountry.options.toSorted((a, b) =>
+  const countries = TargetCountry.options.toSorted((a, b) =>
     tCountry(a).localeCompare(tCountry(b), locale),
   );
 
@@ -50,7 +50,11 @@ export function SearchForm({ onSearch }: { onSearch: (search: Search) => void })
         <fieldset key={row} className="mt-4">
           <legend className="sr-only">{t("place", { number: index + 1 })}</legend>
           <div className="flex flex-wrap items-end gap-x-6">
-            <SelectField label={t("country")} name="country" defaultValue="GB">
+            <SelectField
+              label={t("country")}
+              name="country"
+              defaultValue={locale === "mk" ? "MK" : "GB"}
+            >
               {countries.map((code) => (
                 <option key={code} value={code}>
                   {tCountry(code)}

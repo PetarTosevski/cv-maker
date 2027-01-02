@@ -26,6 +26,7 @@ import type * as lib_cvRow from "../lib/cvRow.js";
 import type * as lib_errors from "../lib/errors.js";
 import type * as lib_functions from "../lib/functions.js";
 import type * as lib_interviewState from "../lib/interviewState.js";
+import type * as lib_jobBoards from "../lib/jobBoards.js";
 import type * as lib_limits from "../lib/limits.js";
 import type * as lib_ownedTables from "../lib/ownedTables.js";
 import type * as lib_parse from "../lib/parse.js";
@@ -74,6 +75,7 @@ declare const fullApi: ApiFromModules<{
   "lib/errors": typeof lib_errors;
   "lib/functions": typeof lib_functions;
   "lib/interviewState": typeof lib_interviewState;
+  "lib/jobBoards": typeof lib_jobBoards;
   "lib/limits": typeof lib_limits;
   "lib/ownedTables": typeof lib_ownedTables;
   "lib/parse": typeof lib_parse;

@@ -4,13 +4,14 @@
  * once listings are shown behind a sign-in to anyone but their finder.
  */
 import { CvError, type JobBoard } from "@cv/core";
-import type { FoundJob, FoundJobs, JobSearch, SearchCountry } from "@cv/protocol";
+import type { FoundJob, FoundJobs, JobSearch, TargetCountry } from "@cv/protocol";
 import { z } from "zod";
 
 const PER_PAGE = 10;
 const TEN_SECONDS = 10_000;
 
-const CURRENCY: Record<SearchCountry, NonNullable<FoundJob["salary"]>["currency"]> = {
+/** Where it has jobs, checked against it on 2026-12-26, and what is paid there. */
+const CURRENCY: Partial<Record<TargetCountry, NonNullable<FoundJob["salary"]>["currency"]>> = {
   AT: "EUR",
   BE: "EUR",
   CH: "CHF",
@@ -22,6 +23,8 @@ const CURRENCY: Record<SearchCountry, NonNullable<FoundJob["salary"]>["currency"
   NL: "EUR",
   PL: "PLN",
 };
+
+export const coveredByAdzuna = (country: TargetCountry) => country in CURRENCY;
 
 /** Only what is used. Everything that could be missing may be. */
 const Answer = z.object({
@@ -76,29 +79,34 @@ export class AdzunaJobBoard implements JobBoard {
     if (!answer.success) throw new CvError("JOB_SEARCH_FAILED", { cause: "unexpected answer" });
     return {
       total: answer.data.count,
+      more: answer.data.results.length > 0 && page * PER_PAGE < answer.data.count,
       jobs: answer.data.results.map((ad) => toJob(ad, place.country)),
     };
   }
 }
 
-function toJob(ad: Ad, country: SearchCountry): FoundJob {
+function toJob(ad: Ad, country: TargetCountry): FoundJob {
   return {
-    id: ad.id,
+    id: `adzuna:${ad.id}`,
+    source: "adzuna",
     title: plainText(ad.title),
     employer: ad.company?.display_name ?? null,
     place: ad.location?.display_name ?? "",
     extract: plainText(ad.description),
     link: ad.redirect_url,
     postedOn: ad.created.slice(0, 10),
+    closesOn: null,
     salary: statedSalary(ad, country),
   };
 }
 
 /** Adzuna guesses a salary when the ad has none. A guess must not look like an offer. */
-function statedSalary(ad: Ad, country: SearchCountry): FoundJob["salary"] {
+function statedSalary(ad: Ad, country: TargetCountry): FoundJob["salary"] {
   const { salary_min: min, salary_max: max } = ad;
-  if (min === undefined || max === undefined || Number(ad.salary_is_predicted) === 1) return null;
-  return { min: Math.round(min), max: Math.round(max), currency: CURRENCY[country] };
+  const currency = CURRENCY[country];
+  if (min === undefined || max === undefined || currency === undefined) return null;
+  if (Number(ad.salary_is_predicted) === 1) return null;
+  return { min: Math.round(min), max: Math.round(max), currency };
 }
 
 /** The search words come back in bold. */

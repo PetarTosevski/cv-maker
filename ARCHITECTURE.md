@@ -11,6 +11,9 @@ packages/core/       CV rules and ports; no framework, database or AI imports
 packages/ai-claude/  reads CVs with the Claude API
 packages/cv-import/  gets the text out of PDF and Word files
 packages/jobs-adzuna/ finds jobs with the Adzuna API
+packages/jobs-jooble/ finds jobs with the Jooble API, one key per country
+packages/jobs-kariera/ finds jobs in Macedonia on kariera.mk
+packages/jobs-theirstack/ finds jobs with the TheirStack API
 packages/posting-link/ takes a job posting from the web page it is on
 packages/cv-render/  makes the PDF and Word files from one CV document
 packages/backend/    Convex: data and server functions
@@ -75,3 +78,6 @@ Imports point one way: `protocol` <- `core` <- adapters <- hosts.
 | 2027-01-01 | Gaps and study | A job that matches nothing is left out only if other work that is shown covers its time. Study at the same time no longer counts: a reader would take those years for study alone. Such a job comes back as one line (owner's decision: work usually counts for more) |
 | 2027-01-01 | The person's name | May change its alphabet and nothing else. Code compares what the writer gives with the profile's name, word by word by first sound; if it is not the name, the name, the line under it and the town are printed as the user wrote them. Found on a real run, where the name and the line under it had changed places |
 | 2027-01-02 | Name and address | The app is called Six Seconds, after roughly how long a recruiter first looks at a CV, and lives at `sixseconds.dualityheart.com`, a subdomain of the owner's domain, which also sends the sign-in emails. The name stays in Latin letters in Macedonian. The repository, the packages and the Convex and Vercel projects keep the working name `cv-maker`; the first Vercel address keeps working |
+| 2027-01-02 | Job search in every country | All 22 countries can be searched. Each one uses the services that cover it and have a key (`convex/lib/jobBoards.ts`): Adzuna in 10, Jooble with a key per country (100 searches a day each, none for Macedonia or Iceland), kariera.mk for Macedonia, TheirStack for Macedonia and Iceland only (350 free jobs a month). One that fails does not hide the others. Every place also links to EURES or a local site, and a job found there is added by its link |
+| 2027-01-02 | kariera.mk | No API, so its public search page is read, at most four pages for a search. Its robots.txt allows that and its terms don't forbid it. They have not been asked; stop if they object |
+| 2027-01-02 | Services left out | EURES offers apps no access to its jobs, so it is only linked. Careerjet refuses servers without a fixed address, which Convex has not, and wants the IP address of each user. Google Jobs (SerpApi) costs money |

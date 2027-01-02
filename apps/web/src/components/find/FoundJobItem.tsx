@@ -1,6 +1,6 @@
 "use client";
 
-import type { FoundJob, SearchCountry } from "@cv/protocol";
+import type { FoundJob, JobSearchSource, TargetCountry } from "@cv/protocol";
 import { useFormatter, useTranslations } from "next-intl";
 import { useState } from "react";
 import { Button } from "@/components/Button";
@@ -8,18 +8,28 @@ import { Icon } from "@/components/Icon";
 import { LINK } from "@/components/TextButton";
 import { AddFoundJob } from "./AddFoundJob";
 
-export function FoundJobItem({ job, country }: { job: FoundJob; country: SearchCountry }) {
+/** What has to stand beside a job. TheirStack asks for nothing on a page for job seekers. */
+const SERVICE: Record<JobSearchSource, string | null> = {
+  adzuna: "Adzuna",
+  jooble: "Jooble",
+  kariera: "kariera.mk",
+  theirstack: null,
+};
+
+export function FoundJobItem({ job, country }: { job: FoundJob; country: TargetCountry }) {
   const t = useTranslations("Find");
   const format = useFormatter();
   const [step, setStep] = useState<"look" | "add" | "added">("look");
-  const { title, employer, place, extract, link, postedOn, salary } = job;
+  const { title, employer, place, extract, link, postedOn, closesOn, salary } = job;
   const money = (amount: number) =>
     format.number(amount, {
       style: "currency",
       currency: salary?.currency ?? "EUR",
       maximumFractionDigits: 0,
     });
-  const posted = format.dateTime(new Date(`${postedOn}T12:00:00Z`), { dateStyle: "medium" });
+  const day = (date: string) =>
+    format.dateTime(new Date(`${date}T12:00:00Z`), { dateStyle: "medium" });
+  const service = SERVICE[job.source];
 
   return (
     <li className="border-t border-rule py-5">
@@ -33,8 +43,13 @@ export function FoundJobItem({ job, country }: { job: FoundJob; country: SearchC
               : t("salary", { min: money(salary.min), max: money(salary.max) })}
           </p>
         )}
-        <p className="text-sm text-ink-quiet">{t("posted", { date: posted })}</p>
-        <p className="type-note mt-2">{extract}</p>
+        {postedOn && (
+          <p className="text-sm text-ink-quiet">{t("posted", { date: day(postedOn) })}</p>
+        )}
+        {closesOn && (
+          <p className="text-sm text-ink-quiet">{t("closes", { date: day(closesOn) })}</p>
+        )}
+        {extract && <p className="type-note mt-2">{extract}</p>}
       </div>
       <div className="mt-2 flex flex-wrap items-center gap-x-6">
         <a
@@ -52,14 +67,16 @@ export function FoundJobItem({ job, country }: { job: FoundJob; country: SearchC
           </Button>
         )}
         {/* Adzuna's terms ask for this on every ad, at least 116 by 23 pixels. */}
-        <a
-          href={new URL("/", link).href}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex min-h-11 min-w-29 items-center text-ink-quiet underline underline-offset-4"
-        >
-          {t("by")}
-        </a>
+        {service && (
+          <a
+            href={new URL("/", link).href}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-11 min-w-29 items-center text-ink-quiet underline underline-offset-4"
+          >
+            {t("by", { service })}
+          </a>
+        )}
       </div>
       {step === "add" && (
         <AddFoundJob
