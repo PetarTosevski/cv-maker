@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { signInAsNewUser } from "./sign-in";
 
 test("switches between English and Macedonian", async ({ page }) => {
   await page.goto("/en");
@@ -50,3 +51,13 @@ for (const address of ["/en", "/mk", "/en/privacy", "/mk/privacy"]) {
     expect(violations).toEqual([]);
   });
 }
+
+test("leads someone signed in to their profile instead of signing in again", async ({ page }) => {
+  await signInAsNewUser(page);
+  await page.goto("/en");
+  const main = page.getByRole("main");
+  await expect(main.getByRole("link", { name: "Go to your profile" })).toBeVisible();
+  await expect(main.getByRole("link", { name: "Sign in to start" })).toHaveCount(0);
+  await main.getByRole("link", { name: "Go to your profile" }).click();
+  await expect(page).toHaveURL(/\/en\/profile$/);
+});

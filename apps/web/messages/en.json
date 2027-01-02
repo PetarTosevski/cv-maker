@@ -19,6 +19,7 @@
     "title": "A CV for each job you apply for",
     "intro": "Tell us your work history once. For each job you want, you get a CV made for it, with the reason for every choice.",
     "start": "Sign in to start",
+    "continue": "Go to your profile",
     "noPassword": "No password. We email you a code.",
     "exampleTitle": "What you see beside every part of your CV:",
     "exampleDecision": "Shortened",

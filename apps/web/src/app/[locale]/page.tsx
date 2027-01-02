@@ -1,31 +1,22 @@
 import { getTranslations } from "next-intl/server";
 import { Note } from "@/components/Annotated";
-import { buttonClass } from "@/components/Button";
 import { PageFrame } from "@/components/PageFrame";
 import { PrivacyLink } from "@/components/PrivacyLink";
 import { Example } from "@/components/start/Example";
-import { Link } from "@/i18n/navigation";
+import { StartButton } from "@/components/start/StartButton";
 
 const STEPS = ["tell", "jobs", "get"] as const;
 const PROMISES = ["sources", "asks", "never"] as const;
 
 export default async function HomePage() {
   const t = await getTranslations("Home");
-  const start = (
-    <Link href="/sign-in" className={buttonClass("primary")}>
-      {t("start")}
-    </Link>
-  );
   return (
     <PageFrame>
       <div className="grid items-start gap-x-12 gap-y-10 py-6 lg:grid-cols-[22rem_minmax(0,1fr)]">
         <div>
           <h1 className="type-title sm:text-[2.5rem]/[3rem]">{t("title")}</h1>
           <p className="mt-4 text-lg">{t("intro")}</p>
-          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-2">
-            {start}
-            <span className="text-sm text-ink-quiet">{t("noPassword")}</span>
-          </div>
+          <StartButton />
         </div>
         <Example />
       </div>
@@ -53,7 +44,6 @@ export default async function HomePage() {
           {t("dataText")} <PrivacyLink />
         </Note>
       </div>
-      <div className="mt-10">{start}</div>
     </PageFrame>
   );
 }
