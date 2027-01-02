@@ -19,6 +19,7 @@ export function JobCv({
 }) {
   const t = useTranslations("Cv");
   const tJobs = useTranslations("Jobs");
+  const tFit = useTranslations("Fit");
   const exists = cv !== undefined;
   const state = cv?.state.kind;
   return (
@@ -34,6 +35,12 @@ export function JobCv({
         <span className="inline-flex items-center gap-2 font-semibold text-done">
           <Icon name="full" />
           {tJobs("cvMade")}
+        </span>
+      )}
+      {state === "ready" && cv?.fit && (
+        <span>
+          {tFit(cv.fit.level)}
+          {cv.fit.must.total > 0 && ` · ${tFit("must", cv.fit.must)}`}
         </span>
       )}
       {state === "ready" && cv !== undefined && cv.unsettled > 0 && (

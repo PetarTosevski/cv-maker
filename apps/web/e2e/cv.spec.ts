@@ -98,13 +98,16 @@ test("makes a CV for a job, explains it, and lets the user overrule it", async (
   // On a wide screen everything stands side by side.
   await page.setViewportSize({ width: 1440, height: 900 });
   await expect(why).toBeVisible();
-  await expect(page.getByRole("region", { name: "What the job asks for" })).toBeVisible();
+  const asked = page.getByRole("region", { name: "What the job asks for" });
+  await expect(asked.getByText(/^(Strong|Good|Partial|Weak) match$/)).toBeVisible();
+  await expect(asked.getByText(/^Shows \d+ of \d+ must-haves?/)).toBeVisible();
   await expect(page.getByRole("region", { name: "Settings" })).toBeVisible();
   const wide = await new AxeBuilder({ page }).analyze();
   expect(wide.violations).toEqual([]);
 
   await page.goto("/mk/jobs");
   await expect(page.getByText("CV е направено")).toBeVisible();
+  await expect(page.getByText(/совпаѓање · Прикажува \d+ од \d+/)).toBeVisible();
   await page.getByRole("link", { name: "Отвори CV за Digital Marketing Manager" }).click();
   await expect(page.getByRole("region", { name: "Вашето CV" })).toBeVisible();
 

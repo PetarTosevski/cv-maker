@@ -71,6 +71,22 @@ export const CvPlan = z.object({
 });
 export type CvPlan = z.infer<typeof CvPlan>;
 
+export const FitLevel = z.enum(["strong", "good", "partial", "weak"]);
+export type FitLevel = z.infer<typeof FitLevel>;
+
+const Shown = z.object({ shown: z.number(), partly: z.number(), total: z.number() });
+
+/** How far a CV shows what the job asks for. Not a chance of getting it. */
+export const JobFit = z.object({
+  level: FitLevel,
+  must: Shown,
+  /** Nice to have, and duties of the job. */
+  other: Shown,
+  /** Some of it is only assumed to be asked for. */
+  assumed: z.boolean(),
+});
+export type JobFit = z.infer<typeof JobFit>;
+
 /** What each one means is in `core/cv-layouts.ts`. All keep dated jobs. */
 export const CvLayout = z.enum([
   "classic",

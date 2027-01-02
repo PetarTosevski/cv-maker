@@ -11,6 +11,7 @@ export * from "./errors.ts";
 export * from "./extras.ts";
 export * from "./heading.ts";
 export * from "./job-board.ts";
+export * from "./job-fit.ts";
 export * from "./line-interview.ts";
 export * from "./plan-cv.ts";
 export * from "./ports.ts";

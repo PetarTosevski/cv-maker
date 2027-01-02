@@ -1,6 +1,8 @@
+import { jobFit } from "@cv/core";
 import type { CvPlan, TargetBrief } from "@cv/protocol";
 import { useTranslations } from "next-intl";
 import { Icon } from "@/components/Icon";
+import { FitSummary } from "./FitSummary";
 import { Panel } from "./Panel";
 
 const STATES = [
@@ -19,8 +21,10 @@ export function JobPanel({ brief, plan }: { brief: TargetBrief; plan: CvPlan }) 
       : plan.partlyIds.includes(id)
         ? "partlyShown"
         : "isShown";
+  const fit = jobFit(brief.requirements, plan);
   return (
     <Panel title={t("jobTitle")} intro={t(plan.unmetIds.length > 0 ? "unmetIntro" : "allMet")}>
+      {fit && <FitSummary fit={fit} />}
       <ul className="mt-3">
         {STATES.flatMap(({ state, icon }) =>
           brief.requirements

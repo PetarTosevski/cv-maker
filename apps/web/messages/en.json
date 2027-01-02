@@ -410,6 +410,17 @@
     "smaller": "Make smaller",
     "selectHint": "Select a line to see its reason or change its wording. The marks aren't in the files."
   },
+  "Fit": {
+    "strong": "Strong match",
+    "good": "Good match",
+    "partial": "Partial match",
+    "weak": "Weak match",
+    "must": "Shows {shown} of {total, plural, one {# must-have} other {# must-haves}}",
+    "other": "Shows {shown} of {total, plural, one {# other point} other {# other points}}",
+    "partly": "(and {count} partly)",
+    "meaning": "This compares your CV with what the job asks for. It isn't your chance of getting the job.",
+    "assumed": "Some of what we compared is only what's usual for this job, not something the employer said."
+  },
   "Reason": {
     "PROVES": "It is your best proof of: {requirements}.",
     "PROVES_OLD": "It is older, but still your best proof of: {requirements}.",
