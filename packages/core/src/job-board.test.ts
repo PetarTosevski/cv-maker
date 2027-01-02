@@ -1,6 +1,10 @@
 import type { FoundJob } from "@cv/protocol";
 import { expect, it } from "vitest";
+import { ScriptedJobBoard } from "./fakes/index.ts";
 import { joinFound } from "./job-board.ts";
+import { describeJobBoardContract } from "./testing/index.ts";
+
+describeJobBoardContract("scripted", () => new ScriptedJobBoard());
 
 const job = (id: string, source: FoundJob["source"], employer: string | null): FoundJob => ({
   id,
